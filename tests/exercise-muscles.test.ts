@@ -147,6 +147,7 @@ test("categories give muscles: the main group at 1, the others at 0.5", () => {
     calves: 0.5,
     soleus: 0.5,
     tibialis: 0.5,
+    hipFlexors: 0.5,
   });
   assert.deepEqual(musclesFromCategories("Cardio"), {});
   assert.deepEqual(musclesFromCategories("Other", ["Cardio"]), {});

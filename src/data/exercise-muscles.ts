@@ -374,11 +374,13 @@ export const MUSCLES_BY_NAME: Record<string, ExerciseMuscles> = {
   "Cable Crunch": CRUNCH,
   "Machine Crunch": CRUNCH,
   Crunch: CRUNCH,
-  "Sit Up": CRUNCH,
+  // v6 §D1: the hip flexors (iliopsoas) lift the trunk the last part of the
+  // way, and raising the legs is their work, with the abs curling the pelvis.
+  "Sit Up": { ...CRUNCH, hipFlexors: 0.5 },
   "Bicycle Crunch": { abs: 1, obliques: 1 },
-  "V-Up": CRUNCH,
-  "Leg Raise": CRUNCH,
-  "Hanging Leg Raise": { ...CRUNCH, forearms: 0.5 },
+  "V-Up": { ...CRUNCH, hipFlexors: 0.5 },
+  "Leg Raise": { ...CRUNCH, hipFlexors: 1 },
+  "Hanging Leg Raise": { ...CRUNCH, forearms: 0.5, hipFlexors: 1 },
   "Toes To Bar": { ...CRUNCH, lats: 0.5, forearms: 0.5 },
   "Russian Twist": ROTATION,
   "Cable Woodchop": ROTATION,
@@ -386,7 +388,13 @@ export const MUSCLES_BY_NAME: Record<string, ExerciseMuscles> = {
   "Pallof Press": ROTATION,
   "Dumbbell Side Bend": { obliques: 1, lowerBack: 0.5 },
   "Dead Bug": CRUNCH,
-  "Mountain Climber": { abs: 1, obliques: 0.5, frontDelts: 0.5, quads: 0.5 },
+  "Mountain Climber": {
+    abs: 1,
+    obliques: 0.5,
+    frontDelts: 0.5,
+    quads: 0.5,
+    hipFlexors: 0.5,
+  },
   // Full body
   "Kettlebell Swing": {
     glutes: 1,

@@ -28,13 +28,13 @@ export const ICON_ZONES = {
   midBack: ["upperBack", "lats"],
   lowerBack: ["lowerBack"],
   glutes: ["glutes", "abductors"],
-  thighs: ["quads", "hamstrings", "adductors"],
+  thighs: ["quads", "hamstrings", "adductors", "hipFlexors"],
   calves: ["calves", "soleus", "tibialis"],
 } as const satisfies Record<string, readonly Muscle[]>;
 export type IconZone = keyof typeof ICON_ZONES;
 
 /** Which side a muscle is seen from: 1 the front, -1 the back (the demo's `VIEW_PREF`). */
-const VIEW_SIDE: Partial<Record<Muscle, 1 | -1>> = {
+export const VIEW_SIDE: Partial<Record<Muscle, 1 | -1>> = {
   chest: 1,
   upperChest: 1,
   abs: 1,
@@ -46,6 +46,7 @@ const VIEW_SIDE: Partial<Record<Muscle, 1 | -1>> = {
   biceps: 1,
   brachialis: 1,
   tibialis: 1,
+  hipFlexors: 1,
   traps: -1,
   upperBack: -1,
   lats: -1,

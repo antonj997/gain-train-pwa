@@ -7,12 +7,15 @@ import type { CustomExercise } from "@/data/model";
 import { MUSCLE_GROUP, type Muscle } from "@/data/muscles";
 import type { MuscleGroup } from "@/data/muscle-sets";
 import { useMapFigure } from "@/hooks/useMapFigure";
-import { categoryLabel, muscleLabel } from "@/lib/catalogue-labels";
+import {
+  categoryLabel,
+  muscleLabel,
+  muscleLatin,
+} from "@/lib/catalogue-labels";
 import { derivedCategories } from "@/lib/custom-exercise";
 import { exerciseMapFills } from "@/lib/muscle-figure";
 import {
   LEVEL_CHOICES,
-  MUSCLE_LATIN,
   cycleChoice,
   groupChoice,
   muscleChoice,
@@ -278,7 +281,7 @@ export default function MusclePicker({
                     <LevelRow
                       key={muscle}
                       name={muscleLabel(muscle)}
-                      sub={MUSCLE_LATIN[muscle]}
+                      sub={muscleLatin(muscle)}
                       value={muscleChoice(data, muscle)}
                       onChange={(choice) =>
                         onChange(withMuscleChoice(data, muscle, choice))

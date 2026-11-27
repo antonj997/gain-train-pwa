@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { catalogueById } from "../src/data/catalogue.ts";
 import { musclesLookup } from "../src/data/exercise-muscles.ts";
+import { JUDGED_MUSCLES } from "../src/data/muscles.ts";
 import {
   PROGRAMS,
-  PROGRAM_JUDGED,
   programById,
   programRange,
   programWeeklySets,
@@ -78,7 +78,7 @@ test("the routines hold the spec's exercises, sets and rep ranges", () => {
 });
 
 test("weekly hard sets per main muscle are computed from the mapping", () => {
-  assert.equal(PROGRAM_JUDGED.length, 12);
+  assert.equal(JUDGED_MUSCLES.length, 12);
   const ou = programById("ou")!;
   assert.deepEqual(programRange(ou, musclesOf), [6.5, 17.5]);
   const sets = programWeeklySets(ou, musclesOf);

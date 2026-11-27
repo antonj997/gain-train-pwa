@@ -9,27 +9,7 @@
 // through i18n (`discover.program.<id>.*`).
 import type { MessageKey } from "../i18n";
 import type { MusclesOf } from "./exercise-muscles";
-import type { Muscle } from "./muscles";
-
-/**
- * The twelve main muscles judged against 10–20 hard sets a week (v6 §D1).
- * P3's JUDGED_MUSCLES (src/data/muscles.ts) is the same list; this one
- * stands in until it lands.
- */
-export const PROGRAM_JUDGED: readonly Muscle[] = [
-  "chest",
-  "lats",
-  "upperBack",
-  "frontDelts",
-  "sideDelts",
-  "rearDelts",
-  "biceps",
-  "triceps",
-  "quads",
-  "hamstrings",
-  "calves",
-  "glutes",
-];
+import { JUDGED_MUSCLES, type Muscle } from "./muscles";
 
 /** The Upptäck chips' categories, in their order after "Alla". */
 export const PROGRAM_CATEGORIES = [
@@ -353,17 +333,17 @@ export function programRange(
   musclesOf: MusclesOf,
 ): [number, number] {
   const sets = programWeeklySets(program, musclesOf);
-  const values = PROGRAM_JUDGED.map((m) => sets[m] ?? 0);
+  const values = JUDGED_MUSCLES.map((m) => sets[m] ?? 0);
   return [Math.min(...values), Math.max(...values)];
 }
 
-/** The twelve main muscles with their weekly hard sets, lowest first (ties in PROGRAM_JUDGED order). */
+/** The twelve main muscles with their weekly hard sets, lowest first (ties in JUDGED_MUSCLES order). */
 export function programMuscleRows(
   program: Program,
   musclesOf: MusclesOf,
 ): { muscle: Muscle; sets: number }[] {
   const sets = programWeeklySets(program, musclesOf);
-  return PROGRAM_JUDGED.map((muscle) => ({ muscle, sets: sets[muscle] ?? 0 }))
+  return JUDGED_MUSCLES.map((muscle) => ({ muscle, sets: sets[muscle] ?? 0 }))
     .map((row, index) => ({ row, index }))
     .sort((a, b) => a.row.sets - b.row.sets || a.index - b.index)
     .map(({ row }) => row);

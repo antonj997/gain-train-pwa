@@ -49,6 +49,12 @@ export function categoryText(category: string, others: readonly string[] = []) {
 /** A muscle's name to show ("Quads", "Framsida lår"). The type check makes sure every id has one. */
 export const muscleLabel = (muscle: Muscle) => t(`muscleName.${muscle}`);
 
+/** A muscle's Latin name ("gluteus medius"), the advanced picker's subtitle (v6 §D1). */
+export const muscleLatin = (muscle: Muscle) => t(`muscleLatin.${muscle}`);
+
+/** A muscle's anatomical name ("Mellersta sätesmuskeln"), the volume fold-out's (v6 §D1, R8-9). */
+export const muscleAnatomy = (muscle: Muscle) => t(`muscleAnatomy.${muscle}`);
+
 /** How much an exercise trains a muscle, in words: "Main muscle", "Helping muscle". */
 export const muscleLevelLabel = (level: MuscleLevel) =>
   t(level === 1 ? "muscleLevel.main" : "muscleLevel.helping");

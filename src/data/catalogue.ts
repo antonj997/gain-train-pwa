@@ -115,9 +115,10 @@ const rows: Row[] = [
   ["Dip", "Chest", "bodyweight", "dips; chest dip; parallel bar dip; dips"],
   // Back
   ["Deadlift", "Back", "barbell", "dl; marklyft; conventional deadlift"],
+  // v6 §D1: the RDL family is in Legs, with Back among the others.
   [
     "Romanian Deadlift",
-    "Back",
+    "Legs",
     "barbell",
     "rdl; romanian dl; rumänsk marklyft",
   ],
@@ -672,7 +673,7 @@ export const alsoTrains: Record<string, string[]> = {
   "Diamond Push Up": ["Arms"],
   Dip: ["Arms", "Shoulders"],
   Deadlift: ["Legs", "Glutes"],
-  "Romanian Deadlift": ["Legs", "Glutes"],
+  "Romanian Deadlift": ["Back", "Glutes"],
   "Stiff Leg Deadlift": ["Back", "Glutes"],
   "Dumbbell Romanian Deadlift": ["Glutes", "Back"],
   "Trap Bar Deadlift": ["Legs", "Glutes"],
