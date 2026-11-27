@@ -95,3 +95,13 @@ export type HeatStep = 0 | 1 | 2 | 3 | 4 | 5;
 /** A muscle's heat step for its sets in a week: 0 untrained, up to 5 for 20 or more. */
 export const heatStep = (sets: number): HeatStep =>
   WEEK_HEAT.filter((from) => sets >= from).length as HeatStep;
+
+/**
+ * The heat step of a muscle that may also have been trained without hard
+ * sets (v6 §D13: a sport's muscles show on the map but never count as sets):
+ * at least step 1 when trained, else its sets' step. P6 passes `trained`.
+ */
+export const heatStepWith = (sets: number, trained: boolean): HeatStep => {
+  const step = heatStep(sets);
+  return trained && step === 0 ? 1 : step;
+};

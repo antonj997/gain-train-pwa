@@ -27,6 +27,11 @@ type Props = {
   side?: "front" | "back";
   /** A tap on a muscle shape, with the muscles it draws (a shortcut). */
   onPick?: (muscles: readonly Muscle[]) => void;
+  /**
+   * Muscles trained without hard sets (a sport, v6 §D13, P6): one with no
+   * fill of its own shows at the first heat step, as weekMapFills does.
+   */
+  trained?: ReadonlySet<Muscle>;
 };
 
 const FIG = "var(--gt-map-fig)";
@@ -220,15 +225,22 @@ function Figure({
  * Put it in a `.muscle-map` panel; it fills the panel's width.
  */
 function MuscleMap({
-  fills,
+  fills: given,
   rank,
   figure,
   title,
   className,
   side,
   onPick,
+  trained,
 }: Props) {
   const uid = svgId(useId());
+  const fills = useMemo(() => {
+    if (!trained?.size) return given;
+    const next: Fills = { ...given };
+    for (const muscle of trained) next[muscle] ??= "var(--gt-heat-1)";
+    return next;
+  }, [given, trained]);
   const content = useMemo(() => {
     const geometry = FIGURES[figure];
     const ids: Ids = {

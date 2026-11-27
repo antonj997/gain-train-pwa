@@ -8,7 +8,7 @@ import {
   type Muscle,
   type MuscleLevel,
 } from "@/data/muscles";
-import { heatStep, type MuscleSets } from "@/data/muscle-map";
+import { heatStepWith, type MuscleSets } from "@/data/muscle-map";
 
 export type FigureView = "front" | "back";
 
@@ -159,14 +159,19 @@ export function exerciseMapFills(muscles: ExerciseMuscles): MapFills {
 
 /**
  * A week's map: each muscle in the heat step of its hard sets (heatStep),
- * ranked by its sets so a shared shape shows the most trained muscle.
+ * ranked by its sets so a shared shape shows the most trained muscle. A
+ * muscle in `trained` (one a sport trained without sets, v6 §D13, P6) shows
+ * at least at step 1.
  */
-export function weekMapFills(sets: MuscleSets): MapFills {
+export function weekMapFills(
+  sets: MuscleSets,
+  trained?: ReadonlySet<Muscle>,
+): MapFills {
   const fills: MapFills["fills"] = {};
   const rank: MapFills["rank"] = {};
   for (const muscle of MUSCLES) {
     const value = sets[muscle] ?? 0;
-    const step = heatStep(value);
+    const step = heatStepWith(value, trained?.has(muscle) ?? false);
     if (!step) continue;
     fills[muscle] = `var(--gt-heat-${step})`;
     rank[muscle] = value;

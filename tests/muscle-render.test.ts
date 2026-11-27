@@ -152,3 +152,15 @@ test("every equipment glyph renders in the current colour", () => {
     assert.ok(count(html, "<path") + count(html, "<circle") >= 2, kind);
   }
 });
+
+test("a muscle trained without sets (P6 sport) shows at heat step 1", () => {
+  const html = renderToStaticMarkup(
+    createElement(MuscleMap, {
+      fills: { quads: "var(--gt-heat-3)" },
+      figure: "m",
+      trained: new Set(["quads", "hamstrings"]),
+    }),
+  );
+  assert.match(html, /fill="var\(--gt-heat-1\)"/);
+  assert.match(html, /fill="var\(--gt-heat-3\)"/);
+});
