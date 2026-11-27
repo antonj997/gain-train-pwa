@@ -538,3 +538,54 @@
   color: var(--gt-ink-2);
   font-size: var(--gt-fs-1);
 }
+
+/* ---- v6 P3: Framsteg's Nyckeltal (D1, KeyStats) ----
+   The period segment inside the card, a muted line, three stats; an ↑ in
+   the accent. */
+.key-stats {
+  display: grid;
+  gap: var(--gt-space-2);
+}
+.key-stats h2 {
+  font-size: var(--gt-fs-3);
+  font-weight: 600;
+}
+.key-against {
+  margin: 0;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-2);
+}
+.key-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gt-space-2);
+  margin: 0;
+}
+.key-grid > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: var(--gt-space-2) var(--gt-space-3);
+  border-radius: var(--gt-radius-md);
+  background-color: var(--gt-surface-2);
+}
+.key-grid dd {
+  margin: 0;
+  font-size: var(--gt-fs-5);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.key-grid dt {
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-2);
+  font-weight: 400;
+}
+.key-change {
+  color: var(--gt-ink-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.key-change.is-up {
+  color: var(--gt-accent);
+}

@@ -18,12 +18,4 @@ module.exports = [
     owner: "P3",
     why: "the plan's muscle card values are 15/900 and 12/500 (F3 replaces the card)",
   },
-  // Framsteg (P3).
-  {
-    check: "type",
-    page: "Framsteg",
-    match: "summary.session-summary",
-    owner: "P3",
-    why: "\"Om statistiken\" is 14/900",
-  },
 ];

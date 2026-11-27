@@ -11,6 +11,7 @@ import {
 } from "../src/data/analytics";
 import { rankedRecords } from "../src/data/record-rank";
 import { historyPeriod } from "../src/data/summary";
+import { keyStats } from "../src/data/key-stats";
 
 const set = (overrides: Partial<WorkoutSet> = {}): WorkoutSet => ({
   id: crypto.randomUUID(),
@@ -177,4 +178,27 @@ test("the bodyweight set now stands in for sets checked before one was set", () 
   assert.equal(stats.comparable.length, 3);
   assert.equal(item.points[2].set.bodyWeightKg, 90);
   assert.equal(item.points[0].set.bodyWeightKg, 80);
+});
+
+test("keyStats: workouts, working sets and records against the weeks before", () => {
+  const records = [
+    // The 4 weeks before (5 Oct – 1 Nov): one workout, 1 set.
+    workout("p1", "2026-10-20", [set({ weight: 100 })]),
+    // The last 4 weeks (2 – 29 Nov): three workouts, 4 working sets.
+    workout("n1", "2026-11-03", [set({ weight: 100 }), set({ weight: 100 })]),
+    workout("n2", "2026-11-10", [
+      set({ weight: 105 }),
+      set({ section: "warmup" }),
+    ]),
+    workout("n3", "2026-11-24", [set({ weight: 110 })]),
+  ];
+  const stats = keyStats(records, rankedRecords(records), "2026-11-29", 4);
+  assert.equal(stats.workouts, 3);
+  assert.equal(stats.workoutsDelta, 2);
+  assert.equal(stats.sets, 4);
+  assert.equal(stats.setsDelta, 3);
+  // 105 and 110 are heavier than before; 100 on 3 Nov equals the old best.
+  assert.equal(stats.records, 2);
+  assert.equal(stats.period.start, "2026-11-02");
+  assert.equal(keyStats(records, [], "2026-11-29", 12).workoutsDelta, 4);
 });

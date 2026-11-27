@@ -1,7 +1,7 @@
 import ExerciseRow from "@/components/items/ExerciseRow";
 import RecordPill from "@/components/items/RecordPill";
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, TrendingUp } from "lucide-react";
+import { ChevronRight, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useData } from "@/contexts/useData";
 import { useProfile } from "@/contexts/useProfile";
@@ -16,10 +16,13 @@ import { labelSet, today } from "@/data/model";
 import { historyPeriod } from "@/data/summary";
 import GoalStrip from "@/components/goals/GoalStrip";
 import PageHeader from "@/components/PageHeader";
-import ProgressSummary from "@/components/ProgressSummary";
-import MuscleSets from "@/components/MuscleSets";
+import KeyStats from "@/components/progress/KeyStats";
+import MuscleVolumeCard from "@/components/muscles/MuscleVolumeCard";
+import { weekdaysText } from "@/lib/volume-text";
+import { keyStats, type KeyStatsWeeks } from "@/data/key-stats";
+import { musclesLookup } from "@/data/exercise-muscles";
+import { weekDoneVolume, weekPlanVolume } from "@/data/muscle-volume";
 import Sparkline from "@/components/Sparkline";
-import ChoiceSheet from "@/components/ui/ChoiceSheet";
 import { localizedDate } from "@/lib/dates";
 import { exercisePath, historyPath } from "@/lib/routes";
 import { countLabel } from "@/lib/labels";
@@ -34,17 +37,11 @@ import { useWeightUnits } from "@/hooks/useWeightUnits";
 import { libraryExercises } from "@/lib/library";
 import { exerciseDisplayName } from "@/lib/exercise-name";
 
-const periods = [
-  { value: "4w", label: "progress.p4w", before: "progress.before4w" },
-  { value: "3m", label: "progress.p3m", before: "progress.before3m" },
-  { value: "12m", label: "progress.p12m", before: "progress.before12m" },
-] as const;
-type Period = (typeof periods)[number]["value"];
-
 /**
- * Progress: am I getting stronger. One scroll: the period in a header chip,
- * goal rings (the full goals are the /progress/goals subscreen), the 2×2
- * tiles, recent records and the exercises trained in the period.
+ * Progress: am I getting stronger. One scroll: goal rings (the full goals
+ * are the /progress/goals subscreen), sets per muscle this week (v6 D1),
+ * Nyckeltal with the period inside the card, recent records and the
+ * exercises trained in the period.
  */
 export default function Progress() {
   const { state } = useData();
@@ -69,8 +66,7 @@ export default function Progress() {
       anchor,
     );
   const [search, setSearch] = useState("");
-  const [range, setRange] = useState<Period>("4w");
-  const [choosing, setChoosing] = useState(false);
+  const [weeks, setWeeks] = useState<KeyStatsWeeks>(4);
   const { t } = useT();
   const now = today();
   const [preferences] = useTrainingPreferences();
@@ -82,7 +78,7 @@ export default function Progress() {
     () => progressFor(records, bodyWeightKg),
     [records, bodyWeightKg],
   );
-  const period = historyPeriod(range, now);
+  const period = historyPeriod(`${weeks}w`, now);
   const cardioItems = useMemo(() => cardioProgressFor(records), [records]);
   const { fieldsFor } = useCardioFields();
   // Strength and cardio exercises share one list, most trained first. A strength
@@ -132,45 +128,23 @@ export default function Progress() {
       exerciseDisplayName(row.id, row.name).toLocaleLowerCase().includes(query),
   );
   const hasData = items.length > 0 || cardioItems.length > 0;
-  const current = periods.find((p) => p.value === range)!;
+  const stats = useMemo(
+    () => keyStats(records, prs, now, weeks),
+    [records, prs, now, weeks],
+  );
+  const musclesOf = useMemo(() => musclesLookup(records), [records]);
+  const volumeDone = useMemo(
+    () => weekDoneVolume(records, now, musclesOf),
+    [records, now, musclesOf],
+  );
+  const volumePlan = useMemo(
+    () => weekPlanVolume(records, now, musclesOf),
+    [records, now, musclesOf],
+  );
   return (
     <div className="page progress-page">
       {exerciseMenu.menu}
-      <PageHeader
-        eyebrow={
-          hasData
-            ? t("progress.comparedWith", { before: t(current.before) })
-            : undefined
-        }
-        title={t("progress.title")}
-        action={
-          hasData && (
-            <button
-              type="button"
-              className="period-chip"
-              aria-haspopup="dialog"
-              aria-label={t("progress.periodChoose", {
-                period: t(current.label),
-              })}
-              onClick={() => setChoosing(true)}
-            >
-              {t(current.label)}
-              <ChevronDown size={16} aria-hidden="true" />
-            </button>
-          )
-        }
-      />
-      <ChoiceSheet<Period>
-        open={choosing}
-        onClose={() => setChoosing(false)}
-        title={t("progress.period")}
-        value={range}
-        options={periods.map(({ value, label }) => ({
-          value,
-          label: t(label),
-        }))}
-        onChoose={setRange}
-      />
+      <PageHeader title={t("progress.title")} />
       <section aria-labelledby="goals-heading">
         <div className="section-head">
           <h2 id="goals-heading">{t("progress.goalsHeading")}</h2>
@@ -182,13 +156,12 @@ export default function Progress() {
       </section>
       {hasData && (
         <>
-          <MuscleSets records={records} now={now} />
-          <ProgressSummary
-            records={records}
-            progress={items}
-            now={now}
-            range={range}
+          <MuscleVolumeCard
+            done={volumeDone}
+            plan={volumePlan}
+            weekdaysText={weekdaysText(now)}
           />
+          <KeyStats stats={stats} weeks={weeks} onWeeks={setWeeks} />
           {bests.length > 0 && (
             <section aria-labelledby="bests-heading">
               <div className="section-head">

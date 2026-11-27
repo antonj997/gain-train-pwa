@@ -1,14 +1,17 @@
 // Sets per muscle for the volume card (v6 §D11): Framsteg (D1) and plan
 // status (F3) show the same groups, the plan editor's "Planerad vecka" (F1)
 // the planned week. Pure, so it is tested (tests/muscle-volume.test.ts).
-import type { Plan, Routine, WorkoutSet } from "./model";
+import type { Plan, RecordDoc, Routine, WorkoutSet } from "./model";
 import { VOLUME_GROUPS, type Muscle } from "./muscles";
 import type { MuscleGroup } from "./muscle-sets";
 import { WEEKLY_SET_GUIDE } from "./muscle-sets";
 import type { MusclesOf } from "./exercise-muscles";
-import type { MuscleSets } from "./muscle-map";
+import { hardSetsPerMuscle, type MuscleSets } from "./muscle-map";
 import { isDrop } from "./drops";
-import { planDay } from "./plans";
+import { activePlans, planDay, plannedFor } from "./plans";
+import { phaseWeek } from "./phase";
+import { toHalfSet } from "./plan-status";
+import { completedWorkouts, routines as routineRecords } from "./selectors";
 import { shiftDate, weekStart } from "../lib/dates";
 
 export type MuscleVolumeRow = {
@@ -140,4 +143,60 @@ export function plannedWeekVolume(
     }
   }
   return sets;
+}
+
+type Records = Record<string, RecordDoc> | readonly RecordDoc[];
+
+/** Hard sets per muscle to the half set; muscles without any are left out. */
+function halves(sets: Map<Muscle, number> | MuscleSets): MuscleSets {
+  const out: MuscleSets = {};
+  const entries =
+    sets instanceof Map
+      ? [...sets.entries()]
+      : (Object.entries(sets) as [Muscle, number][]);
+  for (const [muscle, value] of entries) {
+    const rounded = toHalfSet(value);
+    if (rounded > 0) out[muscle] = rounded;
+  }
+  return out;
+}
+
+/** Hard sets per muscle done in the Monday-to-Sunday week that holds `today`. */
+export function weekDoneVolume(
+  records: Records,
+  today: string,
+  musclesOf: MusclesOf,
+): MuscleSets {
+  const from = weekStart(today);
+  const to = shiftDate(from, 6);
+  const workouts = completedWorkouts(records)
+    .map((r) => r.payload)
+    .filter((w) => w.date >= from && w.date <= to);
+  return halves(hardSetsPerMuscle(workouts, musclesOf));
+}
+
+/** The routines by id, for plannedWeekVolume. */
+export const routinesById = (records: Records) =>
+  new Map(routineRecords(records).map((r) => [r.id, r.payload]));
+
+/** A plan's planned week (1 = its first), to the half set. */
+export const planWeekVolume = (
+  plan: Plan,
+  records: Records,
+  week: number,
+  musclesOf: MusclesOf,
+) => halves(plannedWeekVolume(plan, routinesById(records), week, musclesOf));
+
+/**
+ * The planned week of the plan running today (D1: Framsteg shows its plan
+ * as an outline), or null without one.
+ */
+export function weekPlanVolume(
+  records: Records,
+  today: string,
+  musclesOf: MusclesOf,
+): MuscleSets | null {
+  const plan = plannedFor(activePlans(records), today)?.plan;
+  const week = plan ? phaseWeek(plan, today)?.week : undefined;
+  return plan && week ? planWeekVolume(plan, records, week, musclesOf) : null;
 }
