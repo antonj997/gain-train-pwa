@@ -2443,6 +2443,30 @@ export const en = {
   "muscle.legendMain": "Main muscle",
   "muscle.legendHelp": "Helping muscle",
   "muscle.legendOff": "Not trained",
+  // Plan gaps (F1 Planerad vecka, F2's warning).
+  "muscle.plannedWeek": "Planned week",
+  "muscle.plannedWeekSub":
+    "Hard sets per muscle from the routines' working sets",
+  "muscle.gapBoth": "No pulling exercises and no hip hinge.",
+  "muscle.gapPull": "No pulling exercises.",
+  "muscle.gapHinge": "No hip hinge.",
+  "muscle.gapZero": "{muscles} get 0 sets a week.",
+  "muscle.gapGlute":
+    "Squats and lunges train the glutes but not the hamstrings.",
+  "muscle.gapAddRdl": "Add Romanian deadlift to {routine}",
+  "muscle.gapAddedRdl": "Romanian deadlift added to {routine}",
+  "muscle.gapAddPullDay": "Add a pull day on {day}",
+  "muscle.gapAddedPullDay": "Pull day on {day}",
+  "muscle.gapAddRow": "Add seated cable row to {routine}",
+  "muscle.gapAddedRow": "Seated cable row added to {routine}",
+  "muscle.gapUndoFailed": "Could not undo. Try again.",
+  "muscle.gapFailed": "Could not change the routine. Try again.",
+  "muscle.planGapBoth":
+    "The plan has no pulling and no hip hinge (hamstrings).",
+  "muscle.planGapPull": "The plan has no pulling.",
+  "muscle.planGapHinge": "The plan has no hip hinge (hamstrings).",
+  "muscle.planGapZero": "{muscles} get 0 planned sets a week.",
+  "muscle.seeVolume": "See the volume",
   // Goals (D4).
   "goals.byLine": "By {date}",
   "goals.wayPct": "{p}% of the way",
