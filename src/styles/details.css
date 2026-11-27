@@ -589,3 +589,151 @@
 .key-change.is-up {
   color: var(--gt-accent);
 }
+
+/* ---- v6 P3: the exercise page (D2) ----
+   Senast as two boxes side by side (Nu, Förra) and up to three chips, the
+   compact map row, the small 1RM curve and the row to Historik (R8-10). */
+.compare-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gt-space-2);
+}
+.compare-boxes.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.compare-box {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--gt-space-2) var(--gt-space-3);
+  border: 1px solid var(--gt-line);
+  border-radius: var(--gt-radius-md);
+  background-color: var(--gt-surface-2);
+}
+.compare-box.is-now {
+  background-color: var(--gt-surface);
+}
+.compare-head,
+.compare-e1rm {
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-1);
+  line-height: 1.3;
+}
+.compare-sets {
+  font-size: var(--gt-fs-3);
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.compare-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gt-space-1) var(--gt-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.compare-chip {
+  padding: 2px var(--gt-space-2);
+  border-radius: 50px;
+  background-color: var(--gt-surface-2);
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.compare-chip.is-up {
+  background-color: var(--gt-accent-soft);
+  color: var(--gt-accent);
+}
+.overview-estimate {
+  margin: 0;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-2);
+  font-weight: 400;
+}
+.curve-head > div {
+  display: grid;
+  gap: 2px;
+}
+.curve-head h2 {
+  color: var(--gt-ink);
+  font-size: var(--gt-fs-3);
+}
+.curve-head span {
+  font-size: var(--gt-fs-2);
+}
+.curve-value {
+  color: var(--gt-ink);
+  font-size: var(--gt-fs-4);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.history-link-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gt-space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--gt-space-2) 2px;
+  border: 0;
+  background: none;
+  color: var(--gt-ink);
+  font: inherit;
+  font-size: var(--gt-fs-3);
+  text-align: left;
+  cursor: pointer;
+}
+.history-link-end {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: var(--gt-accent);
+  font-weight: 600;
+}
+.exercise-map-row {
+  display: flex;
+  gap: var(--gt-space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--gt-space-2);
+  color: var(--gt-ink-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.exercise-map-row .muscle-map.is-compact {
+  flex: none;
+  width: 132px;
+  padding: 6px 4px;
+  border-radius: var(--gt-radius-sm);
+}
+.exercise-map-text {
+  display: grid;
+  gap: var(--gt-space-1);
+  min-width: 0;
+  font-size: var(--gt-fs-2);
+  line-height: 1.4;
+}
+.exercise-map-line {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.exercise-map-line .muscle-dot {
+  width: 9px;
+  height: 9px;
+}
+.exercise-map-line.is-main {
+  color: var(--gt-ink);
+  font-weight: 600;
+}
+.exercise-map-link {
+  color: var(--gt-accent);
+  font-weight: 600;
+}

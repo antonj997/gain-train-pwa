@@ -2418,6 +2418,31 @@ export const en = {
   "progress.keyRecords": "Records",
   "progress.keyUp": "up {n}",
   "progress.keyDown": "down {n}",
+  // The exercise page (D2).
+  "overview.now": "Now · {date}",
+  "overview.before": "Previous · {date}",
+  "overview.boxE1rm": "≈ {value} 1RM",
+  "overview.chipReps": {
+    one: "{sign}{count} rep",
+    other: "{sign}{count} reps",
+  },
+  "overview.chipSeconds": "{sign}{n} s",
+  "overview.chip1rmSame": "1RM same",
+  "overview.chip1rm": "1RM {change}",
+  "overview.changes": "Change since last time",
+  "overview.estimated": "Estimated 1RM",
+  "overview.estimatedLine": "Estimated 1RM ≈ {value}.",
+  "overview.curveSub": {
+    one: "{count} session since {date}",
+    other: "{count} sessions since {date}",
+  },
+  "overview.allInHistory": "Every session with {name} is under History",
+  "overview.history": "History",
+  "overview.mapShow": "Show the map",
+  "overview.mapOpen": "Show the muscle map large",
+  "muscle.legendMain": "Main muscle",
+  "muscle.legendHelp": "Helping muscle",
+  "muscle.legendOff": "Not trained",
 
   // ---- v6 P4 Bibliotek ----
   "library.plans": "Plans",
