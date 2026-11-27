@@ -2441,6 +2441,19 @@ export const sv = {
   "muscle.legendMain": "Huvudmuskel",
   "muscle.legendHelp": "Hjälpmuskel",
   "muscle.legendOff": "Inte tränad",
+  "goals.byLine": "Före {date}",
+  "goals.wayPct": "{p} % av vägen",
+  "goals.ambitious": "Ambitiöst mål",
+  "goals.e1rmUnit": "Uppskattat 1RM, {unit}",
+  "goals.rateLine": "Takt {rate} {unit} i veckan",
+  "goals.needLine": "Krävs {need}",
+  "goals.likely": "Trolig nivå {date}",
+  "goals.likelyRange": "≈ {lo}–{hi}",
+  "goals.likelyInfo": "Hur räknas trolig nivå?",
+  "goals.likelyTitle": "Trolig nivå",
+  "goals.likelyText":
+    "Intervallet går från ungefär 1 % 1RM i veckan, realistiskt för en van lyftare, till din egen takt hittills, om den håller.",
+  "goals.adjust": "Justera målet efter takten",
 
   // ---- v6 P4 Bibliotek ----
   "library.plans": "Scheman",

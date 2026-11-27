@@ -2443,6 +2443,20 @@ export const en = {
   "muscle.legendMain": "Main muscle",
   "muscle.legendHelp": "Helping muscle",
   "muscle.legendOff": "Not trained",
+  // Goals (D4).
+  "goals.byLine": "By {date}",
+  "goals.wayPct": "{p}% of the way",
+  "goals.ambitious": "Ambitious goal",
+  "goals.e1rmUnit": "Estimated 1RM, {unit}",
+  "goals.rateLine": "Pace {rate} {unit} a week",
+  "goals.needLine": "Needed {need}",
+  "goals.likely": "Likely level {date}",
+  "goals.likelyRange": "≈ {lo}–{hi}",
+  "goals.likelyInfo": "How is the likely level worked out?",
+  "goals.likelyTitle": "Likely level",
+  "goals.likelyText":
+    "The range runs from about 1% of 1RM a week, realistic for a trained lifter, to your own pace so far, if it holds.",
+  "goals.adjust": "Adjust the goal to the pace",
 
   // ---- v6 P4 Bibliotek ----
   "library.plans": "Plans",

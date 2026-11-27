@@ -1,4 +1,5 @@
 import GoalRing from "@/components/items/GoalRing";
+import LiftGoalCard from "@/components/goals/LiftGoalCard";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import Sparkline from "@/components/Sparkline";
@@ -50,13 +51,26 @@ export default function GoalCard({
   card,
   onOpen,
   onSkipCheckin,
+  onAdjust,
 }: {
   card: GoalCardData;
   onOpen: () => void;
   /** Skips this week's check-in; without it there is no Skip button. */
   onSkipCheckin?: (week: string) => void;
+  /** A lift goal: opens its editor with the target its pace reaches (v6 D4). */
+  onAdjust?: (targetKg: number) => void;
 }) {
   const { t } = useT();
+  // v6 D4: a lift goal shows three numbers, a pace line and the likely range.
+  if (card.insight.strength)
+    return (
+      <LiftGoalCard
+        card={card}
+        onOpen={onOpen}
+        onSkipCheckin={onSkipCheckin}
+        onAdjust={onAdjust}
+      />
+    );
   const { goal, insight } = card;
   const { progress, pace, projected, perDay } = insight;
   const lift = insight.strength;

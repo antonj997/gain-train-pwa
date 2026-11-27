@@ -94,6 +94,59 @@ export function goalPace({
   };
 }
 
+/** A realistic weekly gain for a trained lifter: about 1 % of 1RM (v6 D4). */
+export const REALISTIC_WEEKLY = 0.01;
+
+/**
+ * A lift goal's pace and likely level by its date (v6 D4), in estimated 1RM:
+ * your own rate since the start and the rate the target needs, both in kg a
+ * week, and the likely level on the goal's date, from about 1 % 1RM a week
+ * (`lo`, realistic for a trained lifter) to your own rate if it holds
+ * (`hi`). The goal is `ambitious` when it needs more than about 1 % a week.
+ * Null without a reading or once the date has passed. `rate` is null in the
+ * first week, too soon to say.
+ */
+export function likelyRange({
+  start,
+  startDate,
+  current,
+  target,
+  today,
+  byDate,
+}: {
+  start: number;
+  startDate: string;
+  current: number | null;
+  target: number;
+  today: string;
+  byDate: string;
+}): {
+  lo: number;
+  hi: number;
+  date: string;
+  rate: number | null;
+  need: number;
+  ambitious: boolean;
+} | null {
+  if (current === null) return null;
+  const weeksLeft = daysBetween(today, byDate) / 7;
+  if (weeksLeft <= 0) return null;
+  const weeksSince = daysBetween(startDate, today) / 7;
+  const rate =
+    weeksSince >= 1 && start > 0 ? (current - start) / weeksSince : null;
+  const floor = current * (1 + REALISTIC_WEEKLY * weeksLeft);
+  const own = current + Math.max(0, rate ?? 0) * weeksLeft;
+  const need = (target - current) / weeksLeft;
+  return {
+    lo: rate === null ? floor : Math.min(floor, own),
+    hi: rate === null ? floor : Math.max(floor, own),
+    date: byDate,
+    rate,
+    need,
+    ambitious: need > current * REALISTIC_WEEKLY,
+  };
+}
+
 /** Projections further out than this are not shown. */
 export const PROJECTION_MAX_DAYS = 730;
 
