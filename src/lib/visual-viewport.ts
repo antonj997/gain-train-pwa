@@ -48,3 +48,22 @@ export function viewportMetrics(
     keyboardOpen: editing && innerHeight - height > KEYBOARD_MIN,
   };
 }
+
+/** The parts of a focused element opensKeyboard reads. */
+type FocusedElement = Pick<
+  Element,
+  "matches" | "getAttribute" | "hasAttribute"
+>;
+
+/**
+ * Whether the focused element brings up the phone's own keyboard: a text
+ * field, unless it is read-only or types on the app's number pad
+ * (inputmode="none", the workout's kg and reps fields). Only then can a short
+ * visible area be a keyboard, so a stale reading after a keyboard closes never
+ * hides the dock that holds the pad.
+ */
+export function opensKeyboard(el: FocusedElement | null | undefined) {
+  if (!el?.matches("input, textarea, select")) return false;
+  if (el.hasAttribute("readonly")) return false;
+  return el.getAttribute("inputmode") !== "none";
+}

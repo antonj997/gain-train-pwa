@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { viewportMetrics } from "@/lib/visual-viewport";
+import { opensKeyboard, viewportMetrics } from "@/lib/visual-viewport";
 
 /**
  * Publishes the visible area (window.visualViewport) on the root, once a
@@ -21,9 +21,7 @@ export function useVisualViewport() {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        const editing = !!document.activeElement?.matches(
-          "input, textarea, select",
-        );
+        const editing = opensKeyboard(document.activeElement);
         const m = viewportMetrics(
           window.innerHeight,
           viewport
