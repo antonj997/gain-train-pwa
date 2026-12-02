@@ -700,3 +700,9 @@
   gap: var(--gt-space-2);
   margin-top: var(--gt-space-1);
 }
+
+/* v6 §D13: "Sport syns på kartan men räknas inte som set." under the week
+   map row, and under the map in its sheet. */
+.muscle-map + .vol-sport-note {
+  margin-top: var(--gt-space-3);
+}

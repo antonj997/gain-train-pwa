@@ -141,7 +141,7 @@ test("the cardio icon is the untrained front figure with a heart", () => {
 });
 
 test("every equipment glyph renders in the current colour", () => {
-  assert.equal(EQUIPMENT_ICONS.length, 7);
+  assert.equal(EQUIPMENT_ICONS.length, 8);
   for (const kind of EQUIPMENT_ICONS) {
     const html = renderToStaticMarkup(
       createElement(EquipmentIcon, { kind, size: 22 }),

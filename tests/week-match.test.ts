@@ -4,6 +4,9 @@ import type { Plan } from "../src/data/model";
 import { REST } from "../src/data/plans";
 import { moveDay } from "../src/data/plan-moves";
 import { matchWeek, type DoneWorkout } from "../src/data/week-match";
+import { planAdherence } from "../src/data/plan-status";
+import { otherTrainingLine } from "../src/data/sport";
+import { setCurrentLanguage } from "../src/i18n";
 
 const PUSH = "6f1d2c3e-0000-4000-8000-000000000001";
 const LEGS = "6f1d2c3e-0000-4000-8000-000000000002";
@@ -213,4 +216,75 @@ test("workouts after today and outside the week are ignored", () => {
   );
   assert.equal(m.matched, 0);
   assert.equal(m.extras, 0);
+});
+
+// ---- v6 P6 Sport (§D13): a sport on a planned day is other training.
+
+test("a sport-only workout on a planned Monday: Monday done as other training, the week can be fulfilled", () => {
+  const m = matchWeek(
+    plan(),
+    [
+      { id: "ski", date: "2026-11-16", sport: true },
+      done("w2", "2026-11-19", LEGS),
+      done("w3", "2026-11-21", PUSH),
+    ],
+    WEEK,
+    "2026-11-22",
+    resolve,
+  );
+  const monday = day(m, "2026-11-16");
+  assert.equal(monday.state, "done");
+  assert.equal(monday.other, true);
+  assert.equal(day(m, "2026-11-19").other, undefined);
+  assert.equal(m.fulfilled, true);
+  assert.equal(m.extras, 0);
+});
+
+test("a sport on an unplanned day after every day is matched is an extra", () => {
+  const m = matchWeek(
+    plan(),
+    [
+      done("w1", "2026-11-16", PUSH),
+      done("w2", "2026-11-19", LEGS),
+      done("w3", "2026-11-21", PUSH),
+      { id: "golf", date: "2026-11-22", sport: true },
+    ],
+    WEEK,
+    "2026-11-22",
+    resolve,
+  );
+  assert.equal(m.extras, 1);
+  assert.equal(day(m, "2026-11-22").other, undefined);
+  assert.equal(day(m, "2026-11-22").state, "done");
+});
+
+test("planAdherence counts a sport week as fulfilled", () => {
+  const p = plan();
+  const workouts = [
+    { id: "ski", date: "2026-11-16", sport: true },
+    { id: "w2", date: "2026-11-19", routineId: LEGS },
+    { id: "w3", date: "2026-11-21", routineId: PUSH },
+  ];
+  const a = planAdherence(
+    { ...p, startDate: "2026-11-16" },
+    new Set(workouts.map((w) => w.date)),
+    "2026-11-24",
+    { workouts, resolve },
+  );
+  assert.equal(a.weeksFinished, 1);
+  assert.equal(a.weeksFulfilled, 1);
+});
+
+test("the day sheet says Annan träning: {sport}", () => {
+  setCurrentLanguage("sv");
+  assert.equal(
+    otherTrainingLine(["Alpin skidåkning"]),
+    "Annan träning: Alpin skidåkning",
+  );
+  assert.equal(
+    otherTrainingLine(["Golf", "Yoga"]),
+    "Annan träning: Golf, Yoga",
+  );
+  assert.equal(otherTrainingLine([]), null);
+  setCurrentLanguage("en");
 });

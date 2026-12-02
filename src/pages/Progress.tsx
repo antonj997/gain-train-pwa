@@ -21,7 +21,11 @@ import MuscleVolumeCard from "@/components/muscles/MuscleVolumeCard";
 import { weekdaysText } from "@/lib/volume-text";
 import { keyStats, type KeyStatsWeeks } from "@/data/key-stats";
 import { musclesLookup } from "@/data/exercise-muscles";
-import { weekDoneVolume, weekPlanVolume } from "@/data/muscle-volume";
+import {
+  weekDoneVolume,
+  weekPlanVolume,
+  weekSportMuscles,
+} from "@/data/muscle-volume";
 import Sparkline from "@/components/Sparkline";
 import { localizedDate } from "@/lib/dates";
 import { exercisePath, historyPath } from "@/lib/routes";
@@ -141,6 +145,11 @@ export default function Progress() {
     () => weekPlanVolume(records, now, musclesOf),
     [records, now, musclesOf],
   );
+  // v6 §D13: a sport this week shows on the week map, never as sets.
+  const sportTrained = useMemo(
+    () => weekSportMuscles(records, now, musclesOf),
+    [records, now, musclesOf],
+  );
   return (
     <div className="page progress-page">
       {exerciseMenu.menu}
@@ -160,6 +169,8 @@ export default function Progress() {
             done={volumeDone}
             plan={volumePlan}
             weekdaysText={weekdaysText(now)}
+            weekMap={sportTrained.size > 0}
+            trained={sportTrained}
           />
           <KeyStats stats={stats} weeks={weeks} onWeeks={setWeeks} />
           {bests.length > 0 && (

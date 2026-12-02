@@ -1,5 +1,17 @@
 # Changelog
 
+## 2 December 2026 — v6 Sport
+
+Sport as the owner asked (decisions.md, "Ny funktion: Sport"; plan `docs/superpowers/plans/2026-11-26-v6-implementation.md`, phase P6; spec §D13, §S). No server or Supabase change: Sport is a category string, a sport logs an ordinary cardio set, its fields are the library's `cardioFields` and its icon the custom exercise's `icon` ("sport" or "heart"), all of which the trigger already accepts.
+
+- **Sports.** A new category Sport (not a muscle group) and equipment `sport`, with eleven catalogue rows that log cardio: Alpin skidåkning, Längdskidåkning, Fotboll, Innebandy, Padel, Tennis, Simning, Klättring/bouldering, Vandring, Golf and Yoga, each with its muscles (`MUSCLES_BY_NAME`), Swedish name and fields (`SPORT_FIELDS`; any other sport logs time only). `isSport`, `SPORT_IDS`, `newSportPayload`, `withSportCategory` in `src/lib/sport.ts`.
+- **Icons.** The `sport` glyph (a ball with two seams) in the cardio tint; your own sport chooses it or the heart figure.
+- **Logga sport** (`LogSportSheet`, `useLogSport`, `src/data/sport.ts`): from Train (a quiet row under "Tomt pass", Today ⋯) and from a planned day ("Gjorde en sport i stället"; a missed day in the week strip now opens its sheet for this). It saves a finished workout with one cardio set on the chosen date, with the plan's mark inside a running plan, and offers Ångra.
+- **How it counts.** A sport workout is a workout in Kalender, the week strip, Framsteg and plan adherence; week matching marks a planned day it fills `other` ("Annan träning: Vandring" in the day sheet). It is never a set: week heads, rows ("1 h 30 min · 12 km", with the sport's avatar), the period totals and the volume card leave it out; the week map shows its muscles at heat step 1 (`sportMuscles`, `weekSportMuscles`) with "Sport syns på kartan men räknas inte som set." under Veckans karta on Framsteg (the map row appears there when the week has a sport) and plan status.
+- **Your own sport.** The exercise editor in sport mode ("Ny sport": Fält, Ikon Sport | Hjärta, the muscle picker with its note, "Spara sport"); its category stays Sport and its muscles' groups become its other categories. Library's chips gain Sport (sports only), with "Inga sporter än. Ny sport" when empty.
+- **Leftovers.** `/library?new=routine` (the first-start row "Bygg en egen rutin") opens a new routine. The compact calendar's 8px count on a day with two workouts is a 3px mark instead.
+- Verification: `scripts/verify/p6.cjs` (with `fixture-p6.cjs`: Monday planned without a workout, no running workout, Golf beside a Benpass) logs from Train and from the planned Monday, and checks Kalender, Framsteg's unchanged numbers and note, plan status "2 av 2", the sport editor, the Sport chip, `?new=routine` and the grid mark, in Chromium and WebKit.
+
 ## 2 December 2026 — v6 muscles, volume and progress
 
 Muscles, the volume card, Framsteg, the exercise page, goals and the plan's volume as mockup v6 draws them (plan `docs/superpowers/plans/2026-11-26-v6-implementation.md`, phase P3; spec §D1, §D11, D1–D4, §F1–F4, §H3). No server or Supabase change.

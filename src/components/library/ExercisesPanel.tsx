@@ -29,6 +29,8 @@ import { hiddenCount, libraryListGroups } from "@/lib/library-list";
 import { t } from "@/i18n";
 import MotionList from "@/components/motion/MotionList";
 import { exerciseDisplayName } from "@/lib/exercise-name";
+import { useCardioFields } from "@/hooks/useCardioFields";
+import { isSport, newSportPayload, sportCardioFields } from "@/lib/sport";
 
 /** A tap on Library's header Search or +, numbered so each tap acts once. */
 export type PanelRequest = { kind: "new" | "search"; n: number } | null;
@@ -78,6 +80,8 @@ export default function ExercisesPanel({
   });
 
   const { unitFor } = useWeightUnits();
+  // v6 §S: a sport's fields live in the library's cardioFields.
+  const { fieldsFor, setFields } = useCardioFields();
   const all = useMemo(
     () => libraryExercises(state.records, hidden, unitFor),
     [state.records, hidden, unitFor],
@@ -125,7 +129,13 @@ export default function ExercisesPanel({
     else if (!edit) {
       const record = state.records[e.id];
       if (record?.kind === "exercise")
-        setEdit({ id: e.id, data: structuredClone(record.payload) });
+        setEdit({
+          id: e.id,
+          data: structuredClone(record.payload),
+          ...(isSport(record.payload)
+            ? { fields: fieldsFor(e.id, "Sport") }
+            : {}),
+        });
     }
     setOpen(true);
   });
@@ -150,6 +160,14 @@ export default function ExercisesPanel({
     try {
       const before = customPayload(edit.id);
       await save(edit.id, "exercise", edit.data);
+      if (isSport(edit.data))
+        await setFields(
+          edit.id,
+          sportCardioFields(
+            (edit.fields ?? fieldsFor(edit.id, "Sport")).fields,
+            (edit.fields ?? fieldsFor(edit.id, "Sport")).distanceUnit,
+          ),
+        );
       setEdit(null);
       setOpen(false);
       notify.success(t("exercises.saved"));
@@ -231,6 +249,20 @@ export default function ExercisesPanel({
       });
     setOpen(true);
   };
+  // The Sport chip's empty state: "Inga sporter än. Ny sport" (§S).
+  const createSport = () => {
+    if (edit) notify(t("exercises.resumeFirst"));
+    else {
+      const { payload, cardioFields } = newSportPayload({
+        name: "",
+        fields: [],
+        muscles: {},
+        icon: "sport",
+      });
+      setEdit({ id: crypto.randomUUID(), data: payload, fields: cardioFields });
+    }
+    setOpen(true);
+  };
   // Library's header: + opens a new exercise, Search focuses the field.
   const searchInput = useRef<HTMLInputElement>(null);
   const handled = useRef(request?.n ?? 0);
@@ -298,13 +330,21 @@ export default function ExercisesPanel({
         .map((entry) => (
           <UndoPlaceholder key={`u${entry.id}`} entry={entry} />
         ))}
-      {!groups.length && (
-        <p className="empty" role="status">
-          {chip === "mine" && !search.trim()
-            ? t("exercises.emptyMine")
-            : t("exercises.noMatch")}
-        </p>
-      )}
+      {!groups.length &&
+        (chip === "Sport" && !search.trim() ? (
+          <p className="empty" role="status">
+            {t("sport.emptyChip")}{" "}
+            <button type="button" className="text-button" onClick={createSport}>
+              {t("sport.new")}
+            </button>
+          </p>
+        ) : (
+          <p className="empty" role="status">
+            {chip === "mine" && !search.trim()
+              ? t("exercises.emptyMine")
+              : t("exercises.noMatch")}
+          </p>
+        ))}
       {!search.trim() && (hiddenHere > 0 || showHidden) && (
         <button
           type="button"

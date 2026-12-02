@@ -18,12 +18,23 @@ import {
   snapshotDay,
 } from "@/data/plan-moves";
 import { phaseWeek } from "@/data/phase";
-import { routines as routineRecords } from "@/data/selectors";
+import {
+  completedWorkouts,
+  routines as routineRecords,
+} from "@/data/selectors";
+import {
+  isSportWorkout,
+  otherTrainingLine,
+  sportIdsLookup,
+} from "@/data/sport";
+import { exerciseDisplayName } from "@/lib/exercise-name";
 import { categoryLabel } from "@/lib/catalogue-labels";
 import { localizedDate, shiftDate } from "@/lib/dates";
 import { notify, offerUndo } from "@/lib/message-store";
 import { routineAverageMinutes, routineMeta } from "@/lib/routine-preview";
 import DaySheet from "@/components/home/DaySheet";
+import LogSportSheet from "@/components/sport/LogSportSheet";
+import { useLogSport } from "@/hooks/useLogSport";
 import { useT } from "@/i18n/useT";
 
 const short = (date: string) =>
@@ -171,6 +182,23 @@ export function usePlanDaySheet({
   const metaOf = (entry: PlannedDay | null) =>
     plannedDayMeta(entry, routines, state.records, t);
   const sheetRoutine = routineOf(sheetEntry, routines);
+  // v6 §D13: a day filled by a sport reads "Annan träning: Alpin skidåkning".
+  const sheetOther = useMemo(() => {
+    const isSportId = sportIdsLookup(state.records);
+    return otherTrainingLine(
+      completedWorkouts(state.records)
+        .filter(
+          (r) =>
+            r.payload.date === sheetDate &&
+            isSportWorkout(r.payload, isSportId),
+        )
+        .flatMap((r) =>
+          r.payload.exercises.map((ex) =>
+            exerciseDisplayName(ex.exerciseId, ex.name),
+          ),
+        ),
+    );
+  }, [state.records, sheetDate]);
   const sheetPhase = sheetFound ? phaseWeek(sheetFound.plan, sheetDate) : null;
   const live = sheet ? livePlans() : plans;
   const canEarlier =
@@ -178,31 +206,43 @@ export function usePlanDaySheet({
   const canLater =
     !!sheet && canMoveTo(live, sheetDate, shiftDate(sheetDate, 1), day);
 
-  const sheetNode = sheet && (
-    <DaySheet
-      open={sheetOpen && !!sheetEntry}
-      date={sheetDate}
-      today={day}
-      entry={sheetEntry}
-      routine={sheetRoutine}
-      phase={
-        sheetPhase
-          ? t("plan.weekOf", {
-              week: sheetPhase.week,
-              weeks: sheetPhase.weeks,
-            })
-          : null
-      }
-      meta={metaOf(sheetEntry)}
-      direction={sheet.dir}
-      canEarlier={canEarlier}
-      canLater={canLater}
-      busy={false}
-      onStep={(dir) => move(sheetDate, shiftDate(sheetDate, dir))}
-      onDoToday={() => move(sheetDate, day)}
-      onSkip={() => skip(sheetDate)}
-      onClose={close}
-    />
+  // v6 §S: "Gjorde en sport i stället" opens "Logga sport" on the day.
+  const logSport = useLogSport();
+  const sheetNode = (
+    <>
+      {sheet && (
+        <DaySheet
+          open={sheetOpen && !!sheetEntry}
+          date={sheetDate}
+          today={day}
+          entry={sheetEntry}
+          routine={sheetRoutine}
+          phase={
+            sheetPhase
+              ? t("plan.weekOf", {
+                  week: sheetPhase.week,
+                  weeks: sheetPhase.weeks,
+                })
+              : null
+          }
+          meta={metaOf(sheetEntry)}
+          other={sheetOther}
+          direction={sheet.dir}
+          canEarlier={canEarlier}
+          canLater={canLater}
+          busy={false}
+          onStep={(dir) => move(sheetDate, shiftDate(sheetDate, dir))}
+          onDoToday={() => move(sheetDate, day)}
+          onSkip={() => skip(sheetDate)}
+          onLogSport={() => {
+            setSheetOpen(false);
+            logSport.show(sheetDate);
+          }}
+          onClose={close}
+        />
+      )}
+      <LogSportSheet controller={logSport} />
+    </>
   );
 
   return {

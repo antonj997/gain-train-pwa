@@ -8,6 +8,8 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { doneWorkoutsOf, sportIdsLookup } from "@/data/sport";
+import { useData } from "@/contexts/useData";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Moon } from "lucide-react";
 import type { WorkoutRecord } from "@/data/model";
@@ -119,6 +121,11 @@ const ringAt = (box: Box, x = box.x, scale = 1) =>
  */
 export default function WeekCard({ completed, goal, day, planned }: Props) {
   const { t, language } = useT();
+  const { state } = useData();
+  const isSportId = useMemo(
+    () => sportIdsLookup(state.records),
+    [state.records],
+  );
   // Moving and skipping, and the day sheet: shared with the Calendar tab.
   const {
     plans,
@@ -168,11 +175,8 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
     const match = plan
       ? matchWeek(
           plan,
-          completed.map((r) => ({
-            id: r.id,
-            date: r.payload.date,
-            routineId: r.payload.routineId ?? null,
-          })),
+          // A sport-only workout fills a planned day as other training.
+          doneWorkoutsOf(completed, isSportId),
           first,
           day,
         )
@@ -197,7 +201,7 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
     };
     // The weekday letters follow the language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [completed, goal, day, planned, plans, language, shown]);
+  }, [completed, goal, day, planned, plans, language, shown, isSportId]);
   const { totals, match } = week;
   // This week's head is "Den här veckan · 1 av 3 pass" against the plan (the
   // weekly goal without one); another week's counts what is planned there.
@@ -888,6 +892,36 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
                 )}
               </>
             );
+            // v6 §S: a missed planned day opens its sheet too, which offers
+            // "Gjorde en sport i stället" (it can no longer be moved), and a
+            // day filled by a sport says "Annan träning: …" there.
+            if (!movable && (m?.state === "missed" || m?.other) && entry)
+              return (
+                <span key={d.date} className="day" data-date={d.date}>
+                  <DayCell
+                    as="button"
+                    size="week"
+                    trained={d.done}
+                    today={d.today}
+                    missed={m.state === "missed"}
+                    moved={moved}
+                    count={d.count}
+                    className={"week-past" + (classes ? " " + classes : "")}
+                    aria-label={t("week.dayLabel", {
+                      day: localizedDate(d.date, {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "long",
+                      }),
+                      title: entry.title,
+                    })}
+                    aria-haspopup="dialog"
+                    onClick={() => openSheet(d.date)}
+                  >
+                    {content}
+                  </DayCell>
+                </span>
+              );
             if (!movable)
               return (
                 <span

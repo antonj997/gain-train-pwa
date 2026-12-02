@@ -12,6 +12,7 @@ const CATEGORY_KEYS: Record<string, MessageKey> = {
   Glutes: "category.Glutes",
   Core: "category.Core",
   Cardio: "category.Cardio",
+  Sport: "category.Sport",
   "Full body": "category.FullBody",
   Other: "category.Other",
 };
@@ -25,6 +26,7 @@ const EQUIPMENT_KEYS: Record<string, MessageKey> = {
   band: "equipment.band",
   smith: "equipment.smith",
   "cardio machine": "equipment.cardioMachine",
+  sport: "equipment.sport",
 };
 
 /** A category's name to show ("Legs", "Ben"); an unknown one as stored. */

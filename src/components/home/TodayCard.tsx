@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  Activity,
   CalendarDays,
   History,
   Layers,
@@ -37,6 +38,8 @@ type Props = {
   onStartSuggestions: (categories: string[], title: string) => void;
   onStartEmpty: () => void;
   onLogPast: () => void;
+  /** v6 §S: "Logga sport" on today's date. */
+  onLogSport?: () => void;
 };
 
 /**
@@ -57,6 +60,7 @@ export default function TodayCard({
   onStartSuggestions,
   onStartEmpty,
   onLogPast,
+  onLogSport,
 }: Props) {
   const { state } = useData();
   const { t } = useT();
@@ -252,6 +256,20 @@ export default function TodayCard({
             <History size={20} aria-hidden="true" />
             {t("home.logPast")}
           </button>
+          {onLogSport && (
+            <button
+              type="button"
+              className="sheet-menu-item"
+              onClick={() => {
+                close();
+                onLogSport();
+              }}
+            >
+              <Activity size={20} aria-hidden="true" />
+              {/* On a planned day: "Gjorde en sport i stället" (§S). */}
+              {t(planned ? "sport.didInstead" : "sport.log")}
+            </button>
+          )}
         </div>
       </Sheet>
       <Sheet

@@ -6,7 +6,8 @@ import { VOLUME_GROUPS, type Muscle } from "./muscles";
 import type { MuscleGroup } from "./muscle-sets";
 import { WEEKLY_SET_GUIDE } from "./muscle-sets";
 import type { MusclesOf } from "./exercise-muscles";
-import { hardSetsPerMuscle, type MuscleSets } from "./muscle-map";
+import { hardSetsPerMuscle, sportMuscles, type MuscleSets } from "./muscle-map";
+import { sportIdsLookup } from "./sport";
 import { isDrop } from "./drops";
 import { activePlans, planDay, plannedFor } from "./plans";
 import { phaseWeek } from "./phase";
@@ -173,6 +174,23 @@ export function weekDoneVolume(
     .map((r) => r.payload)
     .filter((w) => w.date >= from && w.date <= to);
   return halves(hardSetsPerMuscle(workouts, musclesOf));
+}
+
+/**
+ * The muscles the sports of the week holding `today` train (v6 §D13): the
+ * week map shows them as trained; the numbers above never count them.
+ */
+export function weekSportMuscles(
+  records: Records,
+  today: string,
+  musclesOf: MusclesOf,
+): Set<Muscle> {
+  const from = weekStart(today);
+  const to = shiftDate(from, 6);
+  const workouts = completedWorkouts(records)
+    .map((r) => r.payload)
+    .filter((w) => w.date >= from && w.date <= to);
+  return sportMuscles(workouts, musclesOf, sportIdsLookup(records));
 }
 
 /** The routines by id, for plannedWeekVolume. */
