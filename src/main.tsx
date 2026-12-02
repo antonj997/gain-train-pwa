@@ -12,6 +12,7 @@ import "./styles/items.css";
 import "./styles/muscles.css";
 import "./styles/messages.css";
 import "./styles/gestures.css";
+import "./styles/sport.css";
 
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
 let updateReady = false;
