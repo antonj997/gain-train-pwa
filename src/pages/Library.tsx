@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Plus, Search } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -36,6 +36,14 @@ export default function Library() {
   const [request, setRequest] = useState<PanelRequest>(null);
   const ask = (kind: "new" | "search") =>
     setRequest((r) => ({ kind, n: (r?.n ?? 0) + 1 }));
+  // `?new=routine` (Train's first-start row "Bygg en egen rutin") opens a new
+  // routine once: Rutiner → Mina, then the panel's own +.
+  const newRoutine = params.get("new") === "routine";
+  useEffect(() => {
+    if (!newRoutine) return;
+    setParams({}, { replace: true });
+    setRequest((r) => ({ kind: "new", n: (r?.n ?? 0) + 1 }));
+  }, [newRoutine, setParams]);
   const searchLabel = discover
     ? t("library.searchDiscover")
     : tab === "routines"
