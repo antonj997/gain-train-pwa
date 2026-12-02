@@ -246,3 +246,85 @@ test("dark avatars: body/circle at least 4:1 and untrained/circle 3:1 in every t
     assert.ok(off >= 3, `${tone}: untrained/circle ${off.toFixed(2)}:1`);
   }
 });
+
+// ---- v6 P6 Sport (§D13)
+
+test("a sport shows the sport glyph in the cardio tint", () => {
+  assert.deepEqual(exerciseIcon({}, "builtin:yoga"), {
+    kind: "equipment",
+    equipment: "sport",
+  });
+  assert.equal(categoryTone("Sport"), "cardio");
+  const sports: Record<string, RecordDoc> = {
+    beach: own("beach", { category: "Sport", measure: "cardio" }),
+    heart: own("heart", {
+      category: "Sport",
+      measure: "cardio",
+      icon: "heart",
+    }),
+    ball: own("ball", { category: "Sport", measure: "cardio", icon: "sport" }),
+  };
+  // Your own sport: the sport glyph by default, or the cardio heart figure.
+  assert.deepEqual(exerciseIcon(sports, "beach"), {
+    kind: "equipment",
+    equipment: "sport",
+  });
+  assert.deepEqual(exerciseIcon(sports, "ball"), {
+    kind: "equipment",
+    equipment: "sport",
+  });
+  assert.deepEqual(exerciseIcon(sports, "heart"), {
+    kind: "muscles",
+    muscles: {},
+    cardio: true,
+  });
+  // An unknown built-in sport (a newer app's) still gets the glyph.
+  assert.deepEqual(exerciseIcon({}, "builtin:new-sport", "Sport"), {
+    kind: "equipment",
+    equipment: "sport",
+  });
+  // An unknown icon still gives the dumbbell.
+  assert.deepEqual(exerciseIcon(records, "newer"), {
+    kind: "equipment",
+    equipment: "dumbbell",
+  });
+});
+
+test("the sport glyph is a ball with two seams", () => {
+  const sport = EQUIPMENT_SHAPES.sport;
+  assert.ok(
+    sport.some((s) => typeof s !== "string" && s.r >= 8 && s.cx === 12),
+  );
+  assert.equal(sport.filter((s) => typeof s === "string").length, 2);
+  const html = avatar("builtin:tennis");
+  assert.match(html, /data-tone="cardio"/);
+  assert.match(html, /data-equipment="sport"/);
+});
+
+test("the sport glyph keeps 3:1 on the cardio tint in both themes", () => {
+  const tokens = readFileSync(
+    new URL("../src/styles/tokens.css", import.meta.url),
+    "utf8",
+  );
+  const split = tokens.indexOf(".dark {");
+  const read = (block: string, name: string) => {
+    const found = new RegExp(`--gt-${name}:\\s*(#[0-9a-f]{6});`, "i").exec(
+      block,
+    )?.[1];
+    assert.ok(found, name);
+    return hex(found);
+  };
+  const light = tokens.slice(0, split);
+  const dark = tokens.slice(split);
+  // The glyph is drawn in the tone's ink (currentColor) on the circle.
+  const lightRatio = contrast(
+    read(light, "cat-cardio-fg"),
+    read(light, "cat-cardio-bg"),
+  );
+  const darkRatio = contrast(
+    read(dark, "cat-cardio-fg"),
+    mix(read(dark, "cat-cardio-bg"), [0, 0, 0], 0.5),
+  );
+  assert.ok(lightRatio >= 3, `light ${lightRatio.toFixed(2)}:1`);
+  assert.ok(darkRatio >= 3, `dark ${darkRatio.toFixed(2)}:1`);
+});

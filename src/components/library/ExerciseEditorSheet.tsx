@@ -129,7 +129,9 @@ export default function ExerciseEditorSheet({
                 )}
                 aria-hidden="true"
               >
-                {icon === "body" ? (
+                {icon === "heart" ? (
+                  <MuscleIcon muscles={{}} cardio size={34} />
+                ) : icon === "body" ? (
                   <MuscleIcon
                     muscles={customMuscles(data)}
                     cardio={isCardioExercise(data)}

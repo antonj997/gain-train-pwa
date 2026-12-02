@@ -583,7 +583,10 @@ export const MUSCLES_BY_NAME: Record<string, ExerciseMuscles> = {
 
 // ---------------------------------------------------------------- icons
 
-/** The icons an own exercise can show: the body figure or an equipment glyph. */
+/**
+ * The icons an own exercise can show: the body figure or an equipment glyph.
+ * v6 §D13: a sport shows the sport glyph or the cardio heart figure.
+ */
 export const CUSTOM_ICONS = [
   "body",
   "dumbbell",
@@ -593,6 +596,8 @@ export const CUSTOM_ICONS = [
   "cable",
   "band",
   "bodyweight",
+  "sport",
+  "heart",
 ] as const;
 export type CustomIcon = (typeof CUSTOM_ICONS)[number];
 
