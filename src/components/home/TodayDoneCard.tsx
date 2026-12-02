@@ -6,6 +6,7 @@ import type { Plan, WorkoutRecord } from "@/data/model";
 import { plannedFor, type PlanItem } from "@/data/plans";
 import { restoreDay, snapshotDay } from "@/data/plan-moves";
 import { doneSetCount } from "@/data/selectors";
+import { isSportWorkout, sportIdsLookup, sportLine } from "@/data/sport";
 import { type TodayStatus, type UpcomingDay } from "@/data/today-status";
 import { usePlanDaySheet } from "@/hooks/usePlanDaySheet";
 import { WEEK_SCOPE } from "@/components/home/WeekCard";
@@ -57,7 +58,7 @@ export default function TodayDoneCard({
   onLog,
 }: Props) {
   const { t } = useT();
-  const { save } = useData();
+  const { save, state } = useData();
   // Set while "count as" moves a day, which says so itself.
   const counting = useRef(false);
   const days = usePlanDaySheet({
@@ -73,12 +74,17 @@ export default function TodayDoneCard({
   const [latest] = status.workouts;
   const w = latest.payload;
   const title = workoutTitle(w.name);
-  const meta = [
-    w.duration !== null && w.duration > 0 ? durationLabel(w.duration) : null,
-    countLabel(doneSetCount(w), "set"),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  // A sport-only workout reads "1 h 30 min · 12 km" (v6 §D13).
+  const meta = isSportWorkout(w, sportIdsLookup(state.records))
+    ? sportLine(w)
+    : [
+        w.duration !== null && w.duration > 0
+          ? durationLabel(w.duration)
+          : null,
+        countLabel(doneSetCount(w), "set"),
+      ]
+        .filter(Boolean)
+        .join(" · ");
   const count = status.workouts.length;
 
   const planDone = status.kind === "planDone" && plan ? status : null;

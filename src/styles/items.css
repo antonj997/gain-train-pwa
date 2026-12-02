@@ -584,15 +584,19 @@ button.ex-row-main {
   line-height: 1;
   pointer-events: none;
 }
-.day-cell.is-grid .day-count {
-  position: static;
+/* Two or more workouts in a 12 px square: a 3 px mark in the top right
+   corner instead of a number (no text below 12 px; today's dot keeps the
+   middle). */
+.day-count.is-mark {
+  top: 1px;
+  right: 1px;
+  width: 3px;
   min-width: 0;
-  height: auto;
+  height: 3px;
   padding: 0;
   border: 0;
-  background: none;
-  color: var(--gt-on-accent);
-  font-size: 8px;
+  border-radius: 50%;
+  background-color: var(--gt-on-accent);
 }
 
 /* Picker rows: a toggle with a check or plus at the end. */

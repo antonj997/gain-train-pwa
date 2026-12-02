@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { Activity, Plus } from "lucide-react";
+import LogSportSheet from "@/components/sport/LogSportSheet";
+import { useLogSport } from "@/hooks/useLogSport";
 import { useData } from "@/contexts/useData";
 import { useStartWorkout } from "@/hooks/useStartWorkout";
 import PageHeader from "@/components/PageHeader";
@@ -66,6 +68,8 @@ export default function Home() {
   const [params, setParams] = useSearchParams();
   const handledShortcut = useRef(false);
   const [goal] = useState(() => readTrainingPreferences().weeklyGoal);
+  // v6 §S: "Logga sport" under "Tomt pass" and in Today's ⋯.
+  const logSport = useLogSport();
   const start = (past = false, routine?: RoutineRecord) =>
     requestStart(newWorkout(Object.values(state.records), { routine, past }));
   // The home-screen shortcut resumes a running workout instead of replacing it.
@@ -178,6 +182,7 @@ export default function Home() {
           onStartSuggestions={startWithSuggestions}
           onStartEmpty={() => void start()}
           onLogPast={() => void start(true)}
+          onLogSport={() => logSport.show(day)}
         />
       )}
       {/* On first start the card above is the one way to an empty workout. */}
@@ -203,8 +208,17 @@ export default function Home() {
             <Plus size={20} aria-hidden="true" />
             {starting ? t("home.starting") : t("home.emptyWorkout")}
           </button>
+          <button
+            type="button"
+            className="btn-quiet home-log-sport"
+            onClick={() => logSport.show(day)}
+          >
+            <Activity size={20} aria-hidden="true" />
+            {t("sport.log")}
+          </button>
         </>
       )}
+      <LogSportSheet controller={logSport} />
       {/* While a workout runs the Today card and its ⋯ step aside; logging an
           earlier workout stays one tap away. */}
       {running && (

@@ -7,6 +7,7 @@ export const categories = [
   "Glutes",
   "Core",
   "Cardio",
+  "Sport",
   "Full body",
   "Other",
 ];
@@ -21,6 +22,7 @@ export const equipmentTypes = [
   "band",
   "smith",
   "cardio machine",
+  "sport",
 ] as const;
 export type Equipment = (typeof equipmentTypes)[number];
 
@@ -47,7 +49,7 @@ type Row = [
   string,
   Equipment,
   string,
-  { load?: CatalogueExercise["load"]; measure?: "seconds" }?,
+  { load?: CatalogueExercise["load"]; measure?: "seconds" | "cardio" }?,
 ];
 
 const rows: Row[] = [
@@ -656,6 +658,48 @@ const rows: Row[] = [
     "cardio machine",
     "air bike; airbike; fan bike; echo bike",
   ],
+  // v6 §D13: sports. One cardio set each: time, plus distance where it fits.
+  [
+    "Alpine Skiing",
+    "Sport",
+    "sport",
+    "skidor; utför; slalom; utförsåkning; downhill skiing; skiing",
+    { measure: "cardio" },
+  ],
+  [
+    "Cross-Country Skiing",
+    "Sport",
+    "sport",
+    "längd; langlauf; längdåkning; nordic skiing; xc skiing",
+    { measure: "cardio" },
+  ],
+  ["Football", "Sport", "sport", "soccer; fotboll", { measure: "cardio" }],
+  ["Floorball", "Sport", "sport", "innebandy", { measure: "cardio" }],
+  ["Padel", "Sport", "sport", "padel tennis", { measure: "cardio" }],
+  ["Tennis", "Sport", "sport", "lawn tennis", { measure: "cardio" }],
+  [
+    "Swimming",
+    "Sport",
+    "sport",
+    "simma; sim; simning; swim",
+    { measure: "cardio" },
+  ],
+  [
+    "Climbing",
+    "Sport",
+    "sport",
+    "bouldering; klättring; vägg; klättervägg",
+    { measure: "cardio" },
+  ],
+  [
+    "Hiking",
+    "Sport",
+    "sport",
+    "fjäll; promenad; vandring; hike",
+    { measure: "cardio" },
+  ],
+  ["Golf", "Sport", "sport", "golfrunda", { measure: "cardio" }],
+  ["Yoga", "Sport", "sport", "stretching; rörlighet", { measure: "cardio" }],
 ];
 
 // Other categories an exercise also trains, by name. Filters, search and plan

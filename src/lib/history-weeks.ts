@@ -5,7 +5,7 @@
 // name, exercises or date match, and the week heads count only those. Pure,
 // so it is tested (tests/history-weeks.test.ts).
 import type { WorkoutRecord } from "@/data/model";
-import { doneSetCount } from "@/data/selectors";
+import { isBuiltinSport, nonSportSetCount, type IsSportId } from "@/data/sport";
 import { localizedDate, shiftDate, weekStart } from "@/lib/dates";
 import { exerciseDisplayName } from "@/lib/exercise-name";
 import { t } from "@/i18n";
@@ -104,6 +104,8 @@ export function historyWeeks(
   plan: { startDate: string } | null,
   query: string,
   recordsOf: (workoutId: string) => number = () => 0,
+  /** v6 §D13: sport sets are left out of "{s} set". */
+  isSportId: IsSportId = isBuiltinSport,
 ): HistoryWeek[] {
   const searching = !!plain(query);
   const matching = workouts.filter((w) => matchesQuery(w, query));
@@ -123,7 +125,10 @@ export function historyWeeks(
       label: weekTitle(key, today),
       summary: {
         workouts: items.length,
-        sets: items.reduce((sum, w) => sum + doneSetCount(w.payload), 0),
+        sets: items.reduce(
+          (sum, w) => sum + nonSportSetCount(w.payload, isSportId),
+          0,
+        ),
         records: items.reduce((sum, w) => sum + recordsOf(w.id), 0),
       },
       beforePlan: !!plan && shiftDate(key, 6) < plan.startDate,

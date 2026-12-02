@@ -1,0 +1,136 @@
+/* v6 Sport (spec §S): the "Logga sport" sheet and Train's quiet row-button.
+   Colours come from tokens.css; sports wear the cardio tint (items.css). */
+
+.sport-chooser,
+.sport-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gt-space-4);
+}
+
+/* The date: a chip ("I dag", "fre 27 nov") that opens the date field. */
+.sport-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.sport-date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gt-space-2);
+  color: var(--gt-ink);
+}
+.sport-date-field {
+  width: 100%;
+  padding-top: var(--gt-space-3);
+}
+
+.sport-row .row-main {
+  min-width: 0;
+}
+.sport-new-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--gt-accent-soft);
+  color: var(--gt-accent);
+}
+.sport-empty {
+  margin: 0;
+  padding: var(--gt-space-3) var(--gt-space-4);
+}
+
+/* Step 2: ‹, the avatar and the name, then the fields two to a row. */
+.sport-head {
+  display: flex;
+  align-items: center;
+  gap: var(--gt-space-3);
+  min-width: 0;
+}
+.sport-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--gt-fs-4);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sport-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gt-space-3);
+}
+.sport-field input {
+  min-height: 44px;
+  font-size: var(--gt-fs-4);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sport-pace,
+.sport-hint {
+  margin: 0;
+}
+.sport-trains {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--gt-fs-3);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.sport-trains .row-sub {
+  font-weight: 400;
+}
+.sport-log .sheet-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gt-space-2);
+}
+.sport-hint {
+  text-align: center;
+}
+
+/* Train: the quiet "Logga sport" row-button under "Tomt pass". */
+.home-log-sport {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gt-space-2);
+}
+
+/* The day sheet's "Annan träning: Alpin skidåkning". */
+.day-sheet-other {
+  color: var(--gt-done);
+}
+
+/* The editor in sport mode: "Tid" is always on, shown chosen, not a control. */
+.sport-field-fixed {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 calc(var(--gt-space-4) - 0.5px);
+  border: 1.5px solid var(--gt-sel-line);
+  background-color: var(--gt-sel-bg);
+  color: var(--gt-sel-ink);
+}
+
+/* Train's week strip: a missed planned day (and one filled by a sport) is a
+   button that opens its day sheet ("Gjorde en sport i stället"); its hit
+   area reaches 2 px past each side, as a movable day's does (pages.css). */
+.day-cell.week-past {
+  cursor: pointer;
+}
+.day-cell.week-past::before {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  bottom: 0;
+  left: -2px;
+  content: "";
+}
+.day-cell.week-past:focus-visible {
+  outline: 3px solid var(--gt-accent);
+  outline-offset: 2px;
+}

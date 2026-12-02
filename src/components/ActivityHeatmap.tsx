@@ -270,7 +270,7 @@ export default function ActivityHeatmap({
                       style={{ gridColumn: column + 1, gridRow: row + 1 }}
                       aria-hidden="true"
                     >
-                      <DayCount count={count} />
+                      <DayCount count={count} mark />
                     </span>
                   );
                 }),

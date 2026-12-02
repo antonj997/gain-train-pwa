@@ -10,6 +10,7 @@ import {
   planWeekVolume,
   routinesById,
   weekDoneVolume,
+  weekSportMuscles,
 } from "@/data/muscle-volume";
 import { currentPlanWeek } from "@/data/plan-status";
 import { gapMuscleText, planGaps } from "@/data/plan-gaps";
@@ -42,7 +43,12 @@ function usePlanWeek(plan: Plan, today: string) {
     () => weekDoneVolume(state.records, today, musclesOf),
     [state.records, today, musclesOf],
   );
-  return { planned, done, musclesOf };
+  // v6 §D13: the week's sports, on the map but not in the numbers.
+  const trained = useMemo(
+    () => weekSportMuscles(state.records, today, musclesOf),
+    [state.records, today, musclesOf],
+  );
+  return { planned, done, trained, musclesOf };
 }
 
 /**
@@ -100,7 +106,7 @@ export function PlanVolumeCard({
 }) {
   useT();
   const { state, save } = useData();
-  const { planned, done, musclesOf } = usePlanWeek(plan, today);
+  const { planned, done, trained, musclesOf } = usePlanWeek(plan, today);
   const routines = useMemo(() => routinesById(state.records), [state.records]);
   const suggestions = useMemo(
     () =>
@@ -188,6 +194,7 @@ export function PlanVolumeCard({
         coach={coach}
         footnote="plan"
         weekMap
+        trained={trained}
         headingId="plan-volume-heading"
       />
     </div>

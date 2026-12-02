@@ -35,4 +35,16 @@ export const SV_NAMES: Readonly<Record<string, string>> = {
   "builtin:pallof-press": "Pallofpress",
   "builtin:kettlebell-swing": "Sving med kettlebell",
   "builtin:exercise-bike": "Cykel",
+  // v6 §D13: the standard sports.
+  "builtin:alpine-skiing": "Alpin skidåkning",
+  "builtin:cross-country-skiing": "Längdskidåkning",
+  "builtin:football": "Fotboll",
+  "builtin:floorball": "Innebandy",
+  "builtin:padel": "Padel",
+  "builtin:tennis": "Tennis",
+  "builtin:swimming": "Simning",
+  "builtin:climbing": "Klättring/bouldering",
+  "builtin:hiking": "Vandring",
+  "builtin:golf": "Golf",
+  "builtin:yoga": "Yoga",
 };

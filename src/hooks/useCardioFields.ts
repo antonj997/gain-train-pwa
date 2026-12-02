@@ -26,11 +26,13 @@ export function useCardioFields() {
   const fieldsFor = useMemo(() => {
     const entries = JSON.parse(key) as Record<string, unknown>;
     const cache = new Map<string, CardioFields>();
-    return (exerciseId: string) => {
-      let fields = cache.get(exerciseId);
+    // `category` "Sport" makes a sport with nothing saved log time only.
+    return (exerciseId: string, category?: string) => {
+      const key = category ? `${exerciseId}\u0000${category}` : exerciseId;
+      let fields = cache.get(key);
       if (!fields) {
-        fields = cardioFieldsOf(entries[exerciseId], exerciseId);
-        cache.set(exerciseId, fields);
+        fields = cardioFieldsOf(entries[exerciseId], exerciseId, category);
+        cache.set(key, fields);
       }
       return fields;
     };

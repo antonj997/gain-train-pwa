@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { doneWorkoutsOf, sportIdsLookup } from "@/data/sport";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Pencil } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -117,11 +118,11 @@ function PlanStatusView({ plan }: { plan: PlanItem }) {
         isWorkout,
         countUntil: pausedCountUntil(plan, doneDates, today),
         // Week matching by routine (§D9).
-        workouts: completedWorkouts(records).map((r) => ({
-          id: r.id,
-          date: r.payload.date,
-          routineId: r.payload.routineId ?? null,
-        })),
+        // A sport-only workout counts as other training (§D13).
+        workouts: doneWorkoutsOf(
+          completedWorkouts(records),
+          sportIdsLookup(records),
+        ),
       }),
     [plan, doneDates, today, isWorkout, records],
   );

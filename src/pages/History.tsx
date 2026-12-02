@@ -30,7 +30,15 @@ import { notify, offerUndo } from "@/lib/message-store";
 import { interleave } from "@/lib/messages";
 import { useMessageState } from "@/hooks/useMessages";
 import UndoPlaceholder from "@/components/messages/UndoPlaceholder";
-import { completedWorkouts, doneSetCount } from "@/data/selectors";
+import { completedWorkouts } from "@/data/selectors";
+import {
+  isSportWorkout,
+  nonSportSetCount,
+  sportIdsLookup,
+  sportLine,
+} from "@/data/sport";
+import { useCardioFields } from "@/hooks/useCardioFields";
+import ExerciseAvatar from "@/components/items/ExerciseAvatar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { weekStart } from "@/lib/dates";
 import { useMemo, useRef, useState } from "react";
@@ -101,6 +109,12 @@ export default function History() {
     () => completedWorkouts(state.records),
     [state.records],
   );
+  // v6 §D13: sports count as workouts, never as sets.
+  const isSportId = useMemo(
+    () => sportIdsLookup(state.records),
+    [state.records],
+  );
+  const { fieldsFor } = useCardioFields();
   const planned = usePlanned();
   const plannedDay = useMemo(
     () => (date: string) => {
@@ -140,7 +154,10 @@ export default function History() {
         : null;
   const periodIds = new Set(filtered.map((r) => r.id));
   const periodTotals = chosenPeriod && {
-    sets: filtered.reduce((sum, r) => sum + doneSetCount(r.payload), 0),
+    sets: filtered.reduce(
+      (sum, r) => sum + nonSportSetCount(r.payload, isSportId),
+      0,
+    ),
     volumeKg: summarize(
       filtered.map((r) => r.payload),
       1,
@@ -156,7 +173,14 @@ export default function History() {
   const [showOlder, setShowOlder] = useState(false);
   const recordsOf = (id: string) =>
     prs.filter((pr) => pr.workoutId === id).length;
-  const listed = historyWeeks(filtered, now, runningPlan, query, recordsOf);
+  const listed = historyWeeks(
+    filtered,
+    now,
+    runningPlan,
+    query,
+    recordsOf,
+    isSportId,
+  );
   // A chosen period shows all its weeks open.
   const open = (week: HistoryWeek) =>
     selection ? { ...week, older: false } : week;
@@ -269,15 +293,24 @@ export default function History() {
             );
           const r = slot.item;
           const w = r.payload;
-          const meta = [
-            w.date === now ? t("common.todayCap") : null,
-            w.duration !== null ? durationLabel(w.duration) : null,
-            countLabel(doneSetCount(w), "set"),
-            w.exercises
-              .slice(0, 2)
-              .map((ex) => exerciseDisplayName(ex.exerciseId, ex.name))
-              .join(", ") || null,
-          ]
+          // A sport-only workout reads "1 h 30 min · 12 km" (§D13).
+          const sport = isSportWorkout(w, isSportId);
+          const meta = (
+            sport
+              ? [
+                  w.date === now ? t("common.todayCap") : null,
+                  sportLine(w, (id) => fieldsFor(id).distanceUnit),
+                ]
+              : [
+                  w.date === now ? t("common.todayCap") : null,
+                  w.duration !== null ? durationLabel(w.duration) : null,
+                  countLabel(nonSportSetCount(w, isSportId), "set"),
+                  w.exercises
+                    .slice(0, 2)
+                    .map((ex) => exerciseDisplayName(ex.exerciseId, ex.name))
+                    .join(", ") || null,
+                ]
+          )
             .filter(Boolean)
             .join(" · ");
           return (
@@ -308,6 +341,11 @@ export default function History() {
                 selected={calendar.selectedDate === w.date}
                 title={workoutTitle(w.name)}
                 meta={meta}
+                avatar={
+                  sport ? (
+                    <ExerciseAvatar exerciseId={w.exercises[0].exerciseId} />
+                  ) : undefined
+                }
                 badge={
                   bests.has(r.id) ? (
                     <RecordBadge

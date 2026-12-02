@@ -12,6 +12,7 @@ export const EQUIPMENT_ICONS = [
   "cable",
   "band",
   "bodyweight",
+  "sport",
 ] as const;
 export type EquipmentIconKind = (typeof EQUIPMENT_ICONS)[number];
 
@@ -79,5 +80,11 @@ export const EQUIPMENT_SHAPES: Record<EquipmentIconKind, readonly Shape[]> = {
     "M6 11.5L12 9L18 11.5",
     "M12 14L9 21",
     "M12 14L15 21",
+  ],
+  // v6 §D13: a sport, a ball with two seams that curve in from its edge.
+  sport: [
+    head(12, 12, 9),
+    "M5.6 5.7C8.7 8.5 8.7 15.5 5.6 18.3",
+    "M18.4 5.7C15.3 8.5 15.3 15.5 18.4 18.3",
   ],
 };

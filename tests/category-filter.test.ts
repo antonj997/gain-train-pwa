@@ -14,7 +14,7 @@ const byName = (name: string) => {
   return { ...entry, custom: false };
 };
 
-test("the chip row's order, with Sport to come before Mine (P6)", () => {
+test("the chip row's order, with Sport before Mine (P6)", () => {
   assert.deepEqual(
     [...CATEGORY_CHIPS],
     [
@@ -26,9 +26,35 @@ test("the chip row's order, with Sport to come before Mine (P6)", () => {
       "Shoulders",
       "Arms",
       "Core",
+      "Sport",
       "mine",
     ],
   );
+});
+
+test("matchesChip: Sport matches only sports", () => {
+  assert.equal(matchesChip(byName("Alpine Skiing"), "Sport"), true);
+  assert.equal(matchesChip(byName("Treadmill"), "Sport"), false);
+  assert.equal(matchesChip(byName("Squat"), "Sport"), false);
+  // Your own sport, with its muscles' groups among its categories.
+  const own = {
+    category: "Sport",
+    categories: ["Legs", "Core"],
+    custom: true,
+  };
+  assert.equal(matchesChip(own, "Sport"), true);
+  assert.equal(matchesChip(own, "Legs"), true);
+  // Something that merely lists Sport among its others is no sport.
+  assert.equal(
+    matchesChip({ category: "Legs", categories: ["Sport"] }, "Sport"),
+    false,
+  );
+  for (const e of catalogue)
+    assert.equal(
+      matchesChip({ ...e, custom: false }, "Sport"),
+      e.category === "Sport",
+      e.name,
+    );
 });
 
 test("matchesChip: a category matches the main one and the others it trains", () => {
@@ -61,10 +87,11 @@ test("CategoryChips: one scrolling row of 44px filter chips, pressed on the chos
     createElement(CategoryChips, { value: "Legs", onChange() {} }),
   );
   assert.match(html, /class="facet-chips category-chips"/);
-  assert.equal(html.split('class="filter-chip"').length - 1, 9);
+  assert.equal(html.split('class="filter-chip"').length - 1, 10);
   assert.match(html, /aria-pressed="true"[^>]*>Legs</);
   assert.match(html, />All</);
   assert.match(html, />Core</);
+  assert.match(html, />Sport</);
   assert.match(html, />Mine</);
   assert.equal(html.split('aria-pressed="true"').length - 1, 1);
   const css = readFileSync(
@@ -106,12 +133,11 @@ test("i18n has one anchor per phase, in order, at the end of both catalogues", (
       );
       at = found;
     }
-    // Until a phase adds keys, each anchor is followed by a blank line and the
-    // last one by the catalogue's end (Prettier drops a blank line there).
+    // The last anchor (P6) holds its own keys, then the catalogue's end.
     const tail = source.slice(at + anchors[5].length).trim();
     assert.match(
       tail,
-      /^\}( satisfies Messages)?;$/,
+      /^"category\.Sport"[\s\S]*\n\}( satisfies Messages)?;$/,
       `${file}: the anchors end the catalogue`,
     );
   }

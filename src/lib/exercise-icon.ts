@@ -12,6 +12,7 @@ import {
   musclesFromCategories,
 } from "../data/exercise-muscles";
 import type { EquipmentIconKind } from "../components/muscles/equipment-shapes";
+import { isSport } from "./sport";
 
 export type ExerciseIconChoice =
   | { kind: "muscles"; muscles: ExerciseMuscles; cardio: boolean }
@@ -22,6 +23,12 @@ const DUMBBELL: ExerciseIconChoice = {
   equipment: "dumbbell",
 };
 const NO_MUSCLES: ExerciseMuscles = {};
+const SPORT: ExerciseIconChoice = { kind: "equipment", equipment: "sport" };
+const HEART: ExerciseIconChoice = {
+  kind: "muscles",
+  muscles: NO_MUSCLES,
+  cardio: true,
+};
 
 /**
  * The icon an exercise shows: a built-in one its muscle figure (the heart
@@ -37,8 +44,8 @@ export function exerciseIcon(
 ): ExerciseIconChoice {
   const builtin = catalogueById.get(exerciseId);
   if (builtin) {
-    if (isCardioExercise(builtin))
-      return { kind: "muscles", muscles: NO_MUSCLES, cardio: true };
+    if (isSport(builtin)) return SPORT;
+    if (isCardioExercise(builtin)) return HEART;
     return {
       kind: "muscles",
       muscles:
@@ -50,6 +57,9 @@ export function exerciseIcon(
   const record = records[exerciseId];
   if (record?.kind === "exercise") {
     const icon = customIconOf(record.payload);
+    // v6 §D13: your own sport shows the sport glyph unless it chose the heart.
+    if (isSport(record.payload)) return icon === "heart" ? HEART : SPORT;
+    if (icon === "heart") return HEART;
     if (icon !== "body") return { kind: "equipment", equipment: icon };
     return {
       kind: "muscles",
@@ -58,8 +68,8 @@ export function exerciseIcon(
     };
   }
   if (exerciseId.startsWith("builtin:")) {
-    if (category === "Cardio")
-      return { kind: "muscles", muscles: NO_MUSCLES, cardio: true };
+    if (category === "Sport") return SPORT;
+    if (category === "Cardio") return HEART;
     const muscles = musclesFromCategories(category);
     if (Object.keys(muscles).length)
       return { kind: "muscles", muscles, cardio: false };
@@ -67,8 +77,12 @@ export function exerciseIcon(
   return DUMBBELL;
 }
 
-/** The CSS key of a main category's tint: "full-body"; anything unknown is "other". */
+/**
+ * The CSS key of a main category's tint: "full-body"; anything unknown is
+ * "other". v6 §D13: Sport shares the cardio tint.
+ */
 export function categoryTone(category: string | undefined): string {
+  if (category === "Sport") return "cardio";
   const known = [
     "Chest",
     "Back",

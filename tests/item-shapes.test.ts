@@ -161,3 +161,29 @@ test("the date tile's weekday is 12/700 and its number 17/700 (H1)", () => {
     /--gt-line-control/,
   );
 });
+
+test("two workouts on a 12 px square: a mark, no text under 12 px", async () => {
+  const { DayCount, default: DayCell } = await loadModule<{
+    DayCount: (props: { count?: number; mark?: boolean }) => unknown;
+    default: (props: Record<string, unknown>) => unknown;
+  }>("@/components/items/DayCell.tsx");
+  const grid = renderToStaticMarkup(
+    createElement(DayCell as never, { size: "grid", trained: true, count: 2 }),
+  );
+  assert.match(grid, /class="day-count is-mark"/);
+  assert.doesNotMatch(grid, />2</);
+  const month = renderToStaticMarkup(
+    createElement(DayCount as never, { count: 3 }),
+  );
+  assert.match(month, />3</);
+  assert.equal(
+    renderToStaticMarkup(createElement(DayCount as never, { count: 1 })),
+    "",
+  );
+  const css = readFileSync(
+    new URL("../src/styles/items.css", import.meta.url),
+    "utf8",
+  ).replace(/\/\*[\s\S]*?\*\//g, "");
+  // Nothing in the calendars' items is set below the type scale.
+  assert.doesNotMatch(css, /font-size:\s*(?:[0-9]|1[01])px/);
+});

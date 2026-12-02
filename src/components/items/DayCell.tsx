@@ -1,13 +1,20 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { dayCellClass, type DayCellState } from "./day-cell";
 
-/** The count badge on a day with two or more workouts. */
-export function DayCount({ count }: { count?: number }) {
-  return count && count >= 2 ? (
+/**
+ * The count badge on a day with two or more workouts. In the 12 px grid
+ * (`mark`) a number cannot be read at a size on the type scale, so it is a
+ * 3 px mark in the top right corner instead (clear of today's centre dot).
+ */
+export function DayCount({ count, mark }: { count?: number; mark?: boolean }) {
+  if (!count || count < 2) return null;
+  return mark ? (
+    <span className="day-count is-mark" aria-hidden="true" />
+  ) : (
     <span className="day-count" aria-hidden="true">
       {count}
     </span>
-  ) : null;
+  );
 }
 
 /**
@@ -90,7 +97,7 @@ const DayCell = forwardRef<HTMLButtonElement, Props>(function DayCell(
     <>
       {children}
       {moved && size !== "grid" ? <MovedBadge side={moved} /> : null}
-      <DayCount count={count} />
+      <DayCount count={count} mark={size === "grid"} />
     </>
   );
   if (as === "button")
