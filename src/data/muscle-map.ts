@@ -33,6 +33,27 @@ export function hardSetsPerMuscle(
   return sets;
 }
 
+/**
+ * v6 §D13: the muscles the sports in the workouts train, main or helping.
+ * The week map shows them as trained (heat step 1 at least) without any of
+ * it counting as a hard set.
+ */
+export function sportMuscles(
+  workouts: readonly Pick<Workout, "exercises">[],
+  musclesOf: MusclesOf,
+  isSportId: (exerciseId: string) => boolean,
+): Set<Muscle> {
+  const trained = new Set<Muscle>();
+  for (const workout of workouts)
+    for (const exercise of workout.exercises) {
+      if (!isSportId(exercise.exerciseId)) continue;
+      if (!exercise.sets.some((s) => s.done)) continue;
+      const muscles = musclesOf(exercise.exerciseId);
+      for (const muscle of MUSCLES) if (muscles[muscle]) trained.add(muscle);
+    }
+  return trained;
+}
+
 export type PlanMuscleMap = {
   /** The plan week that holds today (the last one after the end). */
   week: number;

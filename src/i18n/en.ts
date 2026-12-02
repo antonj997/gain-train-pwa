@@ -2635,5 +2635,6 @@ export const en = {
   "equipment.sport": "sport",
   "sport.otherTraining": "Other training: {sport}",
   "sport.didInstead": "Did a sport instead",
+  "sport.mapNote": "Sports show on the map but are not counted as sets.",
   "sport.log": "Log a sport",
 };

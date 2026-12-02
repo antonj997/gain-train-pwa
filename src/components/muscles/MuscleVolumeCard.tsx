@@ -223,6 +223,10 @@ export default function MuscleVolumeCard({
   );
   const foldedRows = rows.filter((r) => folded.has(r.group));
   const zeroId = useId();
+  // v6 §D13: a sport in the week shows on the map, never in the numbers.
+  const sportNote = trained?.size ? (
+    <p className="vol-foot vol-sport-note">{t("sport.mapNote")}</p>
+  ) : null;
   return (
     <section className="card vol-card" aria-labelledby={headingId}>
       <div className="vol-head">
@@ -310,6 +314,7 @@ export default function MuscleVolumeCard({
               <span className="vol-map-link">{t("muscle.showLarge")}</span>
             </span>
           </button>
+          {sportNote}
           <Sheet
             open={mapOpen}
             onClose={() => setMapOpen(false)}
@@ -321,6 +326,7 @@ export default function MuscleVolumeCard({
               trained={trained}
               title={weekMapTitle(done)}
             />
+            {sportNote}
           </Sheet>
         </>
       )}
