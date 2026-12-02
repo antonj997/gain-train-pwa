@@ -18,7 +18,16 @@ import {
   snapshotDay,
 } from "@/data/plan-moves";
 import { phaseWeek } from "@/data/phase";
-import { routines as routineRecords } from "@/data/selectors";
+import {
+  completedWorkouts,
+  routines as routineRecords,
+} from "@/data/selectors";
+import {
+  isSportWorkout,
+  otherTrainingLine,
+  sportIdsLookup,
+} from "@/data/sport";
+import { exerciseDisplayName } from "@/lib/exercise-name";
 import { categoryLabel } from "@/lib/catalogue-labels";
 import { localizedDate, shiftDate } from "@/lib/dates";
 import { notify, offerUndo } from "@/lib/message-store";
@@ -171,6 +180,23 @@ export function usePlanDaySheet({
   const metaOf = (entry: PlannedDay | null) =>
     plannedDayMeta(entry, routines, state.records, t);
   const sheetRoutine = routineOf(sheetEntry, routines);
+  // v6 §D13: a day filled by a sport reads "Annan träning: Alpin skidåkning".
+  const sheetOther = useMemo(() => {
+    const isSportId = sportIdsLookup(state.records);
+    return otherTrainingLine(
+      completedWorkouts(state.records)
+        .filter(
+          (r) =>
+            r.payload.date === sheetDate &&
+            isSportWorkout(r.payload, isSportId),
+        )
+        .flatMap((r) =>
+          r.payload.exercises.map((ex) =>
+            exerciseDisplayName(ex.exerciseId, ex.name),
+          ),
+        ),
+    );
+  }, [state.records, sheetDate]);
   const sheetPhase = sheetFound ? phaseWeek(sheetFound.plan, sheetDate) : null;
   const live = sheet ? livePlans() : plans;
   const canEarlier =
@@ -194,6 +220,7 @@ export function usePlanDaySheet({
           : null
       }
       meta={metaOf(sheetEntry)}
+      other={sheetOther}
       direction={sheet.dir}
       canEarlier={canEarlier}
       canLater={canLater}

@@ -22,6 +22,8 @@ export type DoneWorkout = {
   id: string;
   date: string;
   routineId?: string | null;
+  /** v6 §D13: every exercise in it is a sport ("annan träning"). */
+  sport?: boolean;
 };
 
 export type DayState =
@@ -38,7 +40,10 @@ export type DayMatch = {
   movedFrom?: string;
   /** The day this one's planned workout went to (done or moved there). */
   movedTo?: string;
-  /** Set by P6 (Sport): the day was filled by other training. */
+  /**
+   * v6 §D13: the planned day was filled by other training, a workout that
+   * holds only sports. It still reads as done.
+   */
   other?: boolean;
 };
 
@@ -121,6 +126,8 @@ export function matchWeek(
 
   /** Planned date to the date of the workout that filled it. */
   const filled = new Map<string, string>();
+  /** Planned dates filled by a sport-only workout. */
+  const byOther = new Set<string>();
   let extras = 0;
   for (const w of workouts) {
     const open = [...planned.keys()].filter((d) => !filled.has(d));
@@ -140,8 +147,10 @@ export function matchWeek(
       target = same[0];
     }
     if (!target && !doubled) target = open.find((d) => d <= w.date);
-    if (target) filled.set(target, w.date);
-    else extras++;
+    if (target) {
+      filled.set(target, w.date);
+      if (w.sport) byOther.add(target);
+    } else extras++;
   }
 
   const days = dates.map((date): DayMatch => {
@@ -155,6 +164,7 @@ export function matchWeek(
       day.movedFrom = overrideSource(plan, filledFrom, dates) ?? filledFrom;
     const filledOn = filled.get(date);
     if (filledOn && filledOn !== date) day.movedTo = filledOn;
+    if (byOther.has(date)) day.other = true;
     if (workoutIds.length) day.state = "done";
     else if (cell && !filled.has(date))
       day.state =

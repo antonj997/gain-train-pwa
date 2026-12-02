@@ -2633,4 +2633,7 @@ export const en = {
   // ---- v6 P6 Sport ----
   "category.Sport": "Sport",
   "equipment.sport": "sport",
+  "sport.otherTraining": "Other training: {sport}",
+  "sport.didInstead": "Did a sport instead",
+  "sport.log": "Log a sport",
 };

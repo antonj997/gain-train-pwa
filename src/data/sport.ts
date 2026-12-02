@@ -21,6 +21,8 @@ import {
   type WorkoutSet,
 } from "./model";
 import { customExercises, doneSetCount } from "./selectors";
+import { t } from "../i18n";
+import type { DoneWorkout } from "./week-match";
 
 export type SportValues = Partial<
   Pick<WorkoutSet, "durationSec" | "distanceM" | "calories" | "heartRate">
@@ -154,3 +156,32 @@ export const nonSportSetCount = (
   doneSetCount({
     exercises: workout.exercises.filter((ex) => !isSportId(ex.exerciseId)),
   });
+
+/**
+ * A planned day filled by sports (§D13): "Annan träning: Alpin skidåkning".
+ * `names` are the sports' display names; null for none.
+ */
+export function otherTrainingLine(names: readonly string[]): string | null {
+  const unique = [...new Set(names)];
+  return unique.length
+    ? t("sport.otherTraining", { sport: unique.join(", ") })
+    : null;
+}
+
+/**
+ * Finished workouts as week matching takes them (§D9), with `sport` set on
+ * those that hold only sports, so a planned day they fill is other training.
+ */
+export const doneWorkoutsOf = (
+  workouts: readonly {
+    id: string;
+    payload: Pick<Workout, "date" | "routineId" | "exercises">;
+  }[],
+  isSportId: IsSportId,
+): DoneWorkout[] =>
+  workouts.map((r) => ({
+    id: r.id,
+    date: r.payload.date,
+    routineId: r.payload.routineId ?? null,
+    ...(isSportWorkout(r.payload, isSportId) ? { sport: true } : {}),
+  }));

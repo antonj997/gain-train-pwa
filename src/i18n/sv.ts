@@ -2624,4 +2624,7 @@ export const sv = {
   // ---- v6 P6 Sport ----
   "category.Sport": "Sport",
   "equipment.sport": "sport",
+  "sport.otherTraining": "Annan träning: {sport}",
+  "sport.didInstead": "Gjorde en sport i stället",
+  "sport.log": "Logga sport",
 } satisfies Messages;

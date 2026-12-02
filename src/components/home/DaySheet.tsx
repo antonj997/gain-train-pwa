@@ -1,4 +1,5 @@
 import {
+  Activity,
   ChevronLeft,
   ChevronRight,
   Layers,
@@ -25,6 +26,10 @@ type Props = {
   phase: string | null;
   /** The routine's line: exercises and length. */
   meta: string;
+  /** v6 §D13: "Annan träning: Alpin skidåkning" when a sport filled the day. */
+  other?: string | null;
+  /** v6 §S: "Gjorde en sport i stället", for today or a past day. */
+  onLogSport?: () => void;
   /** Which way the date last stepped, for its slide: -1, 1 or 0. */
   direction: -1 | 0 | 1;
   canEarlier: boolean;
@@ -50,6 +55,8 @@ export default function DaySheet({
   routine,
   phase,
   meta,
+  other,
+  onLogSport,
   direction,
   canEarlier,
   canLater,
@@ -126,9 +133,21 @@ export default function DaySheet({
         <span className="day-sheet-text">
           <strong>{name}</strong>
           {meta && <span className="row-sub">{meta}</span>}
+          {other && <span className="row-sub day-sheet-other">{other}</span>}
         </span>
       </div>
       <div className="sheet-menu day-sheet-menu">
+        {onLogSport && date <= today && !other && (
+          <button
+            type="button"
+            className="sheet-menu-item"
+            disabled={busy}
+            onClick={onLogSport}
+          >
+            <Activity size={20} aria-hidden="true" />
+            {t("sport.didInstead")}
+          </button>
+        )}
         {date !== today && (
           <button
             type="button"
