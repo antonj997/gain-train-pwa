@@ -153,5 +153,5 @@ test("Avancerad lists each muscle with its Latin name", () => {
   );
   assert.match(html, /class="level-row-sub">rectus abdominis</);
   assert.match(html, /class="level-row-sub">quadriceps femoris</);
-  assert.equal(html.split('class="level-row"').length - 1, 23);
+  assert.equal(html.split('class="level-row"').length - 1, 24);
 });

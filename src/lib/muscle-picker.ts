@@ -109,35 +109,3 @@ export function cycleChoice(choice: LevelChoice | "mixed"): LevelChoice {
   if (choice === "mixed") return "none";
   return next === 1 ? "much" : next === 0.5 ? "some" : "none";
 }
-
-/**
- * Each muscle's Latin name, the subtitle in the advanced picker (v6 §D1).
- * Latin reads the same in both languages. P3's muscleLatin (i18n) holds the
- * same names; this stands in until it lands.
- */
-export const MUSCLE_LATIN: Readonly<Record<string, string>> = {
-  chest: "pectoralis major",
-  upperChest: "pectoralis major, pars clavicularis",
-  frontDelts: "deltoideus, pars anterior",
-  sideDelts: "deltoideus, pars lateralis",
-  rearDelts: "deltoideus, pars posterior",
-  biceps: "biceps brachii",
-  brachialis: "brachialis",
-  triceps: "triceps brachii",
-  forearms: "flexores antebrachii",
-  abs: "rectus abdominis",
-  obliques: "obliquus externus et internus",
-  traps: "trapezius, pars descendens",
-  upperBack: "rhomboidei, trapezius pars transversa",
-  lats: "latissimus dorsi",
-  lowerBack: "erector spinae",
-  glutes: "gluteus maximus",
-  abductors: "gluteus medius",
-  quads: "quadriceps femoris",
-  hamstrings: "biceps femoris m.fl.",
-  adductors: "adductores",
-  calves: "gastrocnemius",
-  soleus: "soleus",
-  tibialis: "tibialis anterior",
-  hipFlexors: "iliopsoas",
-};

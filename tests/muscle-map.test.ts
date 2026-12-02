@@ -15,6 +15,7 @@ import {
   WEEK_HEAT,
   hardSetsPerMuscle,
   heatStep,
+  heatStepWith,
   planMuscleMap,
 } from "../src/data/muscle-map";
 
@@ -237,4 +238,11 @@ test("heat steps: untrained, under 5, 5–9, 10–14, 15–19 and 20 or more", (
     [42, 5],
   ];
   for (const [sets, step] of cases) assert.equal(heatStep(sets), step, sets);
+});
+
+test("a muscle trained without sets (a sport, P6) shows at least step 1", () => {
+  assert.equal(heatStepWith(0, true), 1);
+  assert.equal(heatStepWith(12, true), 3);
+  assert.equal(heatStepWith(0, false), 0);
+  assert.equal(heatStepWith(7, false), 2);
 });

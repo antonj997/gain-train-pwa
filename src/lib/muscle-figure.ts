@@ -8,7 +8,7 @@ import {
   type Muscle,
   type MuscleLevel,
 } from "@/data/muscles";
-import { heatStep, type MuscleSets } from "@/data/muscle-map";
+import { heatStepWith, type MuscleSets } from "@/data/muscle-map";
 
 export type FigureView = "front" | "back";
 
@@ -28,13 +28,13 @@ export const ICON_ZONES = {
   midBack: ["upperBack", "lats"],
   lowerBack: ["lowerBack"],
   glutes: ["glutes", "abductors"],
-  thighs: ["quads", "hamstrings", "adductors"],
+  thighs: ["quads", "hamstrings", "adductors", "hipFlexors"],
   calves: ["calves", "soleus", "tibialis"],
 } as const satisfies Record<string, readonly Muscle[]>;
 export type IconZone = keyof typeof ICON_ZONES;
 
 /** Which side a muscle is seen from: 1 the front, -1 the back (the demo's `VIEW_PREF`). */
-const VIEW_SIDE: Partial<Record<Muscle, 1 | -1>> = {
+export const VIEW_SIDE: Partial<Record<Muscle, 1 | -1>> = {
   chest: 1,
   upperChest: 1,
   abs: 1,
@@ -46,6 +46,7 @@ const VIEW_SIDE: Partial<Record<Muscle, 1 | -1>> = {
   biceps: 1,
   brachialis: 1,
   tibialis: 1,
+  hipFlexors: 1,
   traps: -1,
   upperBack: -1,
   lats: -1,
@@ -158,14 +159,19 @@ export function exerciseMapFills(muscles: ExerciseMuscles): MapFills {
 
 /**
  * A week's map: each muscle in the heat step of its hard sets (heatStep),
- * ranked by its sets so a shared shape shows the most trained muscle.
+ * ranked by its sets so a shared shape shows the most trained muscle. A
+ * muscle in `trained` (one a sport trained without sets, v6 §D13, P6) shows
+ * at least at step 1.
  */
-export function weekMapFills(sets: MuscleSets): MapFills {
+export function weekMapFills(
+  sets: MuscleSets,
+  trained?: ReadonlySet<Muscle>,
+): MapFills {
   const fills: MapFills["fills"] = {};
   const rank: MapFills["rank"] = {};
   for (const muscle of MUSCLES) {
     const value = sets[muscle] ?? 0;
-    const step = heatStep(value);
+    const step = heatStepWith(value, trained?.has(muscle) ?? false);
     if (!step) continue;
     fills[muscle] = `var(--gt-heat-${step})`;
     rank[muscle] = value;

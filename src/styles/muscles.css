@@ -354,3 +354,349 @@
 .icon-choice-label::first-letter {
   text-transform: uppercase;
 }
+
+/* ---- v6 P3: the volume card (D1, F3; MuscleVolumeCard) ----
+   One 44px row per group with the main muscles summed against 10–20 a
+   muscle, folding out a 28px row per muscle the map draws. Tight lines
+   (R8-16). The band is neutral in both themes; done is accent, the plan an
+   accent outline, a ✓ in the done colour when every main muscle is inside. */
+.vol-card {
+  display: grid;
+  gap: var(--gt-space-2);
+}
+.vol-head h2 {
+  font-size: var(--gt-fs-3);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.vol-subline,
+.vol-foot {
+  margin: 0;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-2);
+  line-height: 1.35;
+}
+.vol-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--gt-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-1);
+  line-height: 1.3;
+}
+.vol-legend i {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  margin-right: var(--gt-space-1);
+  border-radius: 4px;
+}
+.vol-key-done {
+  background-color: var(--gt-accent);
+}
+.vol-key-plan {
+  box-shadow: inset 0 0 0 1.5px var(--gt-accent);
+}
+.vol-key-band {
+  background-color: color-mix(in srgb, var(--gt-ink-3) 22%, transparent);
+}
+.vol-groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vol-group + .vol-group {
+  border-top: 1px solid var(--gt-line);
+}
+.vol-groups.is-nested {
+  padding-left: var(--gt-space-3);
+}
+.vol-row,
+.vol-muscle {
+  display: grid;
+  grid-template-columns: minmax(96px, 9.5em) minmax(0, 1fr) 4.6em;
+  gap: var(--gt-space-2);
+  align-items: center;
+  width: 100%;
+}
+.vol-row {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gt-ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.vol-row .vol-name {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--gt-fs-3);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.vol-chev {
+  flex: none;
+  color: var(--gt-ink-3);
+  transition: transform var(--gt-dur-fade) var(--gt-ease-out);
+}
+.vol-row[aria-expanded="true"] .vol-chev {
+  transform: rotate(90deg);
+}
+.vol-zero-name {
+  display: grid;
+  min-width: 0;
+}
+.vol-zero-name small,
+.vol-value small {
+  overflow: hidden;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-1);
+  font-weight: 400;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vol-muted {
+  overflow: hidden;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vol-value {
+  display: grid;
+  justify-items: end;
+  font-size: var(--gt-fs-3);
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.vol-sum {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.vol-ok {
+  color: var(--gt-done);
+}
+.vol-track {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background-color: var(--gt-surface-2);
+}
+.vol-band {
+  position: absolute;
+  inset: 0 0 0 50%;
+  border-radius: 3px;
+  background-color: color-mix(in srgb, var(--gt-ink-3) 22%, transparent);
+}
+.vol-plan {
+  position: absolute;
+  inset: -2px auto -2px 0;
+  border: 1.5px dashed var(--gt-accent);
+  border-radius: 7px;
+}
+.vol-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 6px;
+  background-color: var(--gt-accent);
+}
+/* The fold-out: a compact 28px row per muscle. */
+.vol-sub {
+  padding: 0 0 var(--gt-space-1) 18px;
+}
+.vol-muscles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vol-muscle {
+  min-height: 28px;
+}
+.vol-muscle .vol-name {
+  overflow: hidden;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-2);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vol-muscle.is-minor .vol-name {
+  color: var(--gt-ink-3);
+}
+.vol-muscle .vol-track {
+  height: 6px;
+}
+.vol-muscle .vol-value {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 6px;
+  font-size: var(--gt-fs-2);
+}
+.vol-muscle .vol-value small {
+  overflow: visible;
+}
+.vol-note {
+  margin: 2px 0 var(--gt-space-1);
+  color: var(--gt-ink-3);
+  font-size: var(--gt-fs-1);
+  line-height: 1.3;
+}
+/* "Veckans karta": a compact map row that opens the map in a sheet. */
+.vol-map-row {
+  display: flex;
+  gap: var(--gt-space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--gt-space-2);
+  border: 1px solid var(--gt-line);
+  border-radius: var(--gt-radius-md);
+  background: var(--gt-surface);
+  color: var(--gt-ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.vol-map-row .muscle-map.is-compact {
+  flex: none;
+  width: 132px;
+  padding: 6px 4px;
+  border-radius: var(--gt-radius-sm);
+}
+.vol-map-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-2);
+  line-height: 1.35;
+}
+.vol-map-text strong {
+  color: var(--gt-ink);
+  font-weight: 600;
+}
+.vol-map-link {
+  color: var(--gt-accent);
+  font-weight: 600;
+}
+/* The coach box (F3) and the plan's gap warning (F1, F2): a warm box with a
+   bold sentence and a 44px link per action; the links' hit areas may overlap
+   the margin, so the rows stay dense (R8-16). */
+.coach-box {
+  display: flex;
+  gap: var(--gt-space-2);
+  align-items: flex-start;
+  padding: var(--gt-space-3);
+  border-radius: 14px;
+  background-color: var(--gt-warm-bg);
+  color: var(--gt-ink);
+}
+.coach-box > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--gt-warm-fg);
+}
+.coach-lines {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--gt-fs-2);
+  line-height: 1.35;
+}
+.coach-lines strong {
+  font-weight: 600;
+}
+.coach-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -8px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gt-accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.coach-done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gt-space-1);
+  min-height: 28px;
+  color: var(--gt-done);
+  font-weight: 600;
+}
+
+/* Planerad vecka (F1): the planned week on a 170px map; plan status' warning (F2). */
+.planned-week {
+  display: grid;
+  gap: var(--gt-space-3);
+}
+.planned-week h3 {
+  font-size: var(--gt-fs-3);
+  font-weight: 600;
+}
+.muscle-map.is-planned .muscle-map-svg {
+  height: 170px;
+}
+.coach-text {
+  margin: 0;
+}
+.plan-volume {
+  scroll-margin-top: var(--gt-space-4);
+}
+
+/* Lyft som står still (F4): a row per lift with its suggestion as chips. */
+.stalled-card {
+  display: grid;
+  gap: var(--gt-space-2);
+}
+.stalled-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stalled-row {
+  display: flex;
+  gap: var(--gt-space-3);
+  align-items: flex-start;
+  padding: 10px 0;
+}
+.stalled-row + .stalled-row {
+  border-top: 1px solid var(--gt-line);
+}
+.stalled-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.stalled-text strong {
+  font-size: var(--gt-fs-3);
+  font-weight: 600;
+}
+.stalled-next {
+  font-size: var(--gt-fs-2);
+  font-weight: 600;
+}
+.stalled-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gt-space-2);
+  margin-top: var(--gt-space-1);
+}

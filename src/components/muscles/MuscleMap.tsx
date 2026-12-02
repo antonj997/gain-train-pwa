@@ -27,10 +27,18 @@ type Props = {
   side?: "front" | "back";
   /** A tap on a muscle shape, with the muscles it draws (a shortcut). */
   onPick?: (muscles: readonly Muscle[]) => void;
+  /**
+   * Muscles trained without hard sets (a sport, v6 §D13, P6): one with no
+   * fill of its own shows at the first heat step, as weekMapFills does.
+   */
+  trained?: ReadonlySet<Muscle>;
 };
 
 const FIG = "var(--gt-map-fig)";
 const OFF = "var(--gt-map-off)";
+const HALO = "var(--gt-map-halo)";
+/** The halo's stroke: half of it shows outside the figure's own 2.2 edge. */
+const HALO_WIDTH = 3.6;
 // The dark gap between muscles, the outline of the torso and arm, and how
 // much the rounding filter rounds the muscles' corners.
 const GAP = 1.4;
@@ -176,8 +184,32 @@ function Figure({
       />
     </>
   );
+  // v6 H3: a thin outline round the figure, behind it (--gt-map-halo is
+  // transparent in light and lifts the black figure off the dark panel).
+  const outline = (
+    <>
+      <g transform={geometry.tilt}>
+        <path d={geometry.arm} />
+        <path d={geometry.hand} transform={geometry.handRotate} />
+      </g>
+      <path d={torso} />
+    </>
+  );
   return (
     <>
+      <g
+        className="muscle-map-halo"
+        fill="none"
+        stroke={HALO}
+        strokeWidth={HALO_WIDTH}
+        strokeLinejoin="round"
+      >
+        <ellipse cx={50} cy={15.9} rx={geometry.head.rx} ry={13.9} />
+        {geometry.head.hair && <path d={geometry.head.hair} />}
+        <path d={geometry.head.neck} />
+        {outline}
+        <g transform="translate(100 0) scale(-1 1)">{outline}</g>
+      </g>
       <ellipse cx={50} cy={15.9} rx={geometry.head.rx} ry={13.9} fill={FIG} />
       {geometry.head.hair && <path d={geometry.head.hair} fill={FIG} />}
       <path d={geometry.head.neck} fill={FIG} />
@@ -193,15 +225,22 @@ function Figure({
  * Put it in a `.muscle-map` panel; it fills the panel's width.
  */
 function MuscleMap({
-  fills,
+  fills: given,
   rank,
   figure,
   title,
   className,
   side,
   onPick,
+  trained,
 }: Props) {
   const uid = svgId(useId());
+  const fills = useMemo(() => {
+    if (!trained?.size) return given;
+    const next: Fills = { ...given };
+    for (const muscle of trained) next[muscle] ??= "var(--gt-heat-1)";
+    return next;
+  }, [given, trained]);
   const content = useMemo(() => {
     const geometry = FIGURES[figure];
     const ids: Ids = {

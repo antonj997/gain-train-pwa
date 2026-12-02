@@ -40,7 +40,7 @@ import { usePageBack } from "@/hooks/usePageTransitions";
 import { useRetainedDraft } from "@/hooks/useRetainedDraft";
 import { useSharedExercises } from "@/hooks/useSharedExercises";
 import { useStartWorkout } from "@/hooks/useStartWorkout";
-import { categoryLabel, equipmentLabel } from "@/lib/catalogue-labels";
+import { useExerciseSettings } from "@/hooks/useExerciseSettings";
 import { daysAgo } from "@/lib/dates";
 import { draftKey, parseCustomDraft } from "@/lib/drafts";
 import { libraryExercises, type LibraryExercise } from "@/lib/library";
@@ -48,7 +48,7 @@ import { exerciseEditPath } from "@/lib/routes";
 import { addExercises } from "@/lib/workout-editor";
 import { autoWorkoutName } from "@/lib/workout-name";
 import { useT } from "@/i18n/useT";
-import { exerciseDisplayName } from "@/lib/exercise-name";
+import { exerciseDisplayName, exerciseSubtitle } from "@/lib/exercise-name";
 
 type Tab = "overview" | "history" | "records";
 const tabs = [
@@ -80,6 +80,7 @@ export default function ExercisePage() {
   const weightUnit = unitFor(id);
   const [menu, setMenu] = useState<LibraryExercise | null>(null);
   const workoutStart = useStartWorkout();
+  const { stepFor } = useExerciseSettings();
   const draft = useRetainedDraft(
     draftKey(account, "exercise"),
     parseCustomDraft,
@@ -224,9 +225,22 @@ export default function ExercisePage() {
     });
   };
 
-  const categories = exercise
-    ? (exercise.categories ?? []).filter((c) => c !== exercise.category)
-    : [];
+  const subtitle = exercise
+    ? exerciseSubtitle({
+        id: exercise.id,
+        equipment: exercise.equipment,
+        category: exercise.category,
+        custom: exercise.custom,
+        englishName: exercise.name,
+      })
+    : "";
+  const mapRow = exercise ? (
+    <ExerciseMuscles
+      muscles={muscles}
+      name={shownName ?? exercise.name}
+      editPath={exercise.custom ? exerciseEditPath(exercise.id) : undefined}
+    />
+  ) : null;
   const logged = sessions.length > 0;
   return (
     <div className="page exercise-page">
@@ -240,19 +254,8 @@ export default function ExercisePage() {
             size="lg"
           />
           <p className="exercise-meta">
-            <span className="exercise-meta-main">
-              {categoryLabel(exercise.category)}
-            </span>
-            {categories.length > 0 && (
-              <span>
-                {t("exercise.also", {
-                  categories: categories.map(categoryLabel).join(", "),
-                })}
-              </span>
-            )}
-            {exercise.equipment && (
-              <span>{equipmentLabel(exercise.equipment)}</span>
-            )}
+            {/* v6 D2: "skivstång · Bench Press", as in Bibliotek. */}
+            {subtitle && <span>{subtitle}</span>}
             {exercise.custom && (
               <span className="stat-chip">{t("exercises.mine")}</span>
             )}
@@ -295,7 +298,9 @@ export default function ExercisePage() {
           records={records}
           today={now}
           weightUnit={weightUnit}
-          onAllRecords={() => setParams({ tab: "records" }, { replace: true })}
+          stepFor={stepFor}
+          mapRow={mapRow}
+          onHistory={() => setParams({ tab: "history" }, { replace: true })}
         />
       )}
       {logged && tab === "overview" && !strength && cardio && (
@@ -315,12 +320,8 @@ export default function ExercisePage() {
       {logged && tab === "records" && (
         <ExerciseRecords records={best} weightUnit={weightUnit} />
       )}
-      {exercise && (tab === "overview" || !logged) && (
-        <ExerciseMuscles
-          muscles={muscles}
-          editPath={exercise.custom ? exerciseEditPath(exercise.id) : undefined}
-        />
-      )}
+      {/* The strength Overview holds the map row under Senast (D2). */}
+      {(!logged || (tab === "overview" && !overview)) && mapRow}
       {(tab === "overview" || !logged) && (
         <button
           type="button"

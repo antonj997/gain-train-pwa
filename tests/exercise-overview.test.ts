@@ -436,3 +436,40 @@ test("the next target follows the workout's rule from the latest top set", () =>
   assert.ok(absNext);
   assert.equal(targetText(absNext.target, absNext.last), "BW × 12");
 });
+
+// v6 D2: the Overview as the exercise page shows it.
+test("Overview: Nu and Förra side by side, no session list, a row to Historik", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { loadComponent } = await import("./helpers/render");
+  const { createRequire } = await import("node:module");
+  const ExerciseOverview = await loadComponent(
+    "@/components/exercise/ExerciseOverview.tsx",
+  );
+  const cjs = createRequire(import.meta.url)("../src/i18n/index.ts") as {
+    setCurrentLanguage: (language: "en" | "sv") => void;
+  };
+  cjs.setCurrentLanguage("sv");
+  try {
+    const html = renderToStaticMarkup(
+      createElement(ExerciseOverview, {
+        exerciseId: "builtin:bench-press",
+        name: "Bänkpress",
+        overview: overviewOf(bench),
+        sessions: bench,
+        records: [],
+        today: "2026-11-12",
+        onHistory: () => {},
+      }),
+    );
+    const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    assert.match(text, /Nu · ons 11 nov/);
+    assert.match(text, /Förra · ons 4 nov/);
+    assert.equal(html.match(/class="compare-box( is-now)?"/g)?.length, 2);
+    assert.match(text, /Alla pass med bänkpress finns under Historik/);
+    assert.doesNotMatch(html, /session-card/);
+    assert.match(text, /Uppskattat 1RM/);
+  } finally {
+    cjs.setCurrentLanguage("en");
+  }
+});

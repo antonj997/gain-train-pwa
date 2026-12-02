@@ -1,60 +1,30 @@
-import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Play } from "lucide-react";
 import GoalRing from "@/components/items/GoalRing";
 import RoutineBadge from "@/components/items/RoutineBadge";
 import { statusChip } from "@/components/goals/goal-status";
 import { goalLiftText, goalTitle, type GoalItem } from "@/data/goals";
-import type { Plan } from "@/data/model";
-import { deloadOf, phaseSegments } from "@/data/phase";
 import {
   startNowText,
-  type Adherence,
-  type DayState,
   type LiftStatus,
   type OtherLift,
-  type PhaseStatus,
   type PlanLift,
-  type PlanMuscleSets,
 } from "@/data/plan-status";
-import { WEEKLY_SET_GUIDE } from "@/data/muscle-sets";
-import {
-  WEEK_HEAT,
-  type MuscleSets,
-  type PlanMuscleMap,
-} from "@/data/muscle-map";
-import { MUSCLES } from "@/data/muscles";
-import MapLegend from "@/components/muscles/MapLegend";
-import MuscleMap from "@/components/muscles/MuscleMap";
-import { useMapFigure } from "@/hooks/useMapFigure";
-import { weekMapFills } from "@/lib/muscle-figure";
 import { addedLoadLabel } from "@/data/exercise-overview";
 import type { GoalCardData } from "@/hooks/useGoals";
-import { categoryLabel, muscleLabel } from "@/lib/catalogue-labels";
 import { localizedDate } from "@/lib/dates";
-import { countLabel } from "@/lib/labels";
 import { exercisePath } from "@/lib/routes";
 import { formatWeight } from "@/lib/units";
-import { currentLocale, formatDecimal, type MessageKey } from "@/i18n";
+import { type MessageKey } from "@/i18n";
 import { useT } from "@/i18n/useT";
 import { exerciseDisplayName } from "@/lib/exercise-name";
 
 /*
- * The cards of a plan's status page (pages/PlanStatus.tsx), top to bottom:
- * the phase, adherence, progression against the plan, weekly sets per muscle
- * group, the plan's goals and the next workout. Each gets its numbers from
- * src/data/plan-status.ts and only formats them.
+ * The cards of a plan's status page (pages/PlanStatus.tsx): progression
+ * against the plan, the plan's goals and the next workout. Each gets its
+ * numbers from src/data/plan-status.ts and only formats them. The volume
+ * card is PlanVolume.tsx (v6 F3).
  */
-
-const pct = (value: number, scale: number) =>
-  `${Math.min(100, Math.max(0, (value / scale) * 100))}%`;
-
-/** "Shoulders and Arms", "Legs, Shoulders and Arms" in the app's language. */
-const listText = (items: string[]) =>
-  new Intl.ListFormat(currentLocale(), {
-    style: "long",
-    type: "conjunction",
-  }).format(items);
 
 // The phase and adherence now live in PlanPeriodCard (v6 F2): the period
 // calendar replaced the phase bar and the week grid.
@@ -134,194 +104,6 @@ export function ProgressionCard({
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------- Volume
-
-/** The heat steps' labels: 0, under 5, 5–9, 10–14, 15–19, 20+. */
-function heatLegend(t: ReturnType<typeof useT>["t"]) {
-  return [
-    { key: "0", colour: "var(--gt-map-off)", label: "0" },
-    ...WEEK_HEAT.map((from, index) => {
-      const next = WEEK_HEAT[index + 1];
-      return {
-        key: String(index + 1),
-        colour: `var(--gt-heat-${index + 1})`,
-        label:
-          index === 0
-            ? t("planStatus.heatUnder", { sets: next })
-            : next === undefined
-              ? `${from}+`
-              : `${from}–${next - 1}`,
-      };
-    }),
-  ];
-}
-
-/**
- * The plan week on the detailed map: each muscle in the heat step of its
- * hard sets, this week while the plan runs and the average week after it.
- */
-function WeekMap({ map }: { map: PlanMuscleMap }) {
-  const { t } = useT();
-  const [figure] = useMapFigure();
-  const sets: MuscleSets = (map.ended ? map.average : map.thisWeek) ?? {};
-  const { fills, rank } = useMemo(
-    () => weekMapFills((map.ended ? map.average : map.thisWeek) ?? {}),
-    [map],
-  );
-  const trained = MUSCLES.filter((m) => sets[m])
-    .map((m) => `${muscleLabel(m)} ${formatDecimal(sets[m]!)}`)
-    .join(", ");
-  const title = t(map.ended ? "planStatus.mapAverage" : "planStatus.mapWeek", {
-    week: map.week,
-    muscles: trained || t("planStatus.mapNone"),
-  });
-  return (
-    <div className="muscle-map">
-      <MuscleMap fills={fills} rank={rank} figure={figure} title={title} />
-      <MapLegend
-        items={heatLegend(t)}
-        shape="square"
-        unit={t("planStatus.mapUnit")}
-      />
-    </div>
-  );
-}
-
-export function MuscleCard({
-  muscle,
-  map,
-}: {
-  muscle: PlanMuscleSets;
-  /** The detailed map of the plan week, above the group bars. */
-  map?: PlanMuscleMap | null;
-}) {
-  const { t } = useT();
-  const { min, max } = WEEKLY_SET_GUIDE;
-  const under = muscle.under.map(categoryLabel);
-  // The bar is this week as it stands; the mark is the average of the
-  // finished weeks. After the plan has ended only the average is left.
-  const live = !muscle.ended;
-  const hasAverage = muscle.weeks > 0;
-  const short = muscle.short.slice(0, 3);
-  return (
-    <section
-      className="card status-card muscle-sets"
-      aria-labelledby="status-muscle"
-    >
-      <div className="status-head">
-        <h2 id="status-muscle">{t("planStatus.muscle")}</h2>
-        <span className="row-sub">
-          {t("planStatus.muscleHint", { min, max })}
-        </span>
-      </div>
-      {map && <WeekMap map={map} />}
-      <p className="muscle-legend row-sub" aria-hidden="true">
-        {live && (
-          <span>
-            <i className="muscle-key-fill" />
-            {t("planStatus.muscleThisWeek", { week: muscle.week })}
-          </span>
-        )}
-        {hasAverage && (
-          <span>
-            <i className="muscle-key-mark" />
-            {t("planStatus.muscleAverage", { count: muscle.weeks })}
-          </span>
-        )}
-      </p>
-      <ul className="muscle-list">
-        {muscle.rows.map((row) => {
-          const group = categoryLabel(row.group);
-          const shown = live ? row.thisWeek : (row.average ?? 0);
-          const average =
-            row.average === null ? null : formatDecimal(row.average);
-          return (
-            <li
-              key={row.group}
-              className="muscle-row"
-              data-status={row.status}
-              aria-label={
-                live
-                  ? t(
-                      average === null
-                        ? "planStatus.muscleRowWeek"
-                        : "planStatus.muscleRow",
-                      {
-                        group,
-                        week: formatDecimal(row.thisWeek),
-                        average: average ?? "",
-                      },
-                    )
-                  : t("muscle.row", {
-                      group,
-                      sets: average ?? "0",
-                      status: t(`muscle.${row.status}`),
-                    })
-              }
-            >
-              <span className="muscle-name" aria-hidden="true">
-                {group}
-              </span>
-              <span className="muscle-track" aria-hidden="true">
-                <span
-                  className="muscle-guide"
-                  style={{
-                    left: pct(min, muscle.scale),
-                    width: `calc(${pct(max, muscle.scale)} - ${pct(min, muscle.scale)})`,
-                  }}
-                />
-                <span
-                  className="muscle-fill"
-                  data-reached={shown >= min || undefined}
-                  style={{ width: pct(shown, muscle.scale) }}
-                />
-                {live && row.average !== null && (
-                  <span
-                    className="muscle-mark"
-                    style={{ left: pct(row.average, muscle.scale) }}
-                  />
-                )}
-              </span>
-              <span className="muscle-value" aria-hidden="true">
-                <strong>{formatDecimal(shown)}</strong>
-                {live && average !== null && (
-                  <small>
-                    {t("planStatus.muscleAverageShort", { average })}
-                  </small>
-                )}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      {live && short.length > 0 && (
-        <p className="status-note">
-          {t("planStatus.muscleLeft", {
-            min,
-            groups: listText(
-              short.map(
-                ({ group, left }) =>
-                  `${categoryLabel(group)} ${formatDecimal(left)}`,
-              ),
-            ),
-          })}
-        </p>
-      )}
-      {under.length > 0 && (
-        <p className="status-note">
-          {t("planStatus.muscleUnder", {
-            count: under.length,
-            groups: listText(under),
-          })}
-        </p>
-      )}
-      {live && !hasAverage && (
-        <p className="status-note">{t("planStatus.muscleFirstWeek")}</p>
-      )}
     </section>
   );
 }

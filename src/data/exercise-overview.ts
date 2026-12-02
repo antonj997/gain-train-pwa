@@ -556,6 +556,8 @@ export function nextTarget(
   exerciseId: string,
   topSetId: string,
   unit: WeightUnit = getWeightUnit(),
+  /** The exercise's weight step in kg (v6 §D5); 2.5 when left out. */
+  stepFor?: (exerciseId: string) => number,
 ): { target: SetTarget; last: WorkoutSet } | null {
   const latest = exerciseSessions(records, exerciseId)[0];
   const index = latest?.sets.findIndex((set) => set.id === topSetId) ?? -1;
@@ -574,7 +576,7 @@ export function nextTarget(
     exercises: [{ id: "next", exerciseId, name: exerciseId, sets }],
   };
   return (
-    workoutTargets(records, { id: "next-workout", payload }, unit).get(
+    workoutTargets(records, { id: "next-workout", payload }, unit, stepFor).get(
       sets[index].id,
     ) ?? null
   );

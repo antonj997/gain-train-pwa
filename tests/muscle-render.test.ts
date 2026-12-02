@@ -40,8 +40,13 @@ test("the muscle map draws both sides as one labelled image", () => {
   assert.doesNotMatch(html, /aria-hidden/);
   assert.match(html, /translate\(10 0\)/);
   assert.match(html, /translate\(130 0\)/);
-  // Each half is drawn and mirrored.
-  assert.equal(count(html, 'transform="translate(100 0) scale(-1 1)"'), 2);
+  // Each half is drawn and mirrored, and so is its halo (v6 H3).
+  assert.equal(count(html, 'transform="translate(100 0) scale(-1 1)"'), 4);
+  assert.equal(count(html, 'class="muscle-map-halo"'), 2);
+  assert.match(html, /stroke="var\(--gt-map-halo\)"/);
+  // v6 D3b: the hip flexors are drawn on the front.
+  assert.match(html, /data-muscle="hipFlexors"/);
+  assert.doesNotMatch(html, /data-muscle="soleusF"/);
   assert.match(html, /fill="var\(--gt-map-main\)"/);
   assert.match(html, /fill="var\(--gt-map-help\)"/);
   assert.match(html, /fill="var\(--gt-map-off\)"/);
@@ -146,4 +151,16 @@ test("every equipment glyph renders in the current colour", () => {
     assert.match(html, new RegExp(`data-equipment="${kind}"`), kind);
     assert.ok(count(html, "<path") + count(html, "<circle") >= 2, kind);
   }
+});
+
+test("a muscle trained without sets (P6 sport) shows at heat step 1", () => {
+  const html = renderToStaticMarkup(
+    createElement(MuscleMap, {
+      fills: { quads: "var(--gt-heat-3)" },
+      figure: "m",
+      trained: new Set(["quads", "hamstrings"]),
+    }),
+  );
+  assert.match(html, /fill="var\(--gt-heat-1\)"/);
+  assert.match(html, /fill="var\(--gt-heat-3\)"/);
 });

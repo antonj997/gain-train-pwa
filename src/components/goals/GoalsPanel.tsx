@@ -49,6 +49,7 @@ export default function GoalsPanel({
                 key={card.goal.id}
                 card={card}
                 onOpen={() => onEdit(card.goal)}
+                onAdjust={(targetKg) => onEdit({ ...card.goal, targetKg })}
                 onSkipCheckin={
                   skipCheckin
                     ? (week) => skipCheckin(card.goal, week)
