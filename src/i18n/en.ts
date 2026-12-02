@@ -2476,6 +2476,28 @@ export const en = {
   "muscle.coachAddRow": "Add rows on {day}",
   "muscle.coachDoneDay": "Added to {routine} on {day}",
   "muscle.coachFailed": "Could not change the routine. Try again.",
+  // Stalled lifts (F4).
+  "muscle.stallTitle": "Lifts that stand still",
+  "muscle.stallSub": "3 sessions or more without improvement",
+  "muscle.stallWeeks": {
+    one: "{set} for {count} week",
+    other: "{set} for {count} weeks",
+  },
+  "muscle.stallSessions": {
+    one: "{set} for {count} session",
+    other: "{set} for {count} sessions",
+  },
+  "muscle.stallDeload": "Take off 10% and build up",
+  "muscle.stallDeloadDone":
+    "In the routine: {kg} (−10%, on the {step} step) and build up",
+  "muscle.stallNext": "Go to {sets} × {top}, then {kg}",
+  "muscle.stallOneRep": "Try +1 rep next session",
+  "muscle.stallOneRepDone": "Next session: {set}",
+  "muscle.stallOver":
+    "{muscle} gets {sets} planned sets a week, over the guide; that may explain the plateau.",
+  "muscle.stallFoot":
+    "Progression: double progression in every exercise. The rep range and step are in the exercise's menu; the plan gives the default and the routine's choice goes first.",
+  "muscle.stallFootDeload": "Deload is planned in week {week}.",
   // Goals (D4).
   "goals.byLine": "By {date}",
   "goals.wayPct": "{p}% of the way",

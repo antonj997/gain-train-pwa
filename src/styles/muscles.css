@@ -661,3 +661,42 @@
 .plan-volume {
   scroll-margin-top: var(--gt-space-4);
 }
+
+/* Lyft som står still (F4): a row per lift with its suggestion as chips. */
+.stalled-card {
+  display: grid;
+  gap: var(--gt-space-2);
+}
+.stalled-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stalled-row {
+  display: flex;
+  gap: var(--gt-space-3);
+  align-items: flex-start;
+  padding: 10px 0;
+}
+.stalled-row + .stalled-row {
+  border-top: 1px solid var(--gt-line);
+}
+.stalled-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.stalled-text strong {
+  font-size: var(--gt-fs-3);
+  font-weight: 600;
+}
+.stalled-next {
+  font-size: var(--gt-fs-2);
+  font-weight: 600;
+}
+.stalled-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gt-space-2);
+  margin-top: var(--gt-space-1);
+}

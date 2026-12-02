@@ -10,6 +10,7 @@ import {
   ProgressionCard,
 } from "@/components/plan/PlanStatusCards";
 import PlanPeriodCard from "@/components/plan/PlanPeriodCard";
+import StalledLifts from "@/components/plan/StalledLifts";
 import { PlanGapWarning, PlanVolumeCard } from "@/components/plan/PlanVolume";
 import { useData } from "@/contexts/useData";
 import { useProfile } from "@/contexts/useProfile";
@@ -250,6 +251,8 @@ function PlanStatusView({ plan }: { plan: PlanItem }) {
       )}
       {/* v6 F2 (P3): the plan gaps warning, with "Se volymen". */}
       <PlanGapWarning plan={plan} today={today} />
+      {/* v6 F4 (P3): lifts that stand still. */}
+      {started && <StalledLifts plan={plan} today={today} />}
       {started && lifts.length + others.length > 0 && (
         <ProgressionCard
           lifts={lifts}

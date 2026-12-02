@@ -2469,6 +2469,27 @@ export const sv = {
   "muscle.coachAddRow": "Lägg till rodd på {day}",
   "muscle.coachDoneDay": "Tillagt i {day}ens {routine}",
   "muscle.coachFailed": "Kunde inte ändra rutinen. Försök igen.",
+  "muscle.stallTitle": "Lyft som står still",
+  "muscle.stallSub": "3 pass eller fler utan förbättring",
+  "muscle.stallWeeks": {
+    one: "{set} i {count} vecka",
+    other: "{set} i {count} veckor",
+  },
+  "muscle.stallSessions": {
+    one: "{set} i {count} pass",
+    other: "{set} i {count} pass",
+  },
+  "muscle.stallDeload": "Ta ned 10 % och bygg upp",
+  "muscle.stallDeloadDone":
+    "I rutinen: {kg} (−10 %, steget {step}) och bygg upp",
+  "muscle.stallNext": "Kör till {sets} × {top}, sedan {kg}",
+  "muscle.stallOneRep": "Prova +1 rep nästa pass",
+  "muscle.stallOneRepDone": "Nästa pass: {set}",
+  "muscle.stallOver":
+    "{muscle} får {sets} planerade set i veckan, över riktmärket; det kan förklara platån.",
+  "muscle.stallFoot":
+    "Progression: dubbel progression i alla övningar. Repintervall och steg står i övningens meny; schemat ger förvalet och rutinens val gäller före.",
+  "muscle.stallFootDeload": "Deload är planerad i vecka {week}.",
   "goals.byLine": "Före {date}",
   "goals.wayPct": "{p} % av vägen",
   "goals.ambitious": "Ambitiöst mål",
