@@ -2631,4 +2631,6 @@ export const en = {
   "settings.languageFollowsNote": "Follows the phone until you choose.",
 
   // ---- v6 P6 Sport ----
+  "category.Sport": "Sport",
+  "equipment.sport": "sport",
 };

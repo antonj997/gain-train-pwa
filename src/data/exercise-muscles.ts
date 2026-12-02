@@ -508,6 +508,77 @@ export const MUSCLES_BY_NAME: Record<string, ExerciseMuscles> = {
     chest: 0.5,
     lats: 0.5,
   },
+  // v6 §D13: sports. Their muscles show on the map as trained, but a sport
+  // set is a cardio set, so it is never counted as a hard set.
+  "Alpine Skiing": {
+    quads: 1,
+    glutes: 1,
+    hamstrings: 0.5,
+    adductors: 0.5,
+    abductors: 0.5,
+    abs: 0.5,
+    obliques: 0.5,
+  },
+  "Cross-Country Skiing": {
+    lats: 1,
+    quads: 1,
+    glutes: 1,
+    triceps: 0.5,
+    hamstrings: 0.5,
+    calves: 0.5,
+    abs: 0.5,
+    obliques: 0.5,
+  },
+  Football: {
+    quads: 1,
+    hamstrings: 1,
+    glutes: 0.5,
+    calves: 0.5,
+    adductors: 0.5,
+    hipFlexors: 0.5,
+  },
+  Floorball: {
+    quads: 1,
+    glutes: 0.5,
+    hamstrings: 0.5,
+    calves: 0.5,
+    obliques: 0.5,
+    forearms: 0.5,
+  },
+  Padel: {
+    quads: 0.5,
+    calves: 0.5,
+    frontDelts: 0.5,
+    sideDelts: 0.5,
+    forearms: 0.5,
+    obliques: 0.5,
+  },
+  Tennis: {
+    quads: 0.5,
+    calves: 0.5,
+    frontDelts: 0.5,
+    sideDelts: 0.5,
+    forearms: 0.5,
+    obliques: 0.5,
+  },
+  Swimming: {
+    lats: 1,
+    upperBack: 0.5,
+    frontDelts: 0.5,
+    triceps: 0.5,
+    abs: 0.5,
+  },
+  Climbing: {
+    lats: 1,
+    forearms: 1,
+    biceps: 1,
+    brachialis: 0.5,
+    upperBack: 0.5,
+    abs: 0.5,
+  },
+  Hiking: { quads: 1, glutes: 1, hamstrings: 0.5, calves: 0.5 },
+  Golf: { obliques: 0.5, forearms: 0.5, glutes: 0.5 },
+  Yoga: { abs: 0.5, obliques: 0.5, hamstrings: 0.5, glutes: 0.5 },
 };
 
 // ---------------------------------------------------------------- icons
@@ -558,11 +629,17 @@ export function musclesFromCategories(
   return ordered(muscles);
 }
 
-/** Cardio shows the heart figure: the Cardio category or sets that log cardio. */
+/**
+ * Logs cardio sets: the Cardio and Sport categories, or sets that log cardio.
+ * Cardio shows the heart figure; a sport its own glyph (exerciseIcon).
+ */
 export const isCardioExercise = (exercise: {
   category?: string;
   measure?: string;
-}) => exercise.category === "Cardio" || exercise.measure === "cardio";
+}) =>
+  exercise.category === "Cardio" ||
+  exercise.category === "Sport" ||
+  exercise.measure === "cardio";
 
 /**
  * An own exercise's muscles: those chosen in the picker, else from its

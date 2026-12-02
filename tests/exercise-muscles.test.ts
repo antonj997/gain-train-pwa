@@ -30,7 +30,7 @@ import { en } from "../src/i18n/en.ts";
 import { sv } from "../src/i18n/sv.ts";
 
 test("every catalogue exercise has an explicit muscle mapping", () => {
-  assert.equal(catalogue.length, 170);
+  assert.equal(catalogue.length, 181);
   assert.deepEqual(
     catalogue.filter((e) => !MUSCLES_BY_NAME[e.name]).map((e) => e.name),
     [],
@@ -58,6 +58,12 @@ test("every mapping holds valid muscles and levels", () => {
 test("lifts have a main muscle; cardio machines only helping ones", () => {
   for (const e of catalogue) {
     const muscles = MUSCLES_BY_NAME[e.name];
+    // v6 §D13: a sport lists what it trains, main or helping; its set is a
+    // cardio set, so none of it is counted as a hard set.
+    if (e.category === "Sport") {
+      assert.ok(Object.keys(muscles).length > 0, e.name);
+      continue;
+    }
     if (isCardioExercise(e)) {
       assert.deepEqual(mainMuscles(muscles), [], e.name);
       assert.ok(helpingMuscles(muscles).length > 0, e.name);

@@ -2622,4 +2622,6 @@ export const sv = {
   "settings.languageFollowsNote": "Följer telefonen tills du väljer.",
 
   // ---- v6 P6 Sport ----
+  "category.Sport": "Sport",
+  "equipment.sport": "sport",
 } satisfies Messages;

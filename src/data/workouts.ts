@@ -28,7 +28,11 @@ export function initialSet(
 ): WorkoutSet {
   const builtin = catalogueById.get(exerciseId);
   const measure = builtin?.measure ?? custom.measure;
-  if (measure === "cardio" || custom.category === "Cardio")
+  if (
+    measure === "cardio" ||
+    custom.category === "Cardio" ||
+    custom.category === "Sport"
+  )
     return { ...newSet(), measure: "cardio" };
   const timed = measure === "seconds";
   return {

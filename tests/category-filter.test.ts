@@ -106,12 +106,11 @@ test("i18n has one anchor per phase, in order, at the end of both catalogues", (
       );
       at = found;
     }
-    // Until a phase adds keys, each anchor is followed by a blank line and the
-    // last one by the catalogue's end (Prettier drops a blank line there).
+    // The last anchor (P6) holds its own keys, then the catalogue's end.
     const tail = source.slice(at + anchors[5].length).trim();
     assert.match(
       tail,
-      /^\}( satisfies Messages)?;$/,
+      /^"category\.Sport"[\s\S]*\n\}( satisfies Messages)?;$/,
       `${file}: the anchors end the catalogue`,
     );
   }

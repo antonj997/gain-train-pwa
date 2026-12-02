@@ -61,10 +61,38 @@ const MACHINE_FIELDS: Record<string, CardioFields> = {
   "builtin:stair-climber": fieldSet(["time", "level", "calories"]),
 };
 const OTHER_FIELDS = fieldSet(["time", "distance", "calories"]);
+/**
+ * v6 §D13: the standard sports' fields. Time is always one; distance where a
+ * sport covers one. Any other sport starts with time only.
+ */
+export const SPORT_FIELDS: Record<string, CardioFields> = {
+  "builtin:alpine-skiing": fieldSet(["time"]),
+  "builtin:cross-country-skiing": fieldSet(["time", "distance"]),
+  "builtin:football": fieldSet(["time", "distance"]),
+  "builtin:floorball": fieldSet(["time"]),
+  "builtin:padel": fieldSet(["time"]),
+  "builtin:tennis": fieldSet(["time"]),
+  "builtin:swimming": fieldSet(["time", "distance"], "m"),
+  "builtin:climbing": fieldSet(["time"]),
+  "builtin:hiking": fieldSet(["time", "distance"]),
+  "builtin:golf": fieldSet(["time"]),
+  "builtin:yoga": fieldSet(["time"]),
+};
+const SPORT_DEFAULT = fieldSet(["time"]);
+/** The fields a sport can choose besides time (v6 §D13): no level or incline. */
+export const SPORT_METRICS = ["distance", "calories", "heartRate"] as const;
 
-/** The fields an exercise starts with before the user chooses their own. */
-export const defaultCardioFields = (exerciseId: string): CardioFields =>
-  MACHINE_FIELDS[exerciseId] ?? OTHER_FIELDS;
+/**
+ * The fields an exercise starts with before the user chooses their own. A
+ * sport (`category` "Sport") without its own defaults logs time only.
+ */
+export const defaultCardioFields = (
+  exerciseId: string,
+  category?: string,
+): CardioFields =>
+  MACHINE_FIELDS[exerciseId] ??
+  SPORT_FIELDS[exerciseId] ??
+  (category === "Sport" ? SPORT_DEFAULT : OTHER_FIELDS);
 
 const isMetric = (value: unknown): value is CardioMetric =>
   CARDIO_METRICS.includes(value as CardioMetric);
@@ -76,8 +104,12 @@ const isUnit = (value: unknown): value is DistanceUnit =>
  * always first. Anything unreadable (a newer app's field, a bad unit) falls
  * back to the exercise's defaults for that part.
  */
-export function cardioFieldsOf(saved: unknown, exerciseId: string) {
-  const fallback = defaultCardioFields(exerciseId);
+export function cardioFieldsOf(
+  saved: unknown,
+  exerciseId: string,
+  category?: string,
+) {
+  const fallback = defaultCardioFields(exerciseId, category);
   if (!saved || typeof saved !== "object") return fallback;
   const { fields, distanceUnit } = saved as Record<string, unknown>;
   const chosen = Array.isArray(fields) ? fields.filter(isMetric) : null;
