@@ -51,7 +51,7 @@ const FILL: Partial<
   sideDelts: { ids: ["builtin:lateral-raise"], range: [10, 15] },
   rearDelts: { ids: ["builtin:face-pull"], range: [12, 15] },
   biceps: { ids: ["builtin:barbell-curl"], range: [8, 12] },
-  triceps: { ids: ["builtin:triceps-pushdown"], range: [10, 12] },
+  triceps: { ids: ["builtin:tricep-pushdown"], range: [10, 12] },
 };
 
 const list = (items: string[]) =>

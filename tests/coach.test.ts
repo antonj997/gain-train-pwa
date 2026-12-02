@@ -33,7 +33,7 @@ const TRYCK = routine("Tryckpass", [
   ["builtin:incline-dumbbell-press", 3],
   ["builtin:overhead-press", 3],
   ["builtin:lateral-raise", 3],
-  ["builtin:triceps-pushdown", 3],
+  ["builtin:tricep-pushdown", 3],
 ]);
 const BEN = routine("Benpass", [
   ["builtin:squat", 3],
