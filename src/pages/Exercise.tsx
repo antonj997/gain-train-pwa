@@ -41,7 +41,6 @@ import { useRetainedDraft } from "@/hooks/useRetainedDraft";
 import { useSharedExercises } from "@/hooks/useSharedExercises";
 import { useStartWorkout } from "@/hooks/useStartWorkout";
 import { useExerciseSettings } from "@/hooks/useExerciseSettings";
-import { categoryLabel, equipmentLabel } from "@/lib/catalogue-labels";
 import { daysAgo } from "@/lib/dates";
 import { draftKey, parseCustomDraft } from "@/lib/drafts";
 import { libraryExercises, type LibraryExercise } from "@/lib/library";

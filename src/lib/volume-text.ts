@@ -4,6 +4,7 @@ import { WEEK_HEAT, type MuscleSets } from "@/data/muscle-map";
 import { muscleLabel } from "@/lib/catalogue-labels";
 import { weekdayIndex, weekdayNames } from "@/lib/dates";
 import { formatDecimal, t } from "@/i18n";
+import type { PlanGaps } from "@/data/plan-gaps";
 
 /** The heat steps' labels (v6 F1): 0, under 5, 5–9,5, 10–14,5, 15–19,5, 20+. */
 export function heatLegendItems() {
@@ -41,4 +42,24 @@ export function weekdaysText(today: string) {
   );
   const index = weekdayIndex(today);
   return index === 0 ? names[0] : `${names[0]}–${names[index]}`;
+}
+
+/** The warning's lead sentence for the patterns a plan leaves out. */
+export function gapLead(gaps: PlanGaps, where: "editor" | "status") {
+  const both = gaps.pull && gaps.hinge;
+  if (where === "status")
+    return both
+      ? t("muscle.planGapBoth")
+      : gaps.pull
+        ? t("muscle.planGapPull")
+        : gaps.hinge
+          ? t("muscle.planGapHinge")
+          : "";
+  return both
+    ? t("muscle.gapBoth")
+    : gaps.pull
+      ? t("muscle.gapPull")
+      : gaps.hinge
+        ? t("muscle.gapHinge")
+        : "";
 }

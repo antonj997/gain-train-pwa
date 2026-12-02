@@ -2467,6 +2467,15 @@ export const en = {
   "muscle.planGapHinge": "The plan has no hip hinge (hamstrings).",
   "muscle.planGapZero": "{muscles} get 0 planned sets a week.",
   "muscle.seeVolume": "See the volume",
+  // The coach box (F3).
+  "muscle.coachToday": "{muscle} 0 of 10, today {routine}",
+  "muscle.coachAddToday": "Add {exercises} today",
+  "muscle.coachHams": "Romanian deadlift and leg curl",
+  "muscle.coachDoneToday": "Added to today's {routine}",
+  "muscle.coachPull": "{groups} 0 this week",
+  "muscle.coachAddRow": "Add rows on {day}",
+  "muscle.coachDoneDay": "Added to {routine} on {day}",
+  "muscle.coachFailed": "Could not change the routine. Try again.",
   // Goals (D4).
   "goals.byLine": "By {date}",
   "goals.wayPct": "{p}% of the way",

@@ -28,6 +28,7 @@ import {
   withWeekKind,
   withWeekOneCopied,
 } from "@/data/phase";
+import PlannedWeekCard from "@/components/plan/PlannedWeekCard";
 import PlanPeriodCalendar from "@/components/plan/PlanPeriodCalendar";
 import { periodLabels } from "@/lib/period-calendar";
 import { shiftDate } from "@/lib/dates";
@@ -411,7 +412,8 @@ export default function PlanEditor({
             </div>
           </section>
         )}
-        {/* P3: Planerad vecka (Task 3.7) */}
+        {/* v6 F1 (P3): Planerad vecka, after Hela perioden. */}
+        {validPeriod && <PlannedWeekCard plan={draft} onPlan={setDraft} />}
         {validPeriod && weeks <= MAX_PHASE_WEEKS && (
           <PlanProgression
             plan={draft}

@@ -642,3 +642,22 @@
   color: var(--gt-done);
   font-weight: 600;
 }
+
+/* Planerad vecka (F1): the planned week on a 170px map; plan status' warning (F2). */
+.planned-week {
+  display: grid;
+  gap: var(--gt-space-3);
+}
+.planned-week h3 {
+  font-size: var(--gt-fs-3);
+  font-weight: 600;
+}
+.muscle-map.is-planned .muscle-map-svg {
+  height: 170px;
+}
+.coach-text {
+  margin: 0;
+}
+.plan-volume {
+  scroll-margin-top: var(--gt-space-4);
+}
