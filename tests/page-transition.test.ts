@@ -19,6 +19,8 @@ test("each tab route maps to its place in the bar, left to right", () => {
   assert.equal(tabIndex("/library/plan"), 3);
   assert.equal(tabIndex("/library/shared"), 3);
   assert.equal(tabIndex("/progress/goals"), 2);
+  // v6 D2: an exercise's page marks Bibliotek.
+  assert.equal(tabIndex("/exercise/builtin:bench-press"), 3);
   // Not tabs: Train is "/" only, and a name that merely starts alike is another route.
   assert.equal(tabIndex("/settings"), -1);
   assert.equal(tabIndex("/workout/abc"), -1);

@@ -64,6 +64,8 @@ export type GoalProgress = {
   target: number;
   /** A lift goal's "now": the set it comes from and its day. */
   source: { set: WorkoutSet; date: string } | null;
+  /** A lift goal's start (v6 D4): the set it comes from and its day. */
+  startSource?: { set: WorkoutSet; date: string } | null;
   /** 0 to 1. Below 1 until the goal is met, however strong the lift is. */
   fraction: number;
   met: boolean;
@@ -121,9 +123,10 @@ function liftProgress(
   // The best before the goal; with none, the first session after it.
   const before = points.filter((p) => p.date <= created);
   const firstDay = points.find((p) => p.date > created)?.date;
-  const start =
-    best(before.length ? before : points.filter((p) => p.date === firstDay))
-      ?.value ?? 0;
+  const startPoint = best(
+    before.length ? before : points.filter((p) => p.date === firstDay),
+  );
+  const start = startPoint?.value ?? 0;
   // Now: the best session of the last four weeks, else the latest one.
   const from = shiftDate(today, -(WINDOW_DAYS - 1));
   const now =
@@ -149,6 +152,9 @@ function liftProgress(
     current,
     target: aim,
     source: now ? { set: now.set, date: now.date } : null,
+    startSource: startPoint
+      ? { set: startPoint.set, date: startPoint.date }
+      : null,
     fraction,
     met,
     reachedOn,

@@ -6,11 +6,12 @@ import BackButton from "@/components/ui/BackButton";
 import PlanEditor from "@/components/plan/PlanEditor";
 import {
   GoalsCard,
-  MuscleCard,
   NextWorkoutCard,
   ProgressionCard,
 } from "@/components/plan/PlanStatusCards";
 import PlanPeriodCard from "@/components/plan/PlanPeriodCard";
+import StalledLifts from "@/components/plan/StalledLifts";
+import { PlanGapWarning, PlanVolumeCard } from "@/components/plan/PlanVolume";
 import { useData } from "@/contexts/useData";
 import { useProfile } from "@/contexts/useProfile";
 import { useStartWorkout } from "@/hooks/useStartWorkout";
@@ -33,13 +34,9 @@ import {
   phaseStatus,
   planAdherence,
   planLifts,
-  planMuscleSets,
   workoutsPerWeek,
   type PlanLift,
 } from "@/data/plan-status";
-import { categoriesLookup } from "@/data/muscle-sets";
-import { musclesLookup } from "@/data/exercise-muscles";
-import { planMuscleMap } from "@/data/muscle-map";
 import { equipmentLookup } from "@/data/progression";
 import {
   completedWorkouts,
@@ -136,14 +133,6 @@ function PlanStatusView({ plan }: { plan: PlanItem }) {
   const others = useMemo(
     () => otherLifts(plan, records, today, 4, bodyWeightKg),
     [plan, records, today, bodyWeightKg],
-  );
-  const muscle = useMemo(
-    () => planMuscleSets(plan, records, today, categoriesLookup(records)),
-    [plan, records, today],
-  );
-  const muscleMap = useMemo(
-    () => planMuscleMap(plan, records, today, musclesLookup(records)),
-    [plan, records, today],
   );
   const goalCards = useGoals(null, today);
   const goals = [...goalCards.open, ...goalCards.reached].filter((c) =>
@@ -260,7 +249,10 @@ function PlanStatusView({ plan }: { plan: PlanItem }) {
           onStart={startNext}
         />
       )}
-      {/* P3: plan gaps warning */}
+      {/* v6 F2 (P3): the plan gaps warning, with "Se volymen". */}
+      <PlanGapWarning plan={plan} today={today} />
+      {/* v6 F4 (P3): lifts that stand still. */}
+      {started && <StalledLifts plan={plan} today={today} />}
       {started && lifts.length + others.length > 0 && (
         <ProgressionCard
           lifts={lifts}
@@ -268,7 +260,14 @@ function PlanStatusView({ plan }: { plan: PlanItem }) {
           bodyweight={isBodyweightLift}
         />
       )}
-      {muscle && <MuscleCard muscle={muscle} map={muscleMap} />}
+      {/* v6 F3 (P3): sets per muscle this week, with the coach box. */}
+      {phase.kind !== "upcoming" && today <= plan.endDate && (
+        <PlanVolumeCard
+          plan={plan}
+          today={today}
+          doneToday={doneDates.has(today)}
+        />
+      )}
       {goals.length > 0 && (
         <GoalsCard goals={goals} today={today} onOpen={goalEditor.edit} />
       )}

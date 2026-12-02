@@ -55,7 +55,12 @@ export function historyPeriod(month: string, now: string) {
     previousEnd: shiftDate(start, -1),
     previousDays: days,
   });
-  if (month === "4w") return back(shiftDate(now, -27), 28);
+  // Whole weeks back: "4w" (28 days) and v6's "12w" (84 days).
+  const weeks = /^(\d+)w$/.exec(month);
+  if (weeks) {
+    const days = Number(weeks[1]) * 7;
+    return back(shiftDate(now, 1 - days), days);
+  }
   if (month === "3m" || month === "6m" || month === "12m") {
     const start = shiftDate(addMonths(now, -Number.parseInt(month)), 1);
     return back(start, span(start, now));

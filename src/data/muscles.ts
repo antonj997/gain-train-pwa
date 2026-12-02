@@ -28,6 +28,8 @@ export const MUSCLES = [
   "calves",
   "soleus",
   "tibialis",
+  // v6 §D1: iliopsoas. Appended last, since ids are stored and never reordered.
+  "hipFlexors",
 ] as const;
 export type Muscle = (typeof MUSCLES)[number];
 
@@ -56,7 +58,47 @@ export const MUSCLE_GROUP: Record<Muscle, MuscleGroup> = {
   calves: "Legs",
   soleus: "Legs",
   tibialis: "Legs",
+  hipFlexors: "Legs",
 };
+
+/**
+ * The volume card's groups (v6 §D1, §D11): the main muscles, judged against
+ * 10–20 hard sets a week, and the minor ones, drawn on the map but never
+ * judged. Every muscle sits in exactly one group, its own MUSCLE_GROUP.
+ */
+export const VOLUME_GROUPS: readonly {
+  group: MuscleGroup;
+  main: readonly Muscle[];
+  minor: readonly Muscle[];
+}[] = [
+  { group: "Chest", main: ["chest"], minor: ["upperChest"] },
+  { group: "Back", main: ["lats", "upperBack"], minor: ["traps", "lowerBack"] },
+  {
+    group: "Shoulders",
+    main: ["frontDelts", "sideDelts", "rearDelts"],
+    minor: [],
+  },
+  {
+    group: "Arms",
+    main: ["biceps", "triceps"],
+    minor: ["brachialis", "forearms"],
+  },
+  {
+    group: "Legs",
+    main: ["quads", "hamstrings", "calves"],
+    minor: ["adductors", "soleus", "tibialis", "hipFlexors"],
+  },
+  { group: "Glutes", main: ["glutes"], minor: ["abductors"] },
+  { group: "Core", main: [], minor: ["abs", "obliques"] },
+];
+
+/** The twelve main muscles judged against 10–20 hard sets a week, in VOLUME_GROUPS order. */
+export const JUDGED_MUSCLES: readonly Muscle[] = VOLUME_GROUPS.flatMap(
+  (g) => g.main,
+);
+
+/** Whether a muscle is judged against 10–20 (a main muscle of its group). */
+export const isJudged = (muscle: Muscle) => JUDGED_MUSCLES.includes(muscle);
 
 /**
  * How much an exercise trains a muscle: 1 for a main muscle (a set counts as

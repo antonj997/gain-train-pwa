@@ -5,6 +5,7 @@ import { goalInsight, goalSeries } from "../src/data/goals";
 import {
   deadline,
   goalPace,
+  likelyRange,
   projectedDate,
   trendPerDay,
   type GoalPoint,
@@ -376,4 +377,118 @@ test("a bodyweight goal whose start equals the target, and an overdue one", () =
   const none = goalInsight(cut(), [], { bodyWeightKg: null }, NOW);
   assert.equal(none.pace, null);
   assert.equal(none.projected, null);
+});
+
+// v6 D4: three numbers, a pace line and the likely range (the mockup's bench press).
+const D4_TODAY = "2026-11-19";
+const d4Goal = (): Goal =>
+  benchGoal({
+    targetKg: 100,
+    reps: 5,
+    byDate: "2027-01-03",
+    createdAt: createdOn("2026-10-26"),
+  });
+const d4Records = [
+  workout("2026-10-26", [{ weight: 75, reps: 6 }]),
+  workout("2026-11-17", [{ weight: 82.5, reps: 5 }]),
+];
+
+test("the likely range runs from 1 % 1RM a week to your own rate", () => {
+  const i = goalInsight(d4Goal(), d4Records, { bodyWeightKg: null }, D4_TODAY);
+  const range = likelyRange({
+    start: i.progress.start,
+    startDate: "2026-10-26",
+    current: i.progress.current,
+    target: i.progress.target,
+    today: D4_TODAY,
+    byDate: "2027-01-03",
+  })!;
+  assert.equal(Math.round(i.progress.start), 90);
+  assert.equal(Math.round(i.progress.current!), 96);
+  assert.equal(Math.round(range.lo), 102);
+  assert.equal(Math.round(range.hi), 108);
+  assert.equal(range.date, "2027-01-03");
+  assert.equal(range.rate!.toFixed(1), "1.8");
+  // The mockup rounds now and the target first (96, 117) and reads 3,3.
+  assert.equal(range.need.toFixed(1), "3.2");
+  // Over about 1 % 1RM a week is an ambitious goal.
+  assert.equal(range.ambitious, true);
+  // Nothing to show without a reading, or once the date has passed.
+  assert.equal(
+    likelyRange({
+      ...range,
+      start: 90,
+      startDate: "2026-10-26",
+      current: null,
+      target: 117,
+      today: D4_TODAY,
+      byDate: "2027-01-03",
+    }),
+    null,
+  );
+  assert.equal(
+    likelyRange({
+      start: 90,
+      startDate: "2026-10-26",
+      current: 96,
+      target: 117,
+      today: "2027-01-04",
+      byDate: "2027-01-03",
+    }),
+    null,
+  );
+});
+
+test("a lift goal card: three numbers, a pace line and the likely range", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { MemoryRouter } = await import("react-router-dom");
+  const { loadComponent } = await import("./helpers/render");
+  const { createRequire } = await import("node:module");
+  const LiftGoalCard = await loadComponent(
+    "@/components/goals/LiftGoalCard.tsx",
+  );
+  const cjs = createRequire(import.meta.url)("../src/i18n/index.ts") as {
+    setCurrentLanguage: (language: "en" | "sv") => void;
+  };
+  cjs.setCurrentLanguage("sv");
+  try {
+    const goal = { ...d4Goal(), id: "g1" };
+    const insight = goalInsight(
+      goal,
+      d4Records,
+      { bodyWeightKg: null },
+      D4_TODAY,
+    );
+    const html = renderToStaticMarkup(
+      createElement(
+        MemoryRouter,
+        null,
+        createElement(LiftGoalCard, {
+          card: { goal, insight },
+          onOpen: () => {},
+          today: D4_TODAY,
+        }),
+      ),
+    );
+    const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    for (const part of [
+      "Start",
+      "Nu",
+      "Mål",
+      "≈ 90",
+      "≈ 96",
+      "Takt 1,8 kg i veckan",
+      "Krävs 3,2",
+      "Trolig nivå 3 jan ≈ 102–108",
+      "Ambitiöst mål",
+      "Före 3 jan 2027",
+    ])
+      assert.ok(text.includes(part), part);
+    // The working-out sits behind ⓘ, not in a text box.
+    assert.ok(!text.includes("Intervallet går från"));
+    assert.match(html, /aria-label="Hur räknas trolig nivå\?"/);
+  } finally {
+    cjs.setCurrentLanguage("en");
+  }
 });

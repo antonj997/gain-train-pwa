@@ -37,6 +37,8 @@ function normalise(pathname: string) {
 /** The tab a route belongs to (0 = Train … 3 = Library), or -1 for none. */
 export function tabIndex(pathname: string): number {
   const path = normalise(pathname);
+  // v6 D2 (R4-2): an exercise's page marks Bibliotek, wherever it was opened from.
+  if (path.startsWith("/exercise/")) return TAB_PATHS.indexOf("/library");
   return TAB_PATHS.findIndex((tab) =>
     tab === "/" ? path === "/" : path === tab || path.startsWith(tab + "/"),
   );
