@@ -9,6 +9,8 @@ type Props = {
   meta?: ReactNode;
   /** After the muted line, such as a record pill. */
   badge?: ReactNode;
+  /** v6 §D13: a sport-only workout's sport avatar, before the chevron. */
+  avatar?: ReactNode;
   onClick: () => void;
   selected?: boolean;
   /** A planned day to come: the tile's band is an outline. */
@@ -24,6 +26,7 @@ export default function WorkoutRow({
   title,
   meta,
   badge,
+  avatar,
   onClick,
   selected,
   planned,
@@ -44,6 +47,7 @@ export default function WorkoutRow({
           </span>
         )}
       </span>
+      {avatar}
       <ChevronRight className="chev" size={20} aria-hidden="true" />
     </button>
   );

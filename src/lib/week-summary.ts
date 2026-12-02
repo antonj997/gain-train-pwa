@@ -5,7 +5,7 @@ import {
   weekdayIndex,
   weekdayNames,
 } from "@/lib/dates";
-import { doneSetCount } from "@/data/selectors";
+import { nonSportSetCount } from "@/data/sport";
 import type { Workout } from "@/data/model";
 import type { DayMatch } from "@/data/week-match";
 import { t } from "@/i18n";
@@ -96,7 +96,8 @@ export function weekTotals(workouts: readonly Logged[], now: string) {
   const week = workouts.filter((w) => weekStart(w.date) === start);
   return {
     workouts: week.length,
-    sets: week.reduce((n, w) => n + doneSetCount(w), 0),
+    // v6 §D13: a sport is a workout but no sets.
+    sets: week.reduce((n, w) => n + nonSportSetCount(w), 0),
     minutes: week.reduce((n, w) => n + (w.duration ?? 0), 0),
   };
 }

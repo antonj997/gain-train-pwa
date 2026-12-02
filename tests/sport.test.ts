@@ -13,6 +13,22 @@ import { categoryLabel, equipmentLabel } from "../src/lib/catalogue-labels";
 import { exerciseDisplayName } from "../src/lib/exercise-name";
 import { SPORT_IDS, isSport } from "../src/lib/sport";
 import { setCurrentLanguage } from "../src/i18n";
+import {
+  validate,
+  type RecordDoc,
+  type Workout,
+  type WorkoutRecord,
+} from "../src/data/model";
+import { isHardSet } from "../src/data/muscle-sets";
+import { hardSetsPerMuscle } from "../src/data/muscle-map";
+import { musclesLookup } from "../src/data/exercise-muscles";
+import { historyWeeks } from "../src/lib/history-weeks";
+import {
+  isSportWorkout,
+  sportIdsLookup,
+  sportLine,
+  sportWorkout,
+} from "../src/data/sport";
 
 const SPEC_IDS = [
   "builtin:alpine-skiing",
@@ -118,4 +134,162 @@ test("Sport is no muscle group", () => {
   assert.ok(!(MUSCLE_GROUPS as readonly string[]).includes("Sport"));
   assert.ok(!isSport({ category: "Cardio" }));
   assert.ok(!isSport({}));
+});
+
+// ---- Task 6.3: a sport workout and how it counts
+
+const asRecord = (payload: Workout, id = "w-sport"): WorkoutRecord => ({
+  id,
+  kind: "workout",
+  revision: 1,
+  localVersion: 1,
+  dirty: false,
+  deleted: false,
+  payload,
+});
+
+test("sportWorkout: a completed workout with one done cardio set", () => {
+  const w = sportWorkout({
+    exerciseId: "builtin:alpine-skiing",
+    name: "Alpin skidåkning",
+    date: "2026-11-30",
+    values: { durationSec: 5400 },
+    now: 1_800_000_000_000,
+  });
+  assert.equal(w.status, "completed");
+  assert.equal(w.startedAt, null);
+  assert.equal(w.duration, 90);
+  assert.equal(w.completedAt, 1_800_000_000_000);
+  assert.equal(w.date, "2026-11-30");
+  assert.equal(w.exercises.length, 1);
+  const [ex] = w.exercises;
+  assert.equal(ex.exerciseId, "builtin:alpine-skiing");
+  assert.equal(ex.sets.length, 1);
+  assert.equal(ex.sets[0].measure, "cardio");
+  assert.equal(ex.sets[0].done, true);
+  assert.equal(ex.sets[0].section, "working");
+  assert.equal(ex.sets[0].durationSec, 5400);
+  assert.doesNotThrow(() => validate("workout", w));
+  // The plan mark and the note when given.
+  const marked = sportWorkout({
+    exerciseId: "builtin:hiking",
+    name: "Vandring",
+    date: "2026-11-30",
+    values: { durationSec: 3600, distanceM: 12000 },
+    note: "  Kebnekaise ",
+    planMark: {
+      planId: "7b0c4f3a-4f0e-4d8e-9a4c-1f1c1c1c1c1c",
+      week: 2,
+      weeks: 8,
+    },
+  });
+  assert.equal(marked.note, "Kebnekaise");
+  assert.equal(marked.plan?.week, 2);
+  assert.equal(marked.exercises[0].sets[0].distanceM, 12000);
+  assert.doesNotThrow(() => validate("workout", marked));
+});
+
+test("sportWorkout needs a time", () => {
+  assert.throws(() =>
+    sportWorkout({
+      exerciseId: "builtin:golf",
+      name: "Golf",
+      date: "2026-11-30",
+      values: { durationSec: 0 },
+    }),
+  );
+});
+
+test("no hard sets: a sport adds nothing to the set counts", () => {
+  const w = sportWorkout({
+    exerciseId: "builtin:alpine-skiing",
+    name: "Alpin skidåkning",
+    date: "2026-11-30",
+    values: { durationSec: 5400 },
+  });
+  assert.equal(w.exercises[0].sets.filter(isHardSet).length, 0);
+  const musclesOf = musclesLookup({});
+  assert.equal(hardSetsPerMuscle([w], musclesOf).size, 0);
+});
+
+test("isSportWorkout: every exercise a sport", () => {
+  const isSportId = sportIdsLookup({});
+  const ski = sportWorkout({
+    exerciseId: "builtin:alpine-skiing",
+    name: "Alpin skidåkning",
+    date: "2026-11-30",
+    values: { durationSec: 5400 },
+  });
+  assert.ok(isSportWorkout(ski, isSportId));
+  assert.ok(!isSportWorkout({ exercises: [] }, isSportId));
+  const mixed = {
+    exercises: [
+      ...ski.exercises,
+      { ...ski.exercises[0], exerciseId: "builtin:squat" },
+    ],
+  };
+  assert.ok(!isSportWorkout(mixed, isSportId));
+  // Your own sport counts too.
+  const own = {
+    beach: {
+      id: "beach",
+      kind: "exercise",
+      revision: 1,
+      localVersion: 1,
+      dirty: false,
+      deleted: false,
+      payload: {
+        name: "Beachvolley",
+        category: "Sport",
+        note: "",
+        favourite: false,
+        measure: "cardio",
+      },
+    },
+  } as unknown as Record<string, RecordDoc>;
+  assert.ok(sportIdsLookup(own)("beach"));
+  assert.ok(!sportIdsLookup(own)("nope"));
+});
+
+test("historyWeeks counts the sport workout but none of its sets", () => {
+  const ski = asRecord(
+    sportWorkout({
+      exerciseId: "builtin:alpine-skiing",
+      name: "Alpin skidåkning",
+      date: "2026-11-30",
+      values: { durationSec: 5400 },
+    }),
+  );
+  const [week] = historyWeeks([ski], "2026-12-02", null, "");
+  assert.equal(week.summary.workouts, 1);
+  assert.equal(week.summary.sets, 0);
+});
+
+test("sportLine: the time and the distance", () => {
+  setCurrentLanguage("sv");
+  const hike = sportWorkout({
+    exerciseId: "builtin:hiking",
+    name: "Vandring",
+    date: "2026-11-30",
+    values: { durationSec: 5400, distanceM: 12000 },
+  });
+  assert.equal(sportLine(hike), "1 h 30 min · 12 km");
+  const ski = sportWorkout({
+    exerciseId: "builtin:alpine-skiing",
+    name: "Alpin skidåkning",
+    date: "2026-11-30",
+    values: { durationSec: 2700 },
+  });
+  assert.equal(sportLine(ski), "45 min");
+  const swim = sportWorkout({
+    exerciseId: "builtin:swimming",
+    name: "Simning",
+    date: "2026-11-30",
+    values: { durationSec: 1800, distanceM: 1500 },
+  });
+  assert.equal(
+    sportLine(swim, () => "m"),
+    "30 min · 1500 m",
+  );
+  setCurrentLanguage("en");
 });
