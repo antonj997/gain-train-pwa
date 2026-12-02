@@ -120,7 +120,7 @@ export default function WorkoutDock({
   }, [shown]);
 
   return (
-    <div ref={root} className="workout-dock">
+    <div ref={root} className={"workout-dock" + (shown ? " has-pad" : "")}>
       <RestDock {...rest} />
       {shown && (
         <div ref={padEl} className="workout-dock-pad">
