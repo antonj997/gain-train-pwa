@@ -148,7 +148,7 @@ export default function DaySheet({
             {t("sport.didInstead")}
           </button>
         )}
-        {date !== today && (
+        {date > today && (
           <button
             type="button"
             className="sheet-menu-item"
@@ -159,15 +159,18 @@ export default function DaySheet({
             {t("daySheet.doToday")}
           </button>
         )}
-        <button
-          type="button"
-          className="sheet-menu-item"
-          disabled={busy}
-          onClick={onSkip}
-        >
-          <Moon size={20} aria-hidden="true" />
-          {t("daySheet.skip")}
-        </button>
+        {/* A past day can no longer be moved or skipped (§S). */}
+        {date >= today && (
+          <button
+            type="button"
+            className="sheet-menu-item"
+            disabled={busy}
+            onClick={onSkip}
+          >
+            <Moon size={20} aria-hidden="true" />
+            {t("daySheet.skip")}
+          </button>
+        )}
       </div>
       <button type="button" className="btn-primary btn-block" onClick={onClose}>
         {t("common.done")}

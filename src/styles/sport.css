@@ -115,3 +115,22 @@
   background-color: var(--gt-sel-bg);
   color: var(--gt-sel-ink);
 }
+
+/* Train's week strip: a missed planned day (and one filled by a sport) is a
+   button that opens its day sheet ("Gjorde en sport i stället"); its hit
+   area reaches 2 px past each side, as a movable day's does (pages.css). */
+.day-cell.week-past {
+  cursor: pointer;
+}
+.day-cell.week-past::before {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  bottom: 0;
+  left: -2px;
+  content: "";
+}
+.day-cell.week-past:focus-visible {
+  outline: 3px solid var(--gt-accent);
+  outline-offset: 2px;
+}

@@ -892,6 +892,36 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
                 )}
               </>
             );
+            // v6 §S: a missed planned day opens its sheet too, which offers
+            // "Gjorde en sport i stället" (it can no longer be moved), and a
+            // day filled by a sport says "Annan träning: …" there.
+            if (!movable && (m?.state === "missed" || m?.other) && entry)
+              return (
+                <span key={d.date} className="day" data-date={d.date}>
+                  <DayCell
+                    as="button"
+                    size="week"
+                    trained={d.done}
+                    today={d.today}
+                    missed={m.state === "missed"}
+                    moved={moved}
+                    count={d.count}
+                    className={"week-past" + (classes ? " " + classes : "")}
+                    aria-label={t("week.dayLabel", {
+                      day: localizedDate(d.date, {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "long",
+                      }),
+                      title: entry.title,
+                    })}
+                    aria-haspopup="dialog"
+                    onClick={() => openSheet(d.date)}
+                  >
+                    {content}
+                  </DayCell>
+                </span>
+              );
             if (!movable)
               return (
                 <span
