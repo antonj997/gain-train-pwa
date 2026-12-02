@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { viewportMetrics } from "../src/lib/visual-viewport";
+import { opensKeyboard, viewportMetrics } from "../src/lib/visual-viewport";
 
 test("viewportMetrics: a visible area that fills the layout viewport needs no lift", () => {
   assert.deepEqual(
@@ -66,4 +66,27 @@ test("viewportMetrics: subpixel offsets round to whole pixels", () => {
       .bottom,
     0,
   );
+});
+
+// A fake focused element: what opensKeyboard reads from it.
+const el = (tag: string, attrs: Record<string, string> = {}) => ({
+  matches: (selector: string) =>
+    selector.split(",").some((s) => s.trim() === tag),
+  getAttribute: (name: string) => attrs[name] ?? null,
+  hasAttribute: (name: string) => name in attrs,
+});
+
+test("opensKeyboard: text fields bring up the phone's keyboard", () => {
+  assert.equal(opensKeyboard(el("input")), true);
+  assert.equal(opensKeyboard(el("textarea")), true);
+  assert.equal(opensKeyboard(el("input", { inputmode: "decimal" })), true);
+});
+
+test("opensKeyboard: a number-pad field (inputmode none) does not, nor a read-only one", () => {
+  // The workout's kg and reps fields type on the app's own pad: a stale
+  // viewport reading must not hide the dock that holds that pad.
+  assert.equal(opensKeyboard(el("input", { inputmode: "none" })), false);
+  assert.equal(opensKeyboard(el("input", { readonly: "" })), false);
+  assert.equal(opensKeyboard(el("button")), false);
+  assert.equal(opensKeyboard(null), false);
 });

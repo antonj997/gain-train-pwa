@@ -1303,7 +1303,9 @@
 .workout-dock > :last-child {
   --dock-safe: env(safe-area-inset-bottom);
 }
-[data-keyboard-open] .workout-dock {
+/* Hidden behind the phone's keyboard, but never while it holds the number
+   pad: the pad's fields bring up no keyboard (opensKeyboard). */
+[data-keyboard-open] .workout-dock:not(.has-pad) {
   display: none;
 }
 

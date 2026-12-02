@@ -51,6 +51,7 @@ import { nextLine } from "@/lib/rest-dock";
 import { useWorkoutGoals } from "@/hooks/useWorkoutGoals";
 import { addExercises, type ExerciseTarget } from "@/lib/workout-editor";
 import { effectiveRest, trainingHaptic } from "@/lib/preferences";
+import { opensKeyboard } from "@/lib/visual-viewport";
 import { restTier } from "@/data/rest-tiers";
 import { catalogueById } from "@/data/catalogue";
 import { musclesLookup } from "@/data/exercise-muscles";
@@ -575,12 +576,18 @@ function Editor({
   const [padTarget, setPadTarget] = useState<PadTarget | null>(null);
   const padApi = useMemo(
     () => ({
-      open: (setId: string, field: PadField) =>
+      open: (setId: string, field: PadField) => {
+        // A text field still focused (a note, a search) would keep the phone's
+        // keyboard over the pad: let it go first.
+        const active = document.activeElement;
+        if (active instanceof HTMLElement && opensKeyboard(active))
+          active.blur();
         setPadTarget((current) =>
           current?.setId === setId && current.field === field
             ? current
             : { setId, field },
-        ),
+        );
+      },
       coarse:
         typeof window !== "undefined" &&
         typeof window.matchMedia === "function" &&
