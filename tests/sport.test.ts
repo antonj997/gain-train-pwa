@@ -13,6 +13,7 @@ import { categoryLabel, equipmentLabel } from "../src/lib/catalogue-labels";
 import { exerciseDisplayName } from "../src/lib/exercise-name";
 import { SPORT_IDS, isSport } from "../src/lib/sport";
 import { setCurrentLanguage } from "../src/i18n";
+import { newSportPayload, withSportCategory } from "../src/lib/sport";
 import {
   validate,
   type RecordDoc,
@@ -292,4 +293,55 @@ test("sportLine: the time and the distance", () => {
     "30 min · 1500 m",
   );
   setCurrentLanguage("en");
+});
+
+// ---- Task 6.7: your own sport
+
+test("newSportPayload: a Sport that logs cardio, its groups as categories", () => {
+  const { payload, cardioFields } = newSportPayload({
+    name: " Beachvolley ",
+    fields: ["distance", "heartRate"],
+    muscles: { quads: 1, calves: 0.5, frontDelts: 0.5 },
+    icon: "heart",
+  });
+  assert.equal(payload.category, "Sport");
+  assert.equal(payload.measure, "cardio");
+  assert.equal(payload.name, "Beachvolley");
+  assert.equal(payload.icon, "heart");
+  assert.deepEqual(payload.categories, ["Legs", "Shoulders"]);
+  assert.deepEqual(payload.muscles, { quads: 1, calves: 0.5, frontDelts: 0.5 });
+  assert.doesNotThrow(() => validate("exercise", payload));
+  assert.deepEqual(cardioFields.fields, ["time", "distance", "heartRate"]);
+  // Time is always a field; level and incline never are.
+  assert.deepEqual(
+    newSportPayload({
+      name: "Dans",
+      fields: ["level", "incline"],
+      muscles: {},
+      icon: "sport",
+    }).cardioFields.fields,
+    ["time"],
+  );
+  const bare = newSportPayload({
+    name: "Dans",
+    fields: [],
+    muscles: {},
+    icon: "sport",
+  }).payload;
+  assert.equal(bare.category, "Sport");
+  assert.equal(bare.categories, undefined);
+  assert.doesNotThrow(() => validate("exercise", bare));
+});
+
+test("withSportCategory keeps a sport a sport as its muscles change", () => {
+  const next = withSportCategory({
+    name: "Beachvolley",
+    category: "Sport",
+    note: "",
+    favourite: false,
+    measure: "cardio",
+    muscles: { lats: 1, biceps: 0.5 },
+  });
+  assert.equal(next.category, "Sport");
+  assert.deepEqual(next.categories, ["Back", "Arms"]);
 });

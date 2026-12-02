@@ -164,9 +164,15 @@ export default function MusclePicker({
   data,
   onChange,
   defaultMode = "simple",
+  note,
 }: {
   data: CustomExercise;
   onChange: (data: CustomExercise) => void;
+  /**
+   * v6 §S: a line in place of "Visas under …", for a sport: "Syns på kartan
+   * men räknas inte som set."
+   */
+  note?: string;
   /** Enkel or Avancerad when it opens. */
   defaultMode?: Mode;
 }) {
@@ -210,7 +216,14 @@ export default function MusclePicker({
           onChange={setMode}
         />
       </div>
-      <DerivedLine data={data} />
+      {note ? (
+        <p className="editor-derived" role="note">
+          <Info size={16} aria-hidden="true" />
+          <span>{note}</span>
+        </p>
+      ) : (
+        <DerivedLine data={data} />
+      )}
       <div className="muscle-picker-grid">
         <div
           ref={column}

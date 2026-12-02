@@ -41,6 +41,10 @@ import {
   type SportInput,
 } from "@/lib/sport-form";
 import { useT } from "@/i18n/useT";
+import ExerciseEditorSheet, {
+  type ExerciseDraft,
+} from "@/components/library/ExerciseEditorSheet";
+import { newSportPayload, sportCardioFields } from "@/lib/sport";
 
 /** The fields a sport logs, in their order: time first (§D13). */
 const SPORT_INPUTS: readonly SportInput[] = [
@@ -356,14 +360,12 @@ export function SportLogForm({
  */
 export default function LogSportSheet({
   controller,
-  onNewSport,
 }: {
   controller: LogSport;
-  onNewSport?: () => void;
 }) {
   useT();
-  const { state } = useData();
-  const { fieldsFor } = useCardioFields();
+  const { state, save: saveRecord } = useData();
+  const { fieldsFor, setFields } = useCardioFields();
   const { open, date: initialDate, session, close, submit } = controller;
   const entries = useMemo(() => sportEntries(state.records), [state.records]);
   const recent = useMemo(() => recentSports(state.records), [state.records]);
@@ -383,6 +385,51 @@ export default function LogSportSheet({
   if (form.session !== session)
     setForm({ session, date: initialDate, sport: null, values: {}, note: "" });
   const [busy, setBusy] = useState(false);
+  // "Ny sport": the editor in sport mode over the sheet (§S). Once saved,
+  // the new sport opens in step 2.
+  const [newSport, setNewSport] = useState<ExerciseDraft | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editorError, setEditorError] = useState("");
+  const startNewSport = () => {
+    if (!newSport) {
+      const { payload, cardioFields } = newSportPayload({
+        name: "",
+        fields: [],
+        muscles: {},
+        icon: "sport",
+      });
+      setNewSport({
+        id: crypto.randomUUID(),
+        data: payload,
+        fields: cardioFields,
+      });
+    }
+    setEditorError("");
+    setEditorOpen(true);
+  };
+  const saveNewSport = async () => {
+    if (!newSport || busy) return;
+    setBusy(true);
+    setEditorError("");
+    try {
+      const fields = newSport.fields ?? sportCardioFields([]);
+      await saveRecord(newSport.id, "exercise", newSport.data);
+      await setFields(newSport.id, fields);
+      const entry: SportEntry = {
+        id: newSport.id,
+        name: newSport.data.name.trim(),
+        category: "Sport",
+        custom: true,
+      };
+      setNewSport(null);
+      setEditorOpen(false);
+      setForm((f) => ({ ...f, sport: entry, values: {}, note: "" }));
+    } catch (error) {
+      setEditorError(errorMessage(error, t("exercises.saveFailed")));
+    } finally {
+      setBusy(false);
+    }
+  };
   const chip = (
     <DateChip
       date={form.date}
@@ -438,10 +485,28 @@ export default function LogSportSheet({
           recent={recent}
           fieldsOf={fieldsOf}
           onPick={(sport) => setForm((f) => ({ ...f, sport }))}
-          onNew={onNewSport}
+          onNew={startNewSport}
           dateChip={chip}
         />
       )}
+      <ExerciseEditorSheet
+        mode="sport"
+        open={open && editorOpen}
+        draft={newSport}
+        retained
+        saved={false}
+        busy={busy}
+        error={editorError}
+        exercises={entries}
+        onChange={setNewSport}
+        onSave={() => void saveNewSport()}
+        onDelete={() => {}}
+        onClose={() => setEditorOpen(false)}
+        onDiscard={() => {
+          setNewSport(null);
+          setEditorOpen(false);
+        }}
+      />
     </Sheet>
   );
 }

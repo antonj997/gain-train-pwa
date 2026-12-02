@@ -105,3 +105,13 @@
 .day-sheet-other {
   color: var(--gt-done);
 }
+
+/* The editor in sport mode: "Tid" is always on, shown chosen, not a control. */
+.sport-field-fixed {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 calc(var(--gt-space-4) - 0.5px);
+  border: 1.5px solid var(--gt-sel-line);
+  background-color: var(--gt-sel-bg);
+  color: var(--gt-sel-ink);
+}

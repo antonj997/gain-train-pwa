@@ -28,8 +28,31 @@ import { equipmentLabel } from "@/lib/catalogue-labels";
 import { notify } from "@/lib/message-store";
 import { exercisePath } from "@/lib/routes";
 import { t } from "@/i18n";
+import Segmented from "@/components/ui/Segmented";
+import { withMetric, type CardioFields } from "@/lib/cardio";
+import {
+  isSport,
+  sportCardioFields,
+  withSportCategory,
+  type SportIcon,
+} from "@/lib/sport";
 
-export type ExerciseDraft = { id: string; data: CustomExercise };
+export type ExerciseDraft = {
+  id: string;
+  data: CustomExercise;
+  /**
+   * v6 §S: a sport's fields, saved in the library's `cardioFields[id]` next
+   * to the exercise record (time always).
+   */
+  fields?: CardioFields;
+};
+
+/** The fields a sport may add to its time (§D13): Distans · Kalorier · Puls. */
+const SPORT_FIELD_LABELS = {
+  distance: "cardio.metricDistance",
+  calories: "cardio.metricCalories",
+  heartRate: "cardio.metricHeartRate",
+} as const;
 
 /** "Hantel": an equipment name as a chip label. */
 const capital = (text: string) =>
@@ -67,6 +90,7 @@ export default function ExerciseEditorSheet({
   onClose,
   onDiscard,
   exercises = [],
+  mode,
 }: {
   open: boolean;
   draft: ExerciseDraft | null;
@@ -83,6 +107,11 @@ export default function ExerciseEditorSheet({
   onDiscard: () => void;
   /** Every exercise, built-in and custom, to warn about a name in use. */
   exercises?: readonly { id: string; name: string }[];
+  /**
+   * v6 §S: "sport" edits your own sport (its fields, the Sport or heart
+   * icon, its muscles); an exercise already in category Sport opens so too.
+   */
+  mode?: "exercise" | "sport";
 }) {
   const navigate = useNavigate();
   const set = (change: Partial<CustomExercise>) =>
@@ -90,9 +119,12 @@ export default function ExerciseEditorSheet({
   const name = draft?.data.name ?? "";
   // A catalogue exercise of that name offers its page and its muscles;
   // another of your own only gets a warning, since lists can't tell them apart.
+  const sport = mode === "sport" || (!!draft && isSport(draft.data));
+  // A sport keeps its category, so it is not offered a catalogue twin's
+  // muscles and equipment; a name in use still gets the warning.
   const twin = useMemo(
-    () => (draft ? catalogueTwin(name, exercises) : undefined),
-    [draft, name, exercises],
+    () => (draft && !sport ? catalogueTwin(name, exercises) : undefined),
+    [draft, sport, name, exercises],
   );
   const ownTwin =
     draft && !twin ? sameNamedExercise(name, exercises, draft.id) : undefined;
@@ -113,7 +145,13 @@ export default function ExerciseEditorSheet({
       onClose={() => {
         if (!busy) onClose();
       }}
-      title={saved ? t("exercises.edit") : t("exercises.new")}
+      title={
+        sport
+          ? t(saved ? "sport.editTitle" : "sport.newTitle")
+          : saved
+            ? t("exercises.edit")
+            : t("exercises.new")
+      }
       // Only an edit can rename what finished workouts show.
       description={saved ? t("editor.description") : undefined}
     >
@@ -125,7 +163,9 @@ export default function ExerciseEditorSheet({
               <span
                 className="ex-avatar"
                 data-tone={categoryTone(
-                  derivedCategories(customMuscles(data)).category,
+                  sport
+                    ? "Sport"
+                    : derivedCategories(customMuscles(data)).category,
                 )}
                 aria-hidden="true"
               >
@@ -138,13 +178,18 @@ export default function ExerciseEditorSheet({
                     size={34}
                   />
                 ) : (
-                  <EquipmentIcon kind={icon} size={24} />
+                  <EquipmentIcon
+                    kind={sport && icon !== "sport" ? "sport" : icon}
+                    size={24}
+                  />
                 )}
               </span>
               <input
                 value={data.name}
                 maxLength={100}
-                placeholder={t("editor.namePlaceholder")}
+                placeholder={t(
+                  sport ? "sport.namePlaceholder" : "editor.namePlaceholder",
+                )}
                 autoFocus={!saved}
                 autoComplete="off"
                 aria-describedby={
@@ -207,36 +252,52 @@ export default function ExerciseEditorSheet({
               </p>
             ) : null}
           </Reveal>
-          <div className="plan-field">
-            <span className="group-title" id="exercise-equipment">
-              {t("editor.equipment")}
-            </span>
-            <div
-              className="facet-chips equipment-chips"
-              role="group"
-              aria-labelledby="exercise-equipment"
-            >
-              {CUSTOM_EQUIPMENT.map((kind) => (
-                <button
-                  key={kind}
-                  type="button"
-                  className="filter-chip equipment-chip"
-                  aria-pressed={equipment === kind}
-                  onClick={() =>
-                    onChange({ ...draft, data: withEquipment(data, kind) })
-                  }
-                >
-                  <EquipmentIcon kind={kind} size={20} />
-                  {capital(equipmentLabel(kind))}
-                </button>
-              ))}
+          {sport ? (
+            <SportFields
+              fields={draft.fields ?? sportCardioFields([])}
+              icon={icon === "heart" ? "heart" : "sport"}
+              onFields={(fields) => onChange({ ...draft, fields })}
+              onIcon={(icon) => set({ icon })}
+            />
+          ) : (
+            <div className="plan-field">
+              <span className="group-title" id="exercise-equipment">
+                {t("editor.equipment")}
+              </span>
+              <div
+                className="facet-chips equipment-chips"
+                role="group"
+                aria-labelledby="exercise-equipment"
+              >
+                {CUSTOM_EQUIPMENT.map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    className="filter-chip equipment-chip"
+                    aria-pressed={equipment === kind}
+                    onClick={() =>
+                      onChange({ ...draft, data: withEquipment(data, kind) })
+                    }
+                  >
+                    <EquipmentIcon kind={kind} size={20} />
+                    {capital(equipmentLabel(kind))}
+                  </button>
+                ))}
+              </div>
+              <p className="row-sub">{t("editor.equipmentNote")}</p>
             </div>
-            <p className="row-sub">{t("editor.equipmentNote")}</p>
-          </div>
+          )}
           <MusclePicker
             data={data}
+            note={sport ? t("sport.trainsNote") : undefined}
             onChange={(next) =>
-              onChange({ ...draft, data: withDerivedCategory(next) })
+              onChange({
+                ...draft,
+                // A sport stays a sport; its groups only add to its filters.
+                data: sport
+                  ? withSportCategory(next)
+                  : withDerivedCategory(next),
+              })
             }
           />
           <label>
@@ -289,11 +350,81 @@ export default function ExerciseEditorSheet({
               disabled={busy || !data.name.trim()}
               onClick={onSave}
             >
-              {busy ? t("common.saving") : t("editor.save")}
+              {busy
+                ? t("common.saving")
+                : t(sport ? "sport.save" : "editor.save")}
             </button>
           </div>
         </>
       )}
     </Sheet>
+  );
+}
+
+/**
+ * A sport's "Fält" and "Ikon" (§S): "Tid" always on, then Distans, Kalorier
+ * and Puls as toggle chips; the icon a segment "Sport | Hjärta".
+ */
+function SportFields({
+  fields,
+  icon,
+  onFields,
+  onIcon,
+}: {
+  fields: CardioFields;
+  icon: SportIcon;
+  onFields: (fields: CardioFields) => void;
+  onIcon: (icon: SportIcon) => void;
+}) {
+  return (
+    <>
+      <div className="plan-field">
+        <span className="group-title" id="sport-fields">
+          {t("sport.fields")}
+        </span>
+        <div
+          className="facet-chips sport-field-chips"
+          role="group"
+          aria-labelledby="sport-fields"
+        >
+          {/* Time is always logged: shown chosen, not a control. */}
+          <span className="filter-chip sport-field-fixed">
+            {t("cardio.metricTime")}
+          </span>
+          {(
+            Object.keys(
+              SPORT_FIELD_LABELS,
+            ) as (keyof typeof SPORT_FIELD_LABELS)[]
+          ).map((metric) => {
+            const on = fields.fields.includes(metric);
+            return (
+              <button
+                key={metric}
+                type="button"
+                className="filter-chip"
+                aria-pressed={on}
+                onClick={() => onFields(withMetric(fields, metric, !on))}
+              >
+                {t(SPORT_FIELD_LABELS[metric])}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="plan-field">
+        <span className="group-title" id="sport-icon">
+          {t("sport.icon")}
+        </span>
+        <Segmented<SportIcon>
+          label={t("sport.icon")}
+          value={icon}
+          options={[
+            { value: "sport", label: t("sport.iconSport") },
+            { value: "heart", label: t("sport.iconHeart") },
+          ]}
+          onChange={onIcon}
+        />
+      </div>
+    </>
   );
 }
