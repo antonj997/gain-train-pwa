@@ -2,8 +2,9 @@
 // (equipment-shapes.ts): a 24 × 24 grid, round 1.8 strokes, no fills, simple
 // enough to read at 22px. Your own sport shows the general sport glyph.
 // Football, swimming, hiking, golf and yoga follow Tabler Icons, tennis
-// follows Lucide Lab (Tabler Icons: MIT, (c) 2020-2024 Paweł Kuna; Lucide
-// Lab: ISC, (c) Lucide Contributors).
+// Lucide Lab, alpine skiing Material Symbols and climbing Temaki (Tabler
+// Icons: MIT, (c) 2020-2024 Paweł Kuna; Lucide Lab: ISC, (c) Lucide
+// Contributors; Material Symbols: Apache 2.0, Google; Temaki: CC0).
 import type { Shape } from "./equipment-shapes";
 
 const dot = (cx: number, cy: number, r = 2): Shape => ({ cx, cy, r });
@@ -24,12 +25,14 @@ export const SPORT_ICONS = [
 export type SportIconKind = (typeof SPORT_ICONS)[number];
 
 export const SPORT_SHAPES: Record<SportIconKind, readonly Shape[]> = {
-  // Tucked down the slope: knees bent forward, hips back, the torso and arms reaching ahead.
+  // Skiing down the slope (after Material Symbols' downhill skiing): knees
+  // softly bent, hips back and shoulders forward so the weight stays over
+  // the feet, the arms reaching ahead.
   "alpine-skiing": [
-    dot(17.8, 5.4, 1.3),
-    "M12 16.5L15.5 12.5L10 10.5L15 7",
-    "M15 7L18.5 10.5",
-    "M2 13L22 20",
+    dot(16.3, 5.3, 1.5),
+    "M12 19.5L13.5 15L10.5 11L14 7.5",
+    "M14 7.5L18 10.5",
+    "M3 17L20.5 21.8",
   ],
   // Striding along a track: the walking figure on a ski line.
   "cross-country-skiing": [
@@ -71,18 +74,16 @@ export const SPORT_SHAPES: Record<SportIconKind, readonly Shape[]> = {
     "M6 11L10 9L13.5 12L12 14",
     "M3 17C4.5 17 5 15.5 7 15.5S9.5 17 11 17S13.5 15.5 15 15.5S17.5 17 19 17S20.5 16.5 21 16.5",
   ],
-  // On the wall from behind: one arm straight up to a hold, the other low
-  // on one, a knee out to a foothold and the other leg reaching down.
+  // Stepping up a wall (after Temaki's climbing): one hand high on it, a
+  // foot up on a hold, the other arm and leg free.
   climbing: [
-    dot(10.5, 7.5, 1.5),
-    "M11.5 10L12.5 15",
-    "M11.5 10L15.5 4",
-    "M11.5 10L7.5 11L6 14",
-    "M12.5 15L8.5 16.5L8 20",
-    "M12.5 15L15.5 20",
-    dot(17, 2.5, 1),
-    dot(5, 16, 1),
-    dot(17, 21.5, 1),
+    "M20 2V22",
+    dot(11.2, 6, 1.5),
+    "M13 8.5L18.6 3.5",
+    "M13 8.5L10.5 11L9 13.5",
+    "M13 8.5L11.5 14",
+    "M11.5 14L16 13L18.6 17",
+    "M11.5 14L10.5 18L11.5 21.5",
   ],
   // A hiker with a pack and a walking stick.
   hiking: [
