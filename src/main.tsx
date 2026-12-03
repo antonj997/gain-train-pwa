@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import { dismissMessage, notify } from "./lib/message-store";
+import { relayoutOnRotate } from "./lib/relayout-on-rotate";
 import App from "./App";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { t } from "./i18n";
@@ -56,6 +57,7 @@ function showUpdate() {
   });
 }
 window.addEventListener("gain-route-change", showUpdate);
+relayoutOnRotate();
 createRoot(document.getElementById("root")!).render(
   <ErrorBoundary>
     <App />
