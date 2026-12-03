@@ -2314,3 +2314,54 @@
 .reward-sheet .btn-block + .btn-block {
   margin-top: var(--gt-space-2);
 }
+
+/* ---- Hold a set's badge to change its type (slide and let go) ---- */
+.set-badge {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.set-badge.is-holding .set-badge-chip {
+  transform: scale(1.08);
+  transition: transform var(--gt-motion);
+}
+/* The other two types, to the right of the badge over Förra. */
+.set-type-pick {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--gt-space-1) + 44px + var(--gt-space-1));
+  z-index: 3;
+  display: flex;
+  /* 44 px options in a row that is 52 px tall and clips (its swipe). */
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--gt-line-strong);
+  border-radius: var(--gt-radius-md);
+  background-color: var(--gt-surface);
+  box-shadow: var(--gt-shadow-chip);
+  transform: translateY(-50%);
+  animation: set-type-pick-in var(--gt-motion) ease-out;
+  pointer-events: none;
+}
+.set-type-option {
+  pointer-events: auto;
+}
+.set-type-option .set-badge-chip {
+  transition: transform var(--gt-motion);
+}
+.set-type-option.is-over .set-badge-chip {
+  outline: 2px solid var(--gt-accent);
+  outline-offset: 2px;
+  transform: scale(1.12);
+}
+@keyframes set-type-pick-in {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .set-type-pick {
+    animation: none;
+  }
+}
