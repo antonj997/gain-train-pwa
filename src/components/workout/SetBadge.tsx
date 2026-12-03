@@ -18,9 +18,11 @@ export type SectionOption = {
  * When its number changes (a set above was deleted) the old one fades out as
  * the new one fades in, 120 ms.
  *
- * Held (`options`): the other two types' badges show to its right; sliding
- * onto one and letting go picks it. Letting go anywhere else, or without
- * sliding, closes them. The Set sheet stays the way for a keyboard.
+ * Held (`options`): a box opens over it with its own type first, under the
+ * finger, and the other two to its right; the badge under the finger grows.
+ * Sliding onto another and letting go picks it; letting go on its own type
+ * or outside the box changes nothing. The Set sheet stays the way for a
+ * keyboard.
  */
 export default function SetBadge({
   badge,
@@ -59,6 +61,11 @@ export default function SetBadge({
   // The click that ends a hold is not a tap.
   const swallowClick = useRef(false);
   const canHold = options.length > 0 && !!onPick;
+  // The set's own type, first in the box: its tone names it.
+  const currentSection: WorkoutSet["section"] =
+    badge.tone === "warmup" || badge.tone === "winddown"
+      ? badge.tone
+      : "working";
 
   // Native listeners: the row's swipe and the page's scroll listen natively
   // too, and iOS only stops a scroll for a cancelled touchmove.
@@ -110,6 +117,8 @@ export default function SetBadge({
             // The pointer is gone already; the release closes it.
           }
           setPicking(true);
+          // The finger starts on the set's own type.
+          hover(currentSection);
           navigator.vibrate?.(10);
         }, TYPE_HOLD_MS),
       };
@@ -135,7 +144,8 @@ export default function SetBadge({
       if (press.open) {
         event.stopPropagation();
         const section = sectionAt(event.clientX, event.clientY);
-        if (section) live.current.onPick?.(section);
+        if (section && section !== currentSection)
+          live.current.onPick?.(section);
       }
       finish();
     };
@@ -164,7 +174,7 @@ export default function SetBadge({
       el.removeEventListener("touchmove", touchMove);
       el.removeEventListener("contextmenu", menu);
     };
-  }, [canHold]);
+  }, [canHold, currentSection]);
 
   return (
     <>
@@ -205,11 +215,12 @@ export default function SetBadge({
       {picking && (
         // Visual only: the Set sheet is the accessible way to change type.
         <span className="set-type-pick" aria-hidden="true">
-          {options.map((option) => (
+          {[{ section: currentSection, badge }, ...options].map((option) => (
             <span
               key={option.section}
               className={
                 "set-badge set-type-option" +
+                (option.section === currentSection ? " is-current" : "") +
                 (over === option.section ? " is-over" : "")
               }
               data-tone={option.badge.tone}
