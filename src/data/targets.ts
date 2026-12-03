@@ -346,3 +346,44 @@ export function workoutTargets(
   });
   return targets;
 }
+
+/**
+ * Today's sets cap the targets after them, never raise them: once a checked
+ * working set falls short of a later set's target, that set aims for what
+ * was just done instead ("keep at your new level"). Only a set of the same
+ * load kind and measure counts. The targets themselves still come from
+ * finished workouts only (workoutTargets).
+ */
+export function capToToday(
+  workout: Pick<Workout, "exercises">,
+  targets: ReadonlyMap<string, SetTarget>,
+): Map<string, SetTarget> {
+  const capped = new Map(targets);
+  for (const exercise of workout.exercises) {
+    let level: WorkoutSet | null = null;
+    for (const set of exercise.sets) {
+      // Not the type guard: a set that is not usable is still a set.
+      const checked: boolean = usable(set);
+      if (checked) {
+        level = set;
+        continue;
+      }
+      const target = targets.get(set.id);
+      if (
+        !target ||
+        set.done ||
+        !level ||
+        level.load !== set.load ||
+        hasExtraWeight(level) !== hasExtraWeight(set) ||
+        (level.measure ?? "reps") !== (set.measure ?? "reps") ||
+        reached(level, target)
+      )
+        continue;
+      capped.set(set.id, {
+        weight: carriesLoad(level) ? (level.weight ?? null) : null,
+        reps: level.reps ?? target.reps,
+      });
+    }
+  }
+  return capped;
+}

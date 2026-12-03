@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import type { RecordDoc, Workout, WorkoutSet } from "../src/data/model";
 import {
   HOLD_STEP_SEC,
+  capToToday,
   deloadFor,
   suggestTarget,
   targetHistory,
@@ -516,4 +517,62 @@ test("workoutTargets uses each exercise's step and rep range", () => {
   };
   const targets = workoutTargets(records, current, "kg", () => 2);
   assert.deepEqual(targets.get(sets[0].id)!.target, { weight: 22, reps: 8 });
+});
+
+test("capToToday: a set that fell short makes the next sets aim for what was done", () => {
+  const first = set({ weight: 102.5, reps: 10 });
+  const second = set({ done: false, weight: 102.5, reps: 10 });
+  const third = set({ done: false });
+  const targets = new Map([
+    [first.id, { weight: 105, reps: 12 }],
+    [second.id, { weight: 105, reps: 12 }],
+    [third.id, { weight: 105, reps: 12 }],
+  ]);
+  const capped = capToToday(
+    {
+      exercises: [
+        { id: "e", exerciseId: "x", name: "x", sets: [first, second, third] },
+      ],
+    },
+    targets,
+  );
+  assert.deepEqual(capped.get(second.id), { weight: 102.5, reps: 10 });
+  assert.deepEqual(capped.get(third.id), { weight: 102.5, reps: 10 });
+  // The checked set keeps its own target.
+  assert.deepEqual(capped.get(first.id), { weight: 105, reps: 12 });
+});
+
+test("capToToday: a set that reached or beat the target never raises the next", () => {
+  const first = set({ weight: 110, reps: 12 });
+  const second = set({ done: false });
+  const targets = new Map([[second.id, { weight: 105, reps: 12 }]]);
+  const capped = capToToday(
+    {
+      exercises: [
+        { id: "e", exerciseId: "x", name: "x", sets: [first, second] },
+      ],
+    },
+    targets,
+  );
+  assert.deepEqual(capped.get(second.id), { weight: 105, reps: 12 });
+});
+
+test("capToToday: nothing checked yet, or another load kind, leaves the targets", () => {
+  const open = set({ done: false });
+  const bw = set({ load: "bodyweight", weight: null, reps: 3 });
+  const after = set({ done: false });
+  const targets = new Map([
+    [open.id, { weight: 105, reps: 12 }],
+    [after.id, { weight: 105, reps: 12 }],
+  ]);
+  const capped = capToToday(
+    {
+      exercises: [
+        { id: "e", exerciseId: "x", name: "x", sets: [open, bw, after] },
+      ],
+    },
+    targets,
+  );
+  assert.deepEqual(capped.get(open.id), { weight: 105, reps: 12 });
+  assert.deepEqual(capped.get(after.id), { weight: 105, reps: 12 });
 });

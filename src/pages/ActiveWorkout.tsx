@@ -26,7 +26,7 @@ import {
   recordSetKinds,
 } from "@/data/record-rank";
 import { finishSummary, weekWorkoutNumber } from "@/lib/finish-summary";
-import { workoutTargets } from "@/data/targets";
+import { capToToday, workoutTargets } from "@/data/targets";
 import {
   fatigueNote,
   fatigueTargetText,
@@ -308,7 +308,8 @@ function Editor({
     )
     .join("|");
   const planKey = JSON.stringify(w.plan ?? null);
-  const targets = useMemo(
+  // From finished workouts only: what is typed today never changes these.
+  const baseTargets = useMemo(
     () => {
       const workout = latestWorkout.current;
       const found = workoutTargets(
@@ -330,25 +331,49 @@ function Editor({
             ex?.fatigue === "lowered"
               ? lowerTarget(target, stepFor(ex.exerciseId))
               : target;
-          return [
-            setId,
-            {
-              text: targetRowText(shown, last, unitFor(ex?.exerciseId ?? "")),
-              // "100 × 6", for the dock's line (v6 B1).
-              value: targetValueText(
-                shown,
-                last,
-                unitFor(ex?.exerciseId ?? ""),
-              ),
-              source: targetSource(shown, last),
-            },
-          ];
+          return [setId, { target: shown, last, exerciseId: ex?.exerciseId }];
         }),
       );
     },
     // shape, historyKey and planKey stand in for the records they summarise.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [historyKey, shape, planKey, unitFor, stepFor, w.date, id],
+  );
+  // Today's checked sets only cap them: a set that fell short makes the
+  // next ones aim for what was just done, never higher (capToToday).
+  const doneKey = w.exercises
+    .map((ex) =>
+      ex.sets
+        .filter((s) => s.done)
+        .map((s) => `${s.id}:${s.weight}:${s.reps}`)
+        .join(";"),
+    )
+    .join("|");
+  const targets = useMemo(
+    () => {
+      const capped = capToToday(
+        latestWorkout.current,
+        new Map([...baseTargets].map(([setId, b]) => [setId, b.target])),
+      );
+      return new Map(
+        [...baseTargets].map(([setId, { last, exerciseId }]) => {
+          const shown = capped.get(setId)!;
+          const unit = unitFor(exerciseId ?? "");
+          return [
+            setId,
+            {
+              text: targetRowText(shown, last, unit),
+              // "100 × 6", for the dock's line (v6 B1).
+              value: targetValueText(shown, last, unit),
+              source: targetSource(shown, last),
+            },
+          ];
+        }),
+      );
+    },
+    // doneKey stands in for the checked sets it summarises.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [baseTargets, doneKey, unitFor],
   );
   // Lift goals: a mark by the exercise's name, and a check-in or the goal's
   // own lift as a set's target.
