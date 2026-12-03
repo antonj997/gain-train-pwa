@@ -1943,7 +1943,7 @@ export const en = {
   "logChoice.earlierHint": "Pick its date and duration",
   "logChoice.todayFirst": "Start a workout now",
   "logChoice.workout": "Workout",
-  "logChoice.sport": "Sport",
+  "logChoice.sport": "Other activity",
   // Library concept (step 13): tiles, folders, preview, Discover and Share.
   "library.discover": "Discover",
   "library.searchDiscover": "Search Discover",
