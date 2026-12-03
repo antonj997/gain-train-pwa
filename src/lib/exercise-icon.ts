@@ -12,11 +12,15 @@ import {
   musclesFromCategories,
 } from "../data/exercise-muscles";
 import type { EquipmentIconKind } from "../components/muscles/equipment-shapes";
+import {
+  SPORT_ICONS,
+  type SportIconKind,
+} from "../components/muscles/sport-shapes";
 import { isSport } from "./sport";
 
 export type ExerciseIconChoice =
   | { kind: "muscles"; muscles: ExerciseMuscles; cardio: boolean }
-  | { kind: "equipment"; equipment: EquipmentIconKind };
+  | { kind: "equipment"; equipment: EquipmentIconKind | SportIconKind };
 
 const DUMBBELL: ExerciseIconChoice = {
   kind: "equipment",
@@ -24,6 +28,13 @@ const DUMBBELL: ExerciseIconChoice = {
 };
 const NO_MUSCLES: ExerciseMuscles = {};
 const SPORT: ExerciseIconChoice = { kind: "equipment", equipment: "sport" };
+/** A built-in sport's own glyph (sport-shapes.ts), else the general one. */
+function builtinSport(exerciseId: string): ExerciseIconChoice {
+  const slug = exerciseId.slice("builtin:".length);
+  return (SPORT_ICONS as readonly string[]).includes(slug)
+    ? { kind: "equipment", equipment: slug as SportIconKind }
+    : SPORT;
+}
 const HEART: ExerciseIconChoice = {
   kind: "muscles",
   muscles: NO_MUSCLES,
@@ -32,7 +43,7 @@ const HEART: ExerciseIconChoice = {
 
 /**
  * The icon an exercise shows: a built-in one its muscle figure (the heart
- * figure for cardio); your own exercise its chosen equipment glyph, or the
+ * figure for cardio, a sport its own glyph); your own exercise its chosen equipment glyph, or the
  * muscle figure when it chose "body"; a shared exercise (its icon isn't
  * shared) the dumbbell. A built-in id this version doesn't know goes by the
  * category it came with.
@@ -44,7 +55,7 @@ export function exerciseIcon(
 ): ExerciseIconChoice {
   const builtin = catalogueById.get(exerciseId);
   if (builtin) {
-    if (isSport(builtin)) return SPORT;
+    if (isSport(builtin)) return builtinSport(exerciseId);
     if (isCardioExercise(builtin)) return HEART;
     return {
       kind: "muscles",
