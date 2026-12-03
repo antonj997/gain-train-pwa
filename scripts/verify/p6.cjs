@@ -100,18 +100,18 @@ module.exports = async ({ page, check, shot, visit, common }) => {
   await page.waitForTimeout(400);
   const passMode = await text(page, '[role="dialog"]');
   check(
-    "Logga pass: opens on Pass with Starta ett pass nu and Ett tidigare pass, and a Pass | Sport switch",
+    "Logga pass: opens on Pass with Starta ett pass nu and Ett tidigare pass, and a Träningspass | Annan aktivitet switch",
     /Logga pass/.test(passMode) &&
       /Starta ett pass nu/.test(passMode) &&
       /Ett tidigare pass/.test(passMode) &&
       (await dialog(page)
-        .getByRole("radio", { name: "Pass" })
+        .getByRole("radio", { name: "Träningspass" })
         .getAttribute("aria-checked")) === "true",
     passMode.slice(0, 200),
   );
   await common("Logga pass");
   await shot("p6-logga-pass");
-  await dialog(page).getByRole("radio", { name: "Sport" }).click();
+  await dialog(page).getByRole("radio", { name: "Annan aktivitet" }).click();
   await page.waitForTimeout(300);
   const chooser = await text(page, '[role="dialog"]');
   check(
@@ -266,7 +266,7 @@ module.exports = async ({ page, check, shot, visit, common }) => {
   await page.getByRole("button", { name: "Logga pass", exact: true }).click();
   await dialog(page).waitFor();
   await page.waitForTimeout(300);
-  await dialog(page).getByRole("radio", { name: "Sport" }).click();
+  await dialog(page).getByRole("radio", { name: "Annan aktivitet" }).click();
   await page.waitForTimeout(300);
   await dialog(page).getByRole("button", { name: "Ny sport" }).click();
   await page.waitForTimeout(500);

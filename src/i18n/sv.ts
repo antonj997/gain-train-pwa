@@ -1960,8 +1960,8 @@ export const sv = {
   "logChoice.earlier": "Ett tidigare pass",
   "logChoice.earlierHint": "Välj datum och längd",
   "logChoice.todayFirst": "Starta ett pass nu",
-  "logChoice.workout": "Pass",
-  "logChoice.sport": "Sport",
+  "logChoice.workout": "Träningspass",
+  "logChoice.sport": "Annan aktivitet",
   // Bibliotekskonceptet (steg 13): rutor, mappar, förhandsvisning, Upptäck och Dela.
   "library.discover": "Upptäck",
   "library.searchDiscover": "Sök i Upptäck",
