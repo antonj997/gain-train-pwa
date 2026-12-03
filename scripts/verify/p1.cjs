@@ -39,6 +39,27 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
   await common("Passet");
   await shot("passet");
 
+  // ---- The Set sheet: Typ and Belastning chosen right there, no row to open.
+  const badge = page
+    .locator('.set-line:not(.is-done) .set-badge[data-tone="working"]')
+    .first();
+  await badge.scrollIntoViewIfNeeded();
+  await badge.click();
+  await page.locator('[role="dialog"]').waitFor();
+  await page.waitForTimeout(400);
+  const sheet = page.locator('[role="dialog"]');
+  check(
+    "Set sheet: Typ and Belastning show their choices without opening a row",
+    (await sheet.getByRole("radio", { name: "Arbetsset" }).isVisible()) &&
+      (await sheet.getByRole("radio", { name: "Vikt" }).isVisible()) &&
+      (await sheet.getByText("Typ", { exact: true }).isVisible()) &&
+      (await sheet.getByText("Belastning", { exact: true }).isVisible()),
+  );
+  await common("Set sheet");
+  await shot("set-sheet");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+
   // ---- The pad: kg mode, then RIR mode, the same height ----
   await page.evaluate(() => localStorage.setItem("gt-ask-rir", "true"));
   await visit(`/workout/${MAIN}`);

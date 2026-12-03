@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type Ref } from "react";
+import { type ComponentProps, type Ref } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, Flame, Trash2 } from "lucide-react";
 import type { WorkoutSet } from "@/data/model";
@@ -8,7 +8,6 @@ import { useProfile } from "@/contexts/useProfile";
 import Sheet from "@/components/ui/Sheet";
 import Segmented from "@/components/ui/Segmented";
 import ListRow from "@/components/ui/ListRow";
-import Reveal from "@/components/motion/Reveal";
 import { useT } from "@/i18n/useT";
 import { t, type MessageKey } from "@/i18n";
 import { formatWeight, getWeightUnit, type WeightUnit } from "@/lib/units";
@@ -76,7 +75,8 @@ function rirRowValue(set: WorkoutSet) {
 /**
  * The Set sheet's content below its title (v6 B4), in groups: adding (a
  * warm-up before the first working set, a drop), then the set's rows (Type,
- * RIR, Load), then Delete set apart. Changes apply as they are made.
+ * RIR, Load), then Delete set apart. Type and Load are chosen right there;
+ * changes apply as they are made.
  */
 function SetSheetBody({
   badge,
@@ -101,18 +101,9 @@ function SetSheetBody({
   const { t } = useT();
   const { bodyWeightKg } = useProfile();
   const unit = weightUnit ?? getWeightUnit();
-  // Type and Load open in place under their row (Reveal).
-  const [open, setOpen] = useState<"type" | "load" | null>(null);
-  const toggle = (row: "type" | "load") =>
-    setOpen((current) => (current === row ? null : row));
+  // Type and Load show their choices straight away, no row to open.
   const rirAllowed =
     !!onOpenRir && !cardio && !drop && set.measure !== "seconds";
-  const sectionLabel = t(
-    SECTION_OPTIONS.find((o) => o.value === set.section)!.label,
-  );
-  const loadLabel = t(LOAD_OPTIONS.find((o) => o.value === key)!.label, {
-    unit,
-  });
   return (
     <>
       {(onAddWarmup || canAddDrop) && (
@@ -141,30 +132,21 @@ function SetSheetBody({
         {drop ? (
           <p className="sheet-note set-sheet-note">{t("set.dropNote")}</p>
         ) : (
-          <>
-            <ListRow
-              title={t("set.rowType")}
-              value={sectionLabel}
-              chevron
-              onClick={() => toggle("type")}
+          <div className="set-sheet-choice">
+            <span className="set-sheet-label" aria-hidden="true">
+              {t("set.rowType")}
+            </span>
+            <Segmented
+              label={t("set.typeOf", { title: badge.title })}
+              value={set.section}
+              options={SECTION_OPTIONS.map((option) => ({
+                ...option,
+                label: t(option.label),
+                disabled: set.done,
+              }))}
+              onChange={onSection}
             />
-            <Reveal>
-              {open === "type" && (
-                <div className="set-sheet-choice">
-                  <Segmented
-                    label={t("set.typeOf", { title: badge.title })}
-                    value={set.section}
-                    options={SECTION_OPTIONS.map((option) => ({
-                      ...option,
-                      label: t(option.label),
-                      disabled: set.done,
-                    }))}
-                    onChange={onSection}
-                  />
-                </div>
-              )}
-            </Reveal>
-          </>
+          </div>
         )}
         {rirAllowed && (
           <ListRow
@@ -175,47 +157,40 @@ function SetSheetBody({
           />
         )}
         {!cardio && (
-          <>
-            <ListRow
-              title={t("set.rowLoad")}
-              value={loadLabel}
-              chevron
-              onClick={() => toggle("load")}
-            />
-            <Reveal>
-              {open === "load" && (
-                <div className="set-sheet-choice">
-                  <div className="set-sheet-loads">
-                    <Segmented
-                      label={t("set.loadForSet")}
-                      value={key}
-                      options={LOAD_OPTIONS.map((option) => ({
-                        ...option,
-                        label: t(option.label, { unit }),
-                        disabled: set.done || !allowed.includes(option.value),
-                      }))}
-                      onChange={onLoadKey}
-                    />
-                  </div>
-                  {/* What BW stands for, and the weight it counts. */}
-                  <p className="sheet-hint">
-                    {bodyWeightKg === null ? (
-                      <>
-                        {t("set.bwExplainNotSet")}{" "}
-                        <Link to="/settings">{t("set.bwSetInSettings")}</Link>
-                      </>
-                    ) : (
-                      t("set.bwExplain", {
-                        weight: formatWeight(bodyWeightKg, unit),
-                      })
-                    )}
-                    {". "}
-                    {t("set.noneExplain")}
-                  </p>
-                </div>
-              )}
-            </Reveal>
-          </>
+          <div className="set-sheet-choice">
+            <span className="set-sheet-label" aria-hidden="true">
+              {t("set.rowLoad")}
+            </span>
+            <div className="set-sheet-loads">
+              <Segmented
+                label={t("set.loadForSet")}
+                value={key}
+                options={LOAD_OPTIONS.map((option) => ({
+                  ...option,
+                  label: t(option.label, { unit }),
+                  disabled: set.done || !allowed.includes(option.value),
+                }))}
+                onChange={onLoadKey}
+              />
+            </div>
+            {/* What BW stands for, and the weight it counts. Without a body
+                weight, the way to set it is a full-size link under it. */}
+            <p className="sheet-hint">
+              {bodyWeightKg === null
+                ? t("set.bwExplainNotSet")
+                : t("set.bwExplain", {
+                    weight: formatWeight(bodyWeightKg, unit),
+                  })}
+              {/* The not-set line ends with its own full stop. */}
+              {bodyWeightKg === null ? " " : ". "}
+              {t("set.noneExplain")}
+            </p>
+            {bodyWeightKg === null && (
+              <Link className="set-sheet-link" to="/settings">
+                {t("set.bwSetInSettings")}
+              </Link>
+            )}
+          </div>
         )}
       </div>
       {set.done && (
