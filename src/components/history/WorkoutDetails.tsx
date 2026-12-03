@@ -132,7 +132,7 @@ export default function WorkoutDetails({
   return (
     <>
       <div className="workout-details" ref={body}>
-        <div className="detail-tiles">
+        <div className={"detail-tiles" + (sport ? " is-sport" : "")}>
           {tiles.map((tile) => (
             <div
               key={tile.label}
