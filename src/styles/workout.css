@@ -146,7 +146,9 @@
   font-size: var(--gt-fs-2);
   line-height: 1.2;
   text-align: left;
-  text-wrap: balance;
+  /* No text-wrap: balance: on iPhone, after turning to landscape and back,
+     rows stayed tall with this button's text centred in them, and balanced
+     text is the one height in the row WebKit can keep from before. */
   overflow-wrap: break-word;
 }
 /* The narrow column between Previous and the load: the ↑ of a checked set
