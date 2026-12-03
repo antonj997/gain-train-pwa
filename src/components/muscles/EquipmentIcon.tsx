@@ -1,8 +1,11 @@
 import { memo } from "react";
 import { EQUIPMENT_SHAPES, type EquipmentIconKind } from "./equipment-shapes";
+import { SPORT_SHAPES, type SportIconKind } from "./sport-shapes";
+
+const SHAPES = { ...EQUIPMENT_SHAPES, ...SPORT_SHAPES };
 
 /**
- * An equipment glyph for your own exercises, drawn in the current text colour
+ * An equipment glyph for your own exercises, or a built-in sport's glyph, drawn in the current text colour
  * like a Lucide icon. Decorative: the exercise's name always sits next to it.
  */
 function EquipmentIcon({
@@ -10,7 +13,7 @@ function EquipmentIcon({
   size = 22,
   className,
 }: {
-  kind: EquipmentIconKind;
+  kind: EquipmentIconKind | SportIconKind;
   size?: number;
   className?: string;
 }) {
@@ -29,7 +32,7 @@ function EquipmentIcon({
       focusable="false"
       data-equipment={kind}
     >
-      {EQUIPMENT_SHAPES[kind].map((shape, index) =>
+      {SHAPES[kind].map((shape, index) =>
         typeof shape === "string" ? (
           <path key={index} d={shape} />
         ) : (

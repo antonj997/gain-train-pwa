@@ -9,6 +9,11 @@ import { categoryTone, exerciseIcon } from "../src/lib/exercise-icon.ts";
 import * as useData from "../src/contexts/useData.ts";
 import { loadComponent } from "./helpers/render";
 import { EQUIPMENT_SHAPES } from "../src/components/muscles/equipment-shapes.ts";
+import {
+  SPORT_ICONS,
+  SPORT_SHAPES,
+} from "../src/components/muscles/sport-shapes.ts";
+import { catalogue } from "../src/data/catalogue.ts";
 
 const own = (id: string, payload: Record<string, unknown>): RecordDoc =>
   ({
@@ -249,10 +254,10 @@ test("dark avatars: body/circle at least 4:1 and untrained/circle 3:1 in every t
 
 // ---- v6 P6 Sport (§D13)
 
-test("a sport shows the sport glyph in the cardio tint", () => {
+test("a sport shows its glyph in the cardio tint", () => {
   assert.deepEqual(exerciseIcon({}, "builtin:yoga"), {
     kind: "equipment",
-    equipment: "sport",
+    equipment: "yoga",
   });
   assert.equal(categoryTone("Sport"), "cardio");
   const sports: Record<string, RecordDoc> = {
@@ -290,15 +295,16 @@ test("a sport shows the sport glyph in the cardio tint", () => {
   });
 });
 
-test("the sport glyph is a ball with two seams", () => {
+test("the general sport glyph is a ball with two seams", () => {
   const sport = EQUIPMENT_SHAPES.sport;
   assert.ok(
     sport.some((s) => typeof s !== "string" && s.r >= 8 && s.cx === 12),
   );
   assert.equal(sport.filter((s) => typeof s === "string").length, 2);
+  // A built-in sport shows its own glyph in the cardio tint.
   const html = avatar("builtin:tennis");
   assert.match(html, /data-tone="cardio"/);
-  assert.match(html, /data-equipment="sport"/);
+  assert.match(html, /data-equipment="tennis"/);
 });
 
 test("the sport glyph keeps 3:1 on the cardio tint in both themes", () => {
@@ -327,4 +333,21 @@ test("the sport glyph keeps 3:1 on the cardio tint in both themes", () => {
   );
   assert.ok(lightRatio >= 3, `light ${lightRatio.toFixed(2)}:1`);
   assert.ok(darkRatio >= 3, `dark ${darkRatio.toFixed(2)}:1`);
+});
+
+test("every built-in sport has its own glyph, and no glyph is left over", () => {
+  const sports = catalogue.filter((e) => e.category === "Sport");
+  assert.ok(sports.length > 0);
+  for (const sport of sports) {
+    const icon = exerciseIcon({}, sport.id);
+    assert.equal(icon.kind, "equipment", sport.id);
+    assert.equal(
+      icon.kind === "equipment" && icon.equipment,
+      sport.id.slice("builtin:".length),
+      sport.id,
+    );
+  }
+  assert.equal(SPORT_ICONS.length, sports.length);
+  for (const kind of SPORT_ICONS)
+    assert.ok(SPORT_SHAPES[kind].length >= 2, kind);
 });

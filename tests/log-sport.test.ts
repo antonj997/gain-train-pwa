@@ -158,7 +158,7 @@ test("the chooser shows Senast, Alla sporter and Ny sport", () =>
     assert.match(plain, /Ny sport/);
     assert.match(html, /placeholder="Sök sport"/);
     assert.match(plain, /Längdskidåkning Tid · distans/);
-    assert.match(html, /data-equipment="sport"/);
+    assert.match(html, /data-equipment="cross-country-skiing"/);
   }));
 
 const form = (durationSec: number | null) =>
