@@ -132,12 +132,19 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
       /Setet är klart\. Kryssa ur ✓ för att ändra värdena\./.test(toast ?? ""),
       toast,
     );
-    check("no row moves when the toast shows", before === after, `${before} → ${after}`);
+    check(
+      "no row moves when the toast shows",
+      before === after,
+      `${before} → ${after}`,
+    );
 
     // ---- "+ Drop" after 50 adds 40 ----
     const calf = page.locator(".ex-card", { hasText: "Stående vadpress" });
     const plusDrop = calf.locator(".ex-add-drop");
-    check("+ Drop shows once the exercise has a drop", (await plusDrop.count()) === 1);
+    check(
+      "+ Drop shows once the exercise has a drop",
+      (await plusDrop.count()) === 1,
+    );
     await plusDrop.click();
     await settle(page, 600);
     const drops = await calf
@@ -216,7 +223,9 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
   await settle(page, 400);
   check(
     'finishing with nothing checked opens "Inga set är ikryssade"',
-    (await page.getByRole("heading", { name: "Inga set är ikryssade" }).count()) === 1,
+    (await page
+      .getByRole("heading", { name: "Inga set är ikryssade" })
+      .count()) === 1,
   );
   await common("Passet · avsluta tomt");
   await shot("avsluta-tomt");
@@ -256,9 +265,28 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
     ),
   );
   check(
-    "holding a working set's badge shows Uppvärmning and Nedvarvning beside it",
-    JSON.stringify(pick) === JSON.stringify(["warmup", "winddown"]),
+    "holding a working set's badge shows its own type, then Uppvärmning and Nedvarvning",
+    JSON.stringify(pick) === JSON.stringify(["working", "warmup", "winddown"]),
     JSON.stringify(pick),
+  );
+  const grown = await page.evaluate(() => {
+    const over = document.querySelector(".set-type-pick .is-over");
+    const pick = document
+      .querySelector(".set-type-pick")
+      .getBoundingClientRect();
+    const swipe = document
+      .querySelector(".set-type-pick")
+      .closest(".set-swipe");
+    return {
+      over: over?.getAttribute("data-pick-section"),
+      unclipped: getComputedStyle(swipe).overflow === "visible",
+      tall: Math.round(pick.height),
+    };
+  });
+  check(
+    "the finger starts on its own type, grown, and the row does not clip the box",
+    grown.over === "working" && grown.unclipped,
+    JSON.stringify(grown),
   );
   await shot("typ-hall");
   await page.mouse.up();

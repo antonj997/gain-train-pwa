@@ -2325,16 +2325,20 @@
   transform: scale(1.08);
   transition: transform var(--gt-motion);
 }
-/* The other two types, to the right of the badge over Förra. */
+/* The row stops clipping (its swipe's overflow) while the box is open. */
+.set-swipe:has(.set-type-pick) {
+  overflow: visible;
+  z-index: 3;
+}
+/* The box: the set's own type over its badge, the other two to its right. */
 .set-type-pick {
   position: absolute;
   top: 50%;
-  left: calc(var(--gt-space-1) + 44px + var(--gt-space-1));
+  left: calc(var(--gt-space-1) - 6px);
   z-index: 3;
   display: flex;
-  /* 44 px options in a row that is 52 px tall and clips (its swipe). */
   gap: 2px;
-  padding: 2px;
+  padding: 6px;
   border: 1px solid var(--gt-line-strong);
   border-radius: var(--gt-radius-md);
   background-color: var(--gt-surface);
@@ -2346,18 +2350,23 @@
 .set-type-option {
   pointer-events: auto;
 }
-.set-type-option .set-badge-chip {
+/* Smaller than a badge, so the one under the finger can grow with room for
+   its ring. */
+.set-line .set-type-option .set-badge-chip {
+  width: 28px;
+  height: 28px;
+  font-size: var(--gt-fs-2);
   transition: transform var(--gt-motion);
 }
-.set-type-option.is-over .set-badge-chip {
+.set-line .set-type-option.is-over .set-badge-chip {
   outline: 2px solid var(--gt-accent);
   outline-offset: 2px;
-  transform: scale(1.12);
+  transform: scale(1.25);
 }
 @keyframes set-type-pick-in {
   from {
     opacity: 0;
-    transform: translateY(-50%) translateX(-6px);
+    transform: translateY(-50%) scale(0.92);
   }
 }
 @media (prefers-reduced-motion: reduce) {
