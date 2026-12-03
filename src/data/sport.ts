@@ -305,3 +305,71 @@ export function sportTrainsLine(muscles: ExerciseMuscles): string | null {
   );
   return names.length ? t("sport.trains", { groups: names.join(", ") }) : null;
 }
+
+/**
+ * The one sport a workout holds, for editing it in the sport form: a finished
+ * workout with one sport and one cardio set. Null for anything else, which
+ * keeps the ordinary editor.
+ */
+export function editableSport(
+  workout: Pick<Workout, "status" | "exercises">,
+  isSportId: IsSportId,
+): { exerciseId: string; name: string; values: SportValues } | null {
+  if (workout.status !== "completed" || workout.exercises.length !== 1)
+    return null;
+  const [ex] = workout.exercises;
+  if (!isSportId(ex.exerciseId) || ex.sets.length !== 1) return null;
+  const [set] = ex.sets;
+  if (set.measure !== "cardio") return null;
+  const values: SportValues = {};
+  for (const key of [
+    "durationSec",
+    "distanceM",
+    "calories",
+    "heartRate",
+  ] as const) {
+    const value = set[key];
+    if (typeof value === "number" && Number.isFinite(value) && value > 0)
+      values[key] = value;
+  }
+  return { exerciseId: ex.exerciseId, name: ex.name, values };
+}
+
+/**
+ * A sport workout with new values, date and note: the set keeps its id and
+ * the workout its times and plan mark; the duration follows the time. Throws
+ * without a time, as `sportWorkout` does.
+ */
+export function editedSportWorkout(
+  workout: Workout,
+  { date, values, note }: { date: string; values: SportValues; note?: string },
+): Workout {
+  const durationSec = Math.round(values.durationSec ?? 0);
+  if (!(durationSec > 0) || durationSec > CARDIO_MAX.durationSec)
+    throw new RangeError("A sport needs a time");
+  const [ex] = workout.exercises;
+  const [old] = ex.sets;
+  const set: WorkoutSet = {
+    ...old,
+    durationSec,
+    distanceM: undefined,
+    calories: undefined,
+    heartRate: undefined,
+  };
+  for (const key of ["distanceM", "calories", "heartRate"] as const) {
+    const value = values[key];
+    if (typeof value === "number" && Number.isFinite(value) && value > 0)
+      set[key] = value;
+  }
+  for (const key of ["distanceM", "calories", "heartRate"] as const)
+    if (set[key] === undefined) delete set[key];
+  const text = note?.trim().slice(0, WORKOUT_NOTE_MAX);
+  const { note: _note, ...rest } = workout;
+  return validate("workout", {
+    ...rest,
+    date,
+    duration: Math.min(1440, Math.round(durationSec / 60)),
+    exercises: [{ ...ex, sets: [set] }],
+    ...(text ? { note: text } : {}),
+  });
+}

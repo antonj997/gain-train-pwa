@@ -196,6 +196,7 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
       totals: weekTotals(
         completed.map((r) => r.payload),
         day,
+        isSportId,
       ),
       streak: goalStreak(dates, goal, day),
     };

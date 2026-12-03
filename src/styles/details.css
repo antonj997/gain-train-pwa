@@ -861,3 +861,13 @@
   font-size: var(--gt-fs-3);
   line-height: 1.45;
 }
+/* A sport has no Repeat: Edit takes the row beside Delete. */
+.details-footer > .btn-secondary:first-child {
+  flex: 1 1 auto;
+}
+/* A sport's one to four values share the row, so "1 h 30 min" fits. */
+.detail-tiles.is-sport {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
