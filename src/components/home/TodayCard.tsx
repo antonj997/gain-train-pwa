@@ -37,8 +37,9 @@ type Props = {
   /** An empty workout with the picker on these categories. */
   onStartSuggestions: (categories: string[], title: string) => void;
   onStartEmpty: () => void;
-  onLogPast: () => void;
-  /** v6 §S: "Logga sport" on today's date. */
+  /** "Logga pass": the sheet with a workout or a sport (v6 §S). */
+  onLog: () => void;
+  /** v6 §S: on a planned day, "Gjorde en sport i stället". */
   onLogSport?: () => void;
 };
 
@@ -59,7 +60,7 @@ export default function TodayCard({
   onStartRoutine,
   onStartSuggestions,
   onStartEmpty,
-  onLogPast,
+  onLog,
   onLogSport,
 }: Props) {
   const { state } = useData();
@@ -250,13 +251,15 @@ export default function TodayCard({
             disabled={starting}
             onClick={() => {
               close();
-              onLogPast();
+              onLog();
             }}
           >
             <History size={20} aria-hidden="true" />
-            {t("home.logPast")}
+            {t("logChoice.title")}
           </button>
-          {onLogSport && (
+          {/* A sport is also under "Logga pass"; on a planned day it is said
+              outright (§S). */}
+          {onLogSport && planned && (
             <button
               type="button"
               className="sheet-menu-item"
@@ -266,8 +269,7 @@ export default function TodayCard({
               }}
             >
               <Activity size={20} aria-hidden="true" />
-              {/* On a planned day: "Gjorde en sport i stället" (§S). */}
-              {t(planned ? "sport.didInstead" : "sport.log")}
+              {t("sport.didInstead")}
             </button>
           )}
         </div>

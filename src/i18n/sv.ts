@@ -110,7 +110,6 @@ export const sv = {
   // Train
   "home.starting": "Startar…",
   "home.start": "Starta pass",
-  "home.logPast": "Logga ett tidigare pass",
   "home.restoreFailed":
     "Kunde inte återställa passet. Prova att importera en säkerhetskopia.",
   "home.abandonFailed": "Kunde inte avbryta. Försök igen.",
@@ -1954,12 +1953,15 @@ export const sv = {
   "todayDone.counted": "Dagens pass räknas som {name}",
   "todayDone.undoFailed": "Kunde inte ångra ändringen.",
   "todayDone.log": "Logga pass",
-  // "Logga pass" från Träna-kortet: i dag eller tidigare (LogChoiceSheet).
+  // "Logga pass": pass i dag eller tidigare, eller en sport (LogSportSheet).
   "logChoice.title": "Logga pass",
   "logChoice.today": "Ett till pass i dag",
   "logChoice.todayHint": "Klockan startar nu",
   "logChoice.earlier": "Ett tidigare pass",
   "logChoice.earlierHint": "Välj datum och längd",
+  "logChoice.todayFirst": "Starta ett pass nu",
+  "logChoice.workout": "Pass",
+  "logChoice.sport": "Sport",
   // Bibliotekskonceptet (steg 13): rutor, mappar, förhandsvisning, Upptäck och Dela.
   "library.discover": "Upptäck",
   "library.searchDiscover": "Sök i Upptäck",

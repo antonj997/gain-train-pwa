@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Activity, Plus } from "lucide-react";
+import { History, Plus } from "lucide-react";
 import LogSportSheet from "@/components/sport/LogSportSheet";
 import { useLogSport } from "@/hooks/useLogSport";
 import { useData } from "@/contexts/useData";
@@ -68,7 +68,8 @@ export default function Home() {
   const [params, setParams] = useSearchParams();
   const handledShortcut = useRef(false);
   const [goal] = useState(() => readTrainingPreferences().weeklyGoal);
-  // v6 §S: "Logga sport" under "Tomt pass" and in Today's ⋯.
+  // v6 §S: "Logga pass" (a workout or a sport) under "Tomt pass", in Today's
+  // ⋯ and on the done card.
   const logSport = useLogSport();
   const start = (past = false, routine?: RoutineRecord) =>
     requestStart(newWorkout(Object.values(state.records), { routine, past }));
@@ -150,15 +151,7 @@ export default function Home() {
           upcoming={todayState.upcoming}
           day={day}
           starting={starting}
-          onLog={() =>
-            void requestStart(
-              newWorkout(Object.values(state.records)),
-              undefined,
-              {
-                choose: true,
-              },
-            )
-          }
+          onLog={() => logSport.show(day, "workout")}
         />
       )}
       {firstStart && (
@@ -181,8 +174,8 @@ export default function Home() {
           onStartRoutine={(routine) => void start(false, routine)}
           onStartSuggestions={startWithSuggestions}
           onStartEmpty={() => void start()}
-          onLogPast={() => void start(true)}
-          onLogSport={() => logSport.show(day)}
+          onLog={() => logSport.show(day, "workout")}
+          onLogSport={() => logSport.show(day, "sport")}
         />
       )}
       {/* On first start the card above is the one way to an empty workout. */}
@@ -208,29 +201,33 @@ export default function Home() {
             <Plus size={20} aria-hidden="true" />
             {starting ? t("home.starting") : t("home.emptyWorkout")}
           </button>
-          <button
-            type="button"
-            className="btn-quiet home-log-sport"
-            onClick={() => logSport.show(day)}
-          >
-            <Activity size={20} aria-hidden="true" />
-            {t("sport.log")}
-          </button>
+          {/* The done card has its own "Logga pass". */}
+          {!todayDone && (
+            <button
+              type="button"
+              className="btn-quiet home-log-sport"
+              onClick={() => logSport.show(day, "workout")}
+            >
+              <History size={20} aria-hidden="true" />
+              {t("logChoice.title")}
+            </button>
+          )}
         </>
       )}
-      <LogSportSheet controller={logSport} />
-      {/* While a workout runs the Today card and its ⋯ step aside; logging an
-          earlier workout stays one tap away. */}
-      {running && (
-        <button
-          type="button"
-          className="btn-quiet home-log-past"
-          disabled={starting}
-          onClick={() => void start(true)}
-        >
-          {t("home.logPast")}
-        </button>
-      )}
+      <LogSportSheet
+        controller={logSport}
+        workout={{
+          another: !!todayDone,
+          onToday: () => {
+            logSport.close();
+            void start();
+          },
+          onEarlier: () => {
+            logSport.close();
+            void start(true);
+          },
+        }}
+      />
     </div>
   );
 }

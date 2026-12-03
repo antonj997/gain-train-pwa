@@ -112,7 +112,6 @@ export const en = {
   // Train
   "home.starting": "Starting…",
   "home.start": "Start workout",
-  "home.logPast": "Log a past workout",
   "home.restoreFailed":
     "Could not restore the workout. Try importing a backup.",
   "home.abandonFailed": "Could not abandon. Try again.",
@@ -1942,6 +1941,9 @@ export const en = {
   "logChoice.todayHint": "The clock starts now",
   "logChoice.earlier": "An earlier workout",
   "logChoice.earlierHint": "Pick its date and duration",
+  "logChoice.todayFirst": "Start a workout now",
+  "logChoice.workout": "Workout",
+  "logChoice.sport": "Sport",
   // Library concept (step 13): tiles, folders, preview, Discover and Share.
   "library.discover": "Discover",
   "library.searchDiscover": "Search Discover",

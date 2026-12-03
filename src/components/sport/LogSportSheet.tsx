@@ -1,13 +1,21 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
-import { CalendarDays, ChevronLeft, Plus, Search } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarDays,
+  ChevronLeft,
+  Play,
+  Plus,
+  Search,
+} from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
+import Segmented from "@/components/ui/Segmented";
 import ListRow from "@/components/ui/ListRow";
 import Reveal from "@/components/motion/Reveal";
 import ExerciseAvatar from "@/components/items/ExerciseAvatar";
 import SetNumberInput from "@/components/SetNumberInput";
 import { useData } from "@/contexts/useData";
 import { useCardioFields } from "@/hooks/useCardioFields";
-import type { LogSport } from "@/hooks/useLogSport";
+import type { LogMode, LogSport } from "@/hooks/useLogSport";
 import { musclesLookup } from "@/data/exercise-muscles";
 import { today } from "@/data/model";
 import {
@@ -354,19 +362,62 @@ export function SportLogForm({
   );
 }
 
+/** How "Logga pass" starts a workout: today with its clock, or an earlier one. */
+export type LogWorkout = {
+  /** A workout is already done today: "Ett till pass i dag". */
+  another: boolean;
+  onToday: () => void;
+  onEarlier: () => void;
+};
+
+/** "Logga pass" on a workout: today (the clock starts) or an earlier one. */
+function WorkoutChoices({ another, onToday, onEarlier }: LogWorkout) {
+  return (
+    <div className="sheet-menu log-choice">
+      <button type="button" className="sheet-menu-item" onClick={onToday}>
+        <Play size={20} aria-hidden="true" />
+        <span className="log-choice-text">
+          {t(another ? "logChoice.today" : "logChoice.todayFirst")}
+          <span className="row-sub">{t("logChoice.todayHint")}</span>
+        </span>
+      </button>
+      <button type="button" className="sheet-menu-item" onClick={onEarlier}>
+        <CalendarClock size={20} aria-hidden="true" />
+        <span className="log-choice-text">
+          {t("logChoice.earlier")}
+          <span className="row-sub">{t("logChoice.earlierHint")}</span>
+        </span>
+      </button>
+    </div>
+  );
+}
+
 /**
- * "Logga sport" (§S): choose a sport, fill in its time and fields, save. It
- * never starts a live workout. `onNewSport` opens the editor in sport mode.
+ * "Logga pass" (§S): with `workout`, a switch between a workout (today or an
+ * earlier one) and a sport; without it, the sport alone ("Gjorde en sport i
+ * stället" on a planned day). A sport is chosen, its time and fields filled
+ * in, and saved; it never starts a live workout.
  */
 export default function LogSportSheet({
   controller,
+  workout,
 }: {
   controller: LogSport;
+  workout?: LogWorkout;
 }) {
   useT();
   const { state, save: saveRecord } = useData();
   const { fieldsFor, setFields } = useCardioFields();
-  const { open, date: initialDate, session, close, submit } = controller;
+  const {
+    open,
+    date: initialDate,
+    mode,
+    setMode,
+    session,
+    close,
+    submit,
+  } = controller;
+  const onWorkout = !!workout && mode === "workout";
   const entries = useMemo(() => sportEntries(state.records), [state.records]);
   const recent = useMemo(() => recentSports(state.records), [state.records]);
   const musclesOf = useMemo(
@@ -459,11 +510,27 @@ export default function LogSportSheet({
       onClose={() => {
         if (!busy) close();
       }}
-      title={t("sport.log")}
+      title={t(workout ? "logChoice.title" : "sport.log")}
       size="full"
       className="sport-sheet"
     >
-      {form.sport ? (
+      {/* The switch shows until a sport is picked; its form has a back arrow. */}
+      {workout && !(mode === "sport" && form.sport) && (
+        <div className="log-mode">
+          <Segmented<LogMode>
+            label={t("logChoice.title")}
+            value={mode}
+            options={[
+              { value: "workout", label: t("logChoice.workout") },
+              { value: "sport", label: t("logChoice.sport") },
+            ]}
+            onChange={setMode}
+          />
+        </div>
+      )}
+      {onWorkout && workout ? (
+        <WorkoutChoices {...workout} />
+      ) : form.sport ? (
         <SportLogForm
           sport={form.sport}
           fields={fieldsOf(form.sport)}
