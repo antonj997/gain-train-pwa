@@ -51,15 +51,14 @@ test("single-leg exercises are per leg; two-leg ones are not", () => {
   assert.equal(isPerLeg("custom-id"), false);
 });
 
-test("the range line counts working sets, with the range when there is one", () => {
+test("the range line is the rep range only, none without one", () => {
   setCurrentLanguage("sv");
   try {
-    assert.equal(headingRange({ min: 5, max: 7 }, 3), "5–7 reps · 3 set");
-    assert.equal(headingRange(undefined, 3), "3 set");
-    assert.equal(headingRange({ min: 8, max: 8 }, 1), "8 reps · 1 set");
+    assert.equal(headingRange({ min: 5, max: 7 }), "5–7 reps");
+    assert.equal(headingRange({ min: 8, max: 8 }), "8 reps");
+    assert.equal(headingRange(undefined), null);
   } finally {
     setCurrentLanguage("en");
   }
-  assert.equal(headingRange({ min: 5, max: 7 }, 3), "5–7 reps · 3 sets");
-  assert.equal(headingRange(undefined, 1), "1 set");
+  assert.equal(headingRange({ min: 5, max: 7 }), "5–7 reps");
 });

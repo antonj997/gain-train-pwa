@@ -68,16 +68,17 @@ export function headingMeta({
   return parts.join(" · ");
 }
 
-/** "5–7 reps · 3 set", or "3 set" with no range. */
+/**
+ * "5–7 reps", or null with no range. The set count is not repeated here:
+ * the rows under it show the sets.
+ */
 export function headingRange(
   repRange: { min: number; max: number } | undefined | null,
-  workingSets: number,
-): string {
-  const sets = t("count.set", { count: workingSets });
-  if (!repRange) return sets;
+): string | null {
+  if (!repRange) return null;
   const range =
     repRange.min === repRange.max
       ? String(repRange.min)
       : `${repRange.min}–${repRange.max}`;
-  return t("exercise.rangeLine", { range, sets });
+  return t("exercise.rangeLine", { range });
 }

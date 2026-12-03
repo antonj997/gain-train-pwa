@@ -2069,7 +2069,7 @@ export const sv = {
   "exercise.equip.smith": "Smithmaskin",
   "exercise.perHand": "{unit} per hand",
   "exercise.perLeg": "per ben",
-  "exercise.rangeLine": "{range} reps · {sets}",
+  "exercise.rangeLine": "{range} reps",
   "exercise.noteSr": "Anteckning:",
   "exercise.saveFailed":
     "Övningens inställning kunde inte sparas. Försök igen.",
