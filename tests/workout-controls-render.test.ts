@@ -502,18 +502,14 @@ async function exerciseCard(props: Record<string, unknown> = {}) {
   );
 }
 
-test("the v6 heading: step and range, the note, no Last date or set-change line", async () => {
+test("the v6 heading: step and range, the note, no set count, Last date or set-change line", async () => {
   const html = await exerciseCard({ note: "Stånghöjd: hål 4" });
   assert.doesNotMatch(html, /Last:|Senast:/);
   assert.doesNotMatch(html, /ex-set-change|sets? · last time/);
   assert.match(html, /Dumbbells ±2 · kg per hand · per leg/);
-  assert.match(html, /8–10 reps · 3 sets/);
+  assert.match(html, /8–10 reps</);
+  assert.doesNotMatch(html, /\d sets?</);
   assert.match(html, /class="ex-note"[\s\S]*Stånghöjd: hål 4/);
-  // The working sets are counted live.
-  const two = await exerciseCard({
-    exercise: { sets: [workSet("s1"), workSet("s2")] },
-  });
-  assert.match(two, /8–10 reps · 2 sets/);
   // No note, no note line.
   assert.doesNotMatch(await exerciseCard(), /class="ex-note"/);
 });

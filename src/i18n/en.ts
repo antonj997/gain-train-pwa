@@ -2056,7 +2056,7 @@ export const en = {
   "exercise.equip.smith": "Smith machine",
   "exercise.perHand": "{unit} per hand",
   "exercise.perLeg": "per leg",
-  "exercise.rangeLine": "{range} reps · {sets}",
+  "exercise.rangeLine": "{range} reps",
   "exercise.noteSr": "Note:",
   "exercise.saveFailed":
     "The exercise's setting could not be saved. Try again.",

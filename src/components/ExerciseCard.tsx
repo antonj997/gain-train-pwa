@@ -459,9 +459,6 @@ function ExerciseCard({
     firstWorkingIndex >= 0 ? sets[firstWorkingIndex] : undefined;
   // v6 B12: "Fråga efter RIR" adds an RIR column after the count.
   const rirColumn = askRir && mode === "log" && !cardio;
-  const workingSets = sets.filter(
-    (s) => s.section === "working" && !isDrop(s),
-  ).length;
   // "Reps + hold" changes the count to reps and is remembered for the exercise.
   const chooseCount = (choice: CountChoice) => {
     changeSets(
@@ -557,14 +554,14 @@ function ExerciseCard({
               )}
             </p>
           )}
-          {/* v6 B1: the equipment and its step, then the rep range and the
-              working sets counted live. Last time stays under Förra. */}
+          {/* v6 B1: the equipment and its step, then the rep range. The
+              rows show the sets; last time stays under Förra. */}
           {mode === "log" && !cardio && meta && (
             <p className="ex-last ex-meta">{meta}</p>
           )}
-          {mode === "log" && !cardio && (
+          {mode === "log" && !cardio && ex.repRange && (
             <p className="ex-last ex-meta ex-range">
-              {headingRange(ex.repRange, workingSets)}
+              {headingRange(ex.repRange)}
             </p>
           )}
           {mode === "plan" && ex.repRange && (
