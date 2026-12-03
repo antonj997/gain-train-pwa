@@ -191,6 +191,53 @@ module.exports = async ({ page, check, shot, visit, common }) => {
   );
   await shot("p6-kalender");
 
+  // ---- The logged sport's details and editor: its own values, no sets.
+  await page
+    .getByRole("button", { name: /Alpin skidåkning/ })
+    .first()
+    .click();
+  await dialog(page).waitFor();
+  await page.waitForTimeout(400);
+  const details = await text(page, '[role="dialog"]');
+  check(
+    "Kalender · Alpin skidåkning: tiles show Tid 1 h 30 min, no Set, Volym or Upprepa",
+    /Tid\s*1 h 30 min/.test(details) &&
+      !/Volym/.test(details) &&
+      !/Upprepa/.test(details) &&
+      !/\b1 set\b/.test(details),
+    details.slice(0, 300),
+  );
+  await shot("p6-sport-details");
+  await dialog(page).getByRole("link", { name: "Redigera" }).click();
+  await page.waitForTimeout(600);
+  const editPage = await text(page, "main");
+  check(
+    "Redigera Alpin skidåkning: the sport form with Tid, no sets",
+    /Redigera Alpin skidåkning/.test(editPage) &&
+      /Tid/.test(editPage) &&
+      !/Lägg till set/.test(editPage) &&
+      !/Lägg till övning/.test(editPage),
+    editPage.slice(0, 300),
+  );
+  await common("Redigera Alpin skidåkning");
+  await shot("p6-sport-edit");
+  const time = page.getByLabel("Tid", { exact: true });
+  await time.click();
+  await time.fill("");
+  await time.type("20000");
+  await page.getByRole("button", { name: "Spara", exact: true }).click();
+  await page.waitForTimeout(700);
+  await visit("/history");
+  const edited = await text(page, "main");
+  check(
+    "Kalender: the edited sport reads 2 h",
+    /Alpin skidåkning\s*I dag · 2 h(?! \d+ min)/.test(edited),
+    edited.slice(
+      Math.max(0, edited.indexOf("Alpin") - 40),
+      edited.indexOf("Alpin") + 80,
+    ),
+  );
+
   // ---- Framsteg: the same numbers, and the note under Veckans karta.
   await visit("/progress");
   const after = await volumeNumbers(page);

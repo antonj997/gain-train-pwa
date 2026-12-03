@@ -69,7 +69,7 @@ const KEY: Record<SportInput, keyof SportValues> = {
 };
 
 /** The date chip and, under it, the past-workout date field it opens. */
-function DateChip({
+export function DateChip({
   date,
   onDate,
 }: {
@@ -231,7 +231,8 @@ export function SportLogForm({
   onNote: (note: string) => void;
   busy?: boolean;
   onSave: () => void;
-  onBack: () => void;
+  /** Back to the list; none when editing a logged sport. */
+  onBack?: () => void;
   dateChip?: ReactNode;
 }) {
   const name = exerciseDisplayName(sport.id, sport.name);
@@ -303,14 +304,16 @@ export function SportLogForm({
     <div className="sport-log">
       {dateChip}
       <div className="sport-head">
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label={t("common.back")}
-          onClick={onBack}
-        >
-          <ChevronLeft size={22} aria-hidden="true" />
-        </button>
+        {onBack && (
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t("common.back")}
+            onClick={onBack}
+          >
+            <ChevronLeft size={22} aria-hidden="true" />
+          </button>
+        )}
         <ExerciseAvatar exerciseId={sport.id} category="Sport" />
         <strong className="sport-name">{name}</strong>
       </div>

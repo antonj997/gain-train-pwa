@@ -1,6 +1,7 @@
 import { type Workout, validSet } from "./model";
 import { comparableSets, type ExerciseProgress } from "./analytics";
 import { isDrop } from "./drops";
+import { isBuiltinSport, isSportWorkout, type IsSportId } from "./sport";
 import { cardioTotals, isCardioSet } from "../lib/cardio";
 import {
   addMonths,
@@ -99,9 +100,15 @@ function perWeek(workouts: Workout[], now: string) {
   const activeWeeks = new Set(finished.map((w) => weekStart(w.date))).size;
   return activeWeeks ? finished.length / activeWeeks : null;
 }
-export function summarize(workouts: Workout[], days: number, now: string) {
+export function summarize(
+  workouts: Workout[],
+  days: number,
+  now: string,
+  isSportId: IsSportId = isBuiltinSport,
+) {
+  // v6 §S: a sport's time is not a workout's length.
   const durations = workouts.flatMap((w) =>
-    w.duration === null ? [] : [w.duration],
+    w.duration === null || isSportWorkout(w, isSportId) ? [] : [w.duration],
   );
   const sets = workouts
     .flatMap((w) => w.exercises.flatMap((ex) => ex.sets))

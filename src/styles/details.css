@@ -861,3 +861,7 @@
   font-size: var(--gt-fs-3);
   line-height: 1.45;
 }
+/* A sport has no Repeat: Edit takes the row beside Delete. */
+.details-footer > .btn-secondary:first-child {
+  flex: 1 1 auto;
+}

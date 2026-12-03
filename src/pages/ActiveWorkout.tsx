@@ -65,6 +65,8 @@ import { useWorkoutActions } from "@/hooks/useWorkoutActions";
 import { useWorkoutAutosave } from "@/hooks/useWorkoutAutosave";
 import ExercisePicker from "@/components/ExercisePicker";
 import PageHeader from "@/components/PageHeader";
+import SportWorkoutEditor from "@/components/sport/SportWorkoutEditor";
+import { editableSport, sportIdsLookup } from "@/data/sport";
 import BackButton from "@/components/ui/BackButton";
 import { usePageBack } from "@/hooks/usePageTransitions";
 import ExerciseCard from "@/components/ExerciseCard";
@@ -123,6 +125,17 @@ export default function ActiveWorkout() {
       <WorkoutUnavailable title={t("workout.newerTitle")}>
         <p>{t("workout.newerText")}</p>
       </WorkoutUnavailable>
+    );
+  // v6 §S: a logged sport edits in its own form, not as sets.
+  const sport = editableSport(doc.payload, sportIdsLookup(state.records));
+  if (sport)
+    return (
+      <SportWorkoutEditor
+        key={`${account}:${id}`}
+        id={id!}
+        workout={doc.payload}
+        sport={sport}
+      />
     );
   return (
     <Editor

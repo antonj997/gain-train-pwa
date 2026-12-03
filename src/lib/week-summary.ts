@@ -5,7 +5,12 @@ import {
   weekdayIndex,
   weekdayNames,
 } from "@/lib/dates";
-import { nonSportSetCount } from "@/data/sport";
+import {
+  isBuiltinSport,
+  isSportWorkout,
+  nonSportSetCount,
+  type IsSportId,
+} from "@/data/sport";
 import type { Workout } from "@/data/model";
 import type { DayMatch } from "@/data/week-match";
 import { t } from "@/i18n";
@@ -91,14 +96,22 @@ export function weekStrip(
 }
 
 /** Workouts, finished sets and minutes trained in the week that contains `now`. */
-export function weekTotals(workouts: readonly Logged[], now: string) {
+export function weekTotals(
+  workouts: readonly Logged[],
+  now: string,
+  isSportId: IsSportId = isBuiltinSport,
+) {
   const start = weekStart(now);
   const week = workouts.filter((w) => weekStart(w.date) === start);
   return {
     workouts: week.length,
     // v6 §D13: a sport is a workout but no sets.
-    sets: week.reduce((n, w) => n + nonSportSetCount(w), 0),
-    minutes: week.reduce((n, w) => n + (w.duration ?? 0), 0),
+    sets: week.reduce((n, w) => n + nonSportSetCount(w, isSportId), 0),
+    // A sport's time is not workout time (v6 §S).
+    minutes: week.reduce(
+      (n, w) => n + (isSportWorkout(w, isSportId) ? 0 : (w.duration ?? 0)),
+      0,
+    ),
   };
 }
 

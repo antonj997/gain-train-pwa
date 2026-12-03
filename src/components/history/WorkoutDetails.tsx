@@ -16,6 +16,14 @@ import { lastSessions, priorWorkouts } from "@/data/workouts";
 import type { Workout } from "@/data/model";
 import { completedWorkouts, doneSetCount } from "@/data/selectors";
 import { summarize } from "@/data/summary";
+import {
+  editableSport,
+  sportIdsLookup,
+  sportLine,
+  sportTrainsLine,
+} from "@/data/sport";
+import { musclesLookup } from "@/data/exercise-muscles";
+import { distanceLabel } from "@/lib/cardio";
 import { countLabel, durationLabel, volumeLabel } from "@/lib/labels";
 import { exercisePath, workoutPath } from "@/lib/routes";
 import { workoutNoteOf } from "@/lib/workout-note";
@@ -78,7 +86,37 @@ export default function WorkoutDetails({
     );
     row?.scrollIntoView({ block: "center" });
   }, [highlight]);
-  const tiles = [
+  // v6 §S: a logged sport shows its own values, not sets, volume or records.
+  const sport = useMemo(
+    () => editableSport(w, sportIdsLookup(state.records)),
+    [w, state.records],
+  );
+  const sportTiles =
+    sport &&
+    [
+      {
+        label: t("cardio.metricTime"),
+        value: durationLabel((sport.values.durationSec ?? 0) / 60),
+      },
+      sport.values.distanceM && {
+        label: t("cardio.metricDistance"),
+        value: distanceLabel(
+          sport.values.distanceM,
+          fieldsFor(sport.exerciseId).distanceUnit,
+        ),
+      },
+      sport.values.calories && {
+        label: t("cardio.metricCalories"),
+        value: `${sport.values.calories} kcal`,
+      },
+      sport.values.heartRate && {
+        label: t("cardio.metricHeartRate"),
+        value: `${sport.values.heartRate} bpm`,
+      },
+    ].flatMap((tile) => (tile ? [{ ...tile, records: false }] : []));
+  const trains =
+    sport && sportTrainsLine(musclesLookup(state.records)(sport.exerciseId));
+  const tiles = sportTiles || [
     { label: t("details.sets"), value: String(doneSetCount(w)) },
     { label: t("progress.volume"), value: volumeLabel(totals.volume) },
     {
@@ -105,6 +143,12 @@ export default function WorkoutDetails({
             </div>
           ))}
         </div>
+        {trains && (
+          <p className="sport-trains">
+            <span>{trains}</span>
+            <span className="row-sub">{t("sport.trainsNote")}</span>
+          </p>
+        )}
         {note && (
           <p className="workout-note">
             <span className="workout-note-label">{t("details.note")}</span>
@@ -126,38 +170,45 @@ export default function WorkoutDetails({
                     {exerciseDisplayName(ex.exerciseId, ex.name)}
                   </h3>
                   <span className="ex-last">
-                    {done.length
-                      ? countLabel(done.filter((s) => !s.drop).length, "set")
-                      : t("details.noSets")}
+                    {sport
+                      ? sportLine(w, (id) => fieldsFor(id).distanceUnit)
+                      : done.length
+                        ? countLabel(done.filter((s) => !s.drop).length, "set")
+                        : t("details.noSets")}
                   </span>
                 </span>
                 <ChevronRight className="chev" size={20} aria-hidden="true" />
               </Link>
-              <DoneSetList
-                sets={ex.sets}
-                highlight={highlight}
-                records={bySet}
-                improved={improvedSetIds(
-                  ex.sets,
-                  previous.get(ex.exerciseId)?.sets,
-                )}
-                distanceUnit={fieldsFor(ex.exerciseId).distanceUnit}
-                weightUnit={unitFor(ex.exerciseId)}
-              />
+              {!sport && (
+                <DoneSetList
+                  sets={ex.sets}
+                  highlight={highlight}
+                  records={bySet}
+                  improved={improvedSetIds(
+                    ex.sets,
+                    previous.get(ex.exerciseId)?.sets,
+                  )}
+                  distanceUnit={fieldsFor(ex.exerciseId).distanceUnit}
+                  weightUnit={unitFor(ex.exerciseId)}
+                />
+              )}
             </section>
           );
         })}
       </div>
       <div className="sheet-footer details-footer">
-        <button
-          type="button"
-          className="btn-primary"
-          disabled={busy}
-          onClick={onRepeat}
-        >
-          <Repeat size={18} aria-hidden="true" />
-          {busy ? t("history.pleaseWait") : t("details.repeat")}
-        </button>
+        {/* A sport is logged again from "Logga pass", not repeated live. */}
+        {!sport && (
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={busy}
+            onClick={onRepeat}
+          >
+            <Repeat size={18} aria-hidden="true" />
+            {busy ? t("history.pleaseWait") : t("details.repeat")}
+          </button>
+        )}
         <Link className="btn-secondary" to={workoutPath(id)}>
           <Pencil size={18} aria-hidden="true" />
           {t("details.edit")}
