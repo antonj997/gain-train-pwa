@@ -281,11 +281,18 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
       over: over?.getAttribute("data-pick-section"),
       unclipped: getComputedStyle(swipe).overflow === "visible",
       tall: Math.round(pick.height),
+      above:
+        pick.bottom <=
+        document
+          .querySelector(".set-type-pick")
+          .closest(".set-line")
+          .getBoundingClientRect().top +
+          1,
     };
   });
   check(
-    "the finger starts on its own type, grown, and the row does not clip the box",
-    grown.over === "working" && grown.unclipped,
+    "the box opens above the row, the finger's column (its own type) grown, not clipped",
+    grown.over === "working" && grown.unclipped && grown.above,
     JSON.stringify(grown),
   );
   await shot("typ-hall");
@@ -306,7 +313,8 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
     .locator('.set-type-pick [data-pick-section="warmup"]')
     .boundingBox();
   await page.mouse.move(cx + 10, cy, { steps: 3 });
-  await page.mouse.move(warm.x + warm.width / 2, warm.y + warm.height / 2, {
+  // Sideways only: the finger stays on the row, under the box.
+  await page.mouse.move(warm.x + warm.width / 2, cy, {
     steps: 6,
   });
   await page.mouse.up();
@@ -316,7 +324,7 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
     .first()
     .getAttribute("data-tone");
   check(
-    "sliding onto Uppvärmning and letting go makes the checked set a warm-up",
+    "sliding sideways under Uppvärmning and letting go makes the checked set a warm-up",
     tone === "warmup",
     String(tone),
   );
