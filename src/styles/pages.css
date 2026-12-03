@@ -981,9 +981,6 @@ html[data-nav-dir="morph"]::view-transition-new(root) {
   background-color: var(--gt-surface-2);
   color: var(--gt-ink-2);
 }
-.home-log-past {
-  align-self: center;
-}
 /* Today once a workout is finished: a calm card with a done-green check in
    place of the suggestion and its big Start. The label is a link stretched
    over the card (to Calendar, or the plan's status page); the buttons sit

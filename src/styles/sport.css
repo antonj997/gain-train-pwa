@@ -84,10 +84,23 @@
 .sport-trains .row-sub {
   font-weight: 400;
 }
-.sport-log .sheet-footer {
+/* Spara follows the note in the flow: a sticky footer with its own
+   background floated mid-sheet over the open keyboard on iPhone. */
+.dialog-full .sport-log .sheet-footer {
+  position: static;
   display: flex;
   flex-direction: column;
   gap: var(--gt-space-2);
+  margin: var(--gt-space-2) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* "Logga pass": the Pass / Sport switch above either list. */
+.log-mode {
+  margin-bottom: var(--gt-space-4);
 }
 .sport-hint {
   text-align: center;

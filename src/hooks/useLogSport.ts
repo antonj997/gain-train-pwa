@@ -62,15 +62,23 @@ export async function saveSport(
   return id;
 }
 
-/** The "Logga sport" sheet's state: open it on a date, save from it. */
+/** What the "Logga pass" sheet shows: a workout's choices or a sport. */
+export type LogMode = "workout" | "sport";
+
+/**
+ * The "Logga pass" sheet's state: open it on a date, on a workout or a sport,
+ * and save a sport from it.
+ */
 export function useLogSport() {
   const { state, save, deleteRecord } = useData();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(today);
+  const [mode, setMode] = useState<LogMode>("sport");
   // Bumped on every open, so the sheet starts again from the list.
   const [session, setSession] = useState(0);
-  const show = useCallback((on?: string) => {
+  const show = useCallback((on?: string, as: LogMode = "sport") => {
     setDate(on ?? today());
+    setMode(as);
     setSession((n) => n + 1);
     setOpen(true);
   }, []);
@@ -90,8 +98,8 @@ export function useLogSport() {
     [state.records, save, deleteRecord],
   );
   return useMemo(
-    () => ({ open, date, session, show, close, submit }),
-    [open, date, session, show, close, submit],
+    () => ({ open, date, mode, setMode, session, show, close, submit }),
+    [open, date, mode, session, show, close, submit],
   );
 }
 

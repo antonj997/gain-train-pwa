@@ -4,7 +4,7 @@
 // - This week's Monday (16 November) is planned Tryckpass with no workout:
 //   the plan's move to Tuesday and Tuesday's Tryckpass are taken out.
 // - No workout runs today, so Train shows the Today card (Benpass planned)
-//   with its ⋯, and "Logga sport" under "Tomt pass".
+//   with its ⋯, and "Logga pass" (Pass | Sport) under "Tomt pass".
 // - Golf on Thursday 12 November, next to that day's Benpass: the sheet's
 //   "Senast" has a sport, and the compact calendar has a day with two
 //   workouts (its 12 px square shows the mark, not a number).

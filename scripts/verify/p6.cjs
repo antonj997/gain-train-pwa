@@ -3,7 +3,8 @@
 // what this module leaves on screen (Framsteg). The fixture (fixture-p6.cjs)
 // leaves this week's Monday planned without a workout and today free.
 //
-// - Logging from Train: Logga sport → Alpin skidåkning → Tid 1:30:00 →
+// - Logging from Train: Logga pass shows Pass (Starta ett pass nu, Ett
+//   tidigare pass) and switches to Sport → Alpin skidåkning → Tid 1:30:00 →
 //   Spara. Train's week strip then shows today done, Kalender lists "Alpin
 //   skidåkning" with "1 h 30 min", Framsteg's volume numbers are unchanged
 //   and the week map's note "Sport syns på kartan men räknas inte som set."
@@ -47,7 +48,9 @@ async function logSport(page, sport, time, distance) {
   await page.waitForTimeout(300);
   await fill(page, "Tid", time);
   if (distance) await fill(page, "Distans (km)", distance);
-  await dialog(page).getByRole("button", { name: "Spara", exact: true }).click();
+  await dialog(page)
+    .getByRole("button", { name: "Spara", exact: true })
+    .click();
   await page.waitForTimeout(600);
 }
 
@@ -90,15 +93,30 @@ module.exports = async ({ page, check, shot, visit, common }) => {
     !(await text(page, "main")).includes("Sport syns på kartan"),
   );
 
-  // ---- Träna → Logga sport → Alpin skidåkning → 1:30:00 → Spara.
+  // ---- Träna → Logga pass → Sport → Alpin skidåkning → 1:30:00 → Spara.
   await visit("/");
-  await page.getByRole("button", { name: "Logga sport", exact: true }).click();
+  await page.getByRole("button", { name: "Logga pass", exact: true }).click();
   await dialog(page).waitFor();
   await page.waitForTimeout(400);
+  const passMode = await text(page, '[role="dialog"]');
+  check(
+    "Logga pass: opens on Pass with Starta ett pass nu and Ett tidigare pass, and a Pass | Sport switch",
+    /Logga pass/.test(passMode) &&
+      /Starta ett pass nu/.test(passMode) &&
+      /Ett tidigare pass/.test(passMode) &&
+      (await dialog(page)
+        .getByRole("radio", { name: "Pass" })
+        .getAttribute("aria-checked")) === "true",
+    passMode.slice(0, 200),
+  );
+  await common("Logga pass");
+  await shot("p6-logga-pass");
+  await dialog(page).getByRole("radio", { name: "Sport" }).click();
+  await page.waitForTimeout(300);
   const chooser = await text(page, '[role="dialog"]');
   check(
-    "Logga sport: the sheet shows I dag, Sök sport, Senast with Golf, Alla sporter and Ny sport",
-    /Logga sport/.test(chooser) &&
+    "Logga pass · Sport: the sheet shows I dag, Sök sport, Senast with Golf, Alla sporter and Ny sport",
+    /Logga pass/.test(chooser) &&
       /I dag/.test(chooser) &&
       /Senast\s*Golf/.test(chooser) &&
       /Alla sporter/.test(chooser) &&
@@ -126,10 +144,23 @@ module.exports = async ({ page, check, shot, visit, common }) => {
       disabled,
     form.slice(0, 240),
   );
+  const footer = await dialog(page)
+    .locator(".sport-log .sheet-footer")
+    .evaluate((el) => {
+      const css = getComputedStyle(el);
+      return `${css.position} ${css.backgroundColor}`;
+    });
+  check(
+    "Logga sport: Spara follows the form, not a sticky footer with a background",
+    /^static rgba\(0, 0, 0, 0\)$/.test(footer),
+    footer,
+  );
   await common("Logga sport · Alpin skidåkning");
   await shot("p6-alpin");
   await fill(page, "Tid", "13000");
-  await dialog(page).getByRole("button", { name: "Spara", exact: true }).click();
+  await dialog(page)
+    .getByRole("button", { name: "Spara", exact: true })
+    .click();
   await page.waitForTimeout(700);
   const message = await text(page, ".page-message, [role='status']");
   check(
@@ -140,8 +171,7 @@ module.exports = async ({ page, check, shot, visit, common }) => {
   );
   const today = await page.evaluate(
     () =>
-      document
-        .querySelector('.week-days [data-date="2026-11-19"] .day-cell')
+      document.querySelector('.week-days [data-date="2026-11-19"] .day-cell')
         ?.className ?? "",
   );
   check(
@@ -183,9 +213,7 @@ module.exports = async ({ page, check, shot, visit, common }) => {
 
   // ---- A planned day: Monday's day sheet → Gjorde en sport i stället.
   await visit("/");
-  await page
-    .locator('.week-days [data-date="2026-11-16"] .day-cell')
-    .click();
+  await page.locator('.week-days [data-date="2026-11-16"] .day-cell').click();
   await dialog(page).waitFor();
   await page.waitForTimeout(400);
   await dialog(page)
@@ -201,14 +229,11 @@ module.exports = async ({ page, check, shot, visit, common }) => {
   await logSport(page, /Vandring/, "20000", "12");
   const monday = await page.evaluate(
     () =>
-      document
-        .querySelector('.week-days [data-date="2026-11-16"] .day-cell')
+      document.querySelector('.week-days [data-date="2026-11-16"] .day-cell')
         ?.className ?? "",
   );
   check("Träna: Monday is done", /is-trained/.test(monday), monday);
-  await page
-    .locator('.week-days [data-date="2026-11-16"] .day-cell')
-    .click();
+  await page.locator('.week-days [data-date="2026-11-16"] .day-cell').click();
   await dialog(page).waitFor();
   await page.waitForTimeout(400);
   const other = await text(page, '[role="dialog"]');
@@ -238,8 +263,10 @@ module.exports = async ({ page, check, shot, visit, common }) => {
 
   // ---- Your own sport: the editor in sport mode.
   await visit("/");
-  await page.getByRole("button", { name: "Logga sport", exact: true }).click();
+  await page.getByRole("button", { name: "Logga pass", exact: true }).click();
   await dialog(page).waitFor();
+  await page.waitForTimeout(300);
+  await dialog(page).getByRole("radio", { name: "Sport" }).click();
   await page.waitForTimeout(300);
   await dialog(page).getByRole("button", { name: "Ny sport" }).click();
   await page.waitForTimeout(500);
