@@ -54,7 +54,7 @@ import {
 } from "@/lib/cardio";
 import { HOLD_MAX } from "@/lib/rep-hold";
 import SetNumberInput from "@/components/SetNumberInput";
-import SetBadge from "@/components/workout/SetBadge";
+import SetBadge, { type SectionOption } from "@/components/workout/SetBadge";
 import { ImprovedMark, RecordMark } from "@/components/DoneSetList";
 import { NumberPadContext } from "@/components/workout/number-pad-context";
 import {
@@ -177,6 +177,8 @@ export default function SetLine({
   canCheck,
   checkHint,
   onOpenSheet,
+  typeOptions,
+  onPickSection,
   onChange,
   onToggleDone,
   onFocus,
@@ -250,6 +252,9 @@ export default function SetLine({
   checkHint?: string;
   /** Called with this set's id, so one function can serve every row. */
   onOpenSheet: (setId: string) => void;
+  /** The hold on the badge: the other two types, and picking one. */
+  typeOptions?: SectionOption[];
+  onPickSection?: (setId: string, section: WorkoutSet["section"]) => void;
   onChange: (set: WorkoutSet) => void;
   onToggleDone?: (setId: string) => void;
   onFocus?: () => void;
@@ -609,6 +614,12 @@ export default function SetLine({
       <SetBadge
         badge={badge}
         editing={editing}
+        options={typeOptions}
+        onPick={
+          onPickSection
+            ? (section) => onPickSection(set.id, section)
+            : undefined
+        }
         // A checked set's menu waits until it is unchecked (a live workout).
         locked={locked && mode === "log"}
         onClick={(fromKeyboard) =>

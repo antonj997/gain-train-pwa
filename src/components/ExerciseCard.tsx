@@ -25,6 +25,7 @@ import {
   changeSection,
   dropGroup,
   isDrop,
+  otherSectionBadges,
   removeSetOrDrop,
   setBadge,
 } from "@/data/drops";
@@ -681,6 +682,13 @@ function ExerciseCard({
             mode={mode}
             name={exerciseName}
             badge={setBadge(sets, i)}
+            // Hold the badge, slide to a type, let go (checked sets too).
+            typeOptions={otherSectionBadges(sets, i)}
+            onPickSection={(setId, section) =>
+              changeSets(
+                changeSection(sets, setId, section, { allowDone: true }),
+              )
+            }
             previous={previousOf(i)}
             improved={improved?.has(s.id) ?? false}
             record={recordLabel(records?.get(s.id))}

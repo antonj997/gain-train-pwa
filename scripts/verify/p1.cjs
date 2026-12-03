@@ -236,5 +236,61 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
   );
   check("with all sets checked, Avsluta has the gradient class", ready);
   await shot("alla-klara");
+
+  // ---- Hold a (checked) set's badge: the two other types show to its
+  // right; slide onto one and let go to pick it. Letting go on the badge
+  // itself closes the choice and opens nothing.
+  const badgeAt = page
+    .locator('.set-line .set-badge[data-tone="working"]')
+    .first();
+  await badgeAt.scrollIntoViewIfNeeded();
+  const box = await badgeAt.boundingBox();
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.waitForTimeout(550);
+  const pick = await page.evaluate(() =>
+    [...document.querySelectorAll(".set-type-pick [data-pick-section]")].map(
+      (el) => el.getAttribute("data-pick-section"),
+    ),
+  );
+  check(
+    "holding a working set's badge shows Uppvärmning and Nedvarvning beside it",
+    JSON.stringify(pick) === JSON.stringify(["warmup", "winddown"]),
+    JSON.stringify(pick),
+  );
+  await shot("typ-hall");
+  await page.mouse.up();
+  await settle(page, 300);
+  check(
+    "letting go on the badge closes the choice and opens no sheet",
+    (await page.locator(".set-type-pick").count()) === 0 &&
+      (await page.locator('[role="dialog"]').count()) === 0,
+  );
+  const id = await badgeAt.evaluate((el) =>
+    el.closest("[data-set-id]").getAttribute("data-set-id"),
+  );
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.waitForTimeout(550);
+  const warm = await page
+    .locator('.set-type-pick [data-pick-section="warmup"]')
+    .boundingBox();
+  await page.mouse.move(cx + 10, cy, { steps: 3 });
+  await page.mouse.move(warm.x + warm.width / 2, warm.y + warm.height / 2, {
+    steps: 6,
+  });
+  await page.mouse.up();
+  await settle(page, 400);
+  const tone = await page
+    .locator(`[data-set-id="${id}"] .set-badge`)
+    .first()
+    .getAttribute("data-tone");
+  check(
+    "sliding onto Uppvärmning and letting go makes the checked set a warm-up",
+    tone === "warmup",
+    String(tone),
+  );
   // End where the common checks run once more: the workout screen.
 };

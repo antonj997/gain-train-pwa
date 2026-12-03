@@ -6,6 +6,7 @@ import {
   dropGroup,
   isDrop,
   normalizeDrops,
+  otherSectionBadges,
   removeSetOrDrop,
   setBadge,
 } from "../src/data/drops";
@@ -546,4 +547,37 @@ test("v6 B5: + Drop adds the next drop after the last one, 20 % under it", async
   const none = addNextDrop(plain, 5);
   assert.equal(none.sets, plain);
   assert.equal(none.id, null);
+});
+
+test("the hold on a badge offers the two other types with the badge each would get", () => {
+  const sets = [
+    set({ section: "warmup" }),
+    set({ section: "working" }),
+    set({ section: "working", done: true }),
+  ];
+  const options = otherSectionBadges(sets, 2);
+  assert.deepEqual(
+    options.map((o) => [o.section, o.badge.tone]),
+    [
+      ["warmup", "warmup"],
+      ["winddown", "winddown"],
+    ],
+  );
+  // The first warm-up as a working set would be set 1.
+  assert.equal(
+    otherSectionBadges(sets, 0).find((o) => o.section === "working")?.badge
+      .text,
+    "1",
+  );
+  // A drop offers none.
+  assert.deepEqual(otherSectionBadges([set(), set({ drop: true })], 1), []);
+});
+
+test("changeSection leaves a checked set alone unless the hold allows it", () => {
+  const done = set({ section: "working", done: true });
+  assert.equal(changeSection([done], done.id, "warmup")[0].section, "working");
+  assert.equal(
+    changeSection([done], done.id, "warmup", { allowDone: true })[0].section,
+    "warmup",
+  );
 });

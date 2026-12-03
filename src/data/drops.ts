@@ -152,10 +152,13 @@ export function changeSection(
   sets: WorkoutSet[],
   setId: string,
   section: WorkoutSet["section"],
+  /** The hold on a set's badge changes a checked set's type too. */
+  { allowDone = false }: { allowDone?: boolean } = {},
 ) {
   const index = sets.findIndex((set) => set.id === setId);
   const target = sets[index];
-  if (!target || target.done || target.section === section) return sets;
+  if (!target || (target.done && !allowDone) || target.section === section)
+    return sets;
   const { end } = dropGroup(sets, index);
   return sets.map((set, i) => {
     if (i < index || i >= end) return set;
@@ -217,4 +220,32 @@ export function setBadge(sets: WorkoutSet[], index: number): SetBadgeInfo {
     name: t("badge.setName", { n }),
     short: t("badge.setTitle", { n }),
   };
+}
+
+const SECTIONS: readonly WorkoutSet["section"][] = [
+  "warmup",
+  "working",
+  "winddown",
+];
+
+/**
+ * The two other types a set can take, each with the badge the set would
+ * have as that type ("U", "3", "N"): the choices the hold on a badge offers.
+ * None for a drop.
+ */
+export function otherSectionBadges(
+  sets: WorkoutSet[],
+  index: number,
+): { section: WorkoutSet["section"]; badge: SetBadgeInfo }[] {
+  const set = sets[index];
+  if (!set || isDrop(set)) return [];
+  return SECTIONS.filter((section) => section !== set.section).map(
+    (section) => ({
+      section,
+      badge: setBadge(
+        changeSection(sets, set.id, section, { allowDone: true }),
+        index,
+      ),
+    }),
+  );
 }
