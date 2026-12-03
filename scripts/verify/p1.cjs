@@ -39,6 +39,38 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
   await common("Passet");
   await shot("passet");
 
+  // ---- Turning the phone: the rows are laid out afresh once it settles
+  // (relayout-on-rotate.ts), and come back as tall as before, with no
+  // inline style left behind.
+  if (full) {
+    const rowHeights = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll(".set-line")].map((row) =>
+          Math.round(row.getBoundingClientRect().height),
+        ),
+      );
+    const before = await rowHeights();
+    const size = page.viewportSize();
+    await page.setViewportSize({ width: 844, height: 390 });
+    await settle(page, 900);
+    await page.setViewportSize(size);
+    await settle(page, 900);
+    const after = await rowHeights();
+    check(
+      "after turning to landscape and back the set rows are as tall as before",
+      before.length > 0 && before.join() === after.join(),
+      `${before} → ${after}`,
+    );
+    check(
+      "the relayout leaves no inline style on the rows",
+      await page.evaluate(() =>
+        [...document.querySelectorAll(".set-line")].every(
+          (row) => !row.style.display && !row.style.columnGap,
+        ),
+      ),
+    );
+  }
+
   // ---- The Set sheet: Typ and Belastning chosen right there, no row to open.
   const badge = page
     .locator('.set-line:not(.is-done) .set-badge[data-tone="working"]')
