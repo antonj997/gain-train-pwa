@@ -6,6 +6,8 @@ import type { SetBadgeInfo } from "@/data/drops";
 export const TYPE_HOLD_MS = 400;
 /** A finger that moves further than this before then is a scroll or swipe. */
 const SLOP_PX = 8;
+/** How far up or down from where it pressed the finger can still choose. */
+const SIDEWAYS_BAND_PX = 90;
 
 export type SectionOption = {
   section: WorkoutSet["section"];
@@ -18,10 +20,11 @@ export type SectionOption = {
  * When its number changes (a set above was deleted) the old one fades out as
  * the new one fades in, 120 ms.
  *
- * Held (`options`): a box opens over it with its own type first, under the
- * finger, and the other two to its right; the badge under the finger grows.
- * Sliding onto another and letting go picks it; letting go on its own type
- * or outside the box changes nothing. The Set sheet stays the way for a
+ * Held (`options`): a box opens above the row, clear of the thumb, with its
+ * own type first, straight above the badge, and the other two to its right.
+ * The finger slides sideways along the row; the badge in its column grows.
+ * Letting go there picks it; letting go on its own type, or past the box's
+ * ends, changes nothing. The Set sheet stays the way for a
  * keyboard.
  */
 export default function SetBadge({
@@ -85,11 +88,25 @@ export default function SetBadge({
       hovered = section;
       setOver(section);
     };
+    // The box sits above the row, so the thumb never covers it: the choice
+    // follows the finger sideways only. The badge whose column the finger is
+    // in counts; further than half a badge past the box's ends, or far up
+    // or down from the row, none does.
     const sectionAt = (x: number, y: number) => {
-      const hit = document
-        .elementFromPoint(x, y)
-        ?.closest<HTMLElement>("[data-pick-section]");
-      return (hit?.dataset.pickSection as WorkoutSet["section"]) ?? null;
+      if (!press || Math.abs(y - press.y) > SIDEWAYS_BAND_PX) return null;
+      const options = [
+        ...(el.parentElement?.querySelectorAll<HTMLElement>(
+          "[data-pick-section]",
+        ) ?? []),
+      ];
+      let best: { section: string; distance: number } | null = null;
+      for (const option of options) {
+        const box = option.getBoundingClientRect();
+        const distance = Math.abs(x - (box.left + box.width / 2));
+        if (distance <= box.width && (!best || distance < best.distance))
+          best = { section: option.dataset.pickSection ?? "", distance };
+      }
+      return (best?.section as WorkoutSet["section"] | undefined) ?? null;
     };
     const finish = () => {
       if (press) window.clearTimeout(press.timer);
