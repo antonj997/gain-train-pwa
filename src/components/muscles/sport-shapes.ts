@@ -24,12 +24,12 @@ export const SPORT_ICONS = [
 export type SportIconKind = (typeof SPORT_ICONS)[number];
 
 export const SPORT_SHAPES: Record<SportIconKind, readonly Shape[]> = {
-  // A skier crouched down a slope, a pole behind.
+  // Tucked down the slope: knees bent forward, hips back, the torso and arms reaching ahead.
   "alpine-skiing": [
-    dot(15.5, 4.5, 1.2),
-    "M14 8L10.5 11.5L13.5 14.5L11.5 18.5",
-    "M12 10L7.5 11.5L6.5 15",
-    "M3 16L21 21",
+    dot(17.8, 5.4, 1.3),
+    "M12 16.5L15.5 12.5L10 10.5L15 7",
+    "M15 7L18.5 10.5",
+    "M2 13L22 20",
   ],
   // Striding along a track: the walking figure on a ski line.
   "cross-country-skiing": [
@@ -71,14 +71,18 @@ export const SPORT_SHAPES: Record<SportIconKind, readonly Shape[]> = {
     "M6 11L10 9L13.5 12L12 14",
     "M3 17C4.5 17 5 15.5 7 15.5S9.5 17 11 17S13.5 15.5 15 15.5S17.5 17 19 17S20.5 16.5 21 16.5",
   ],
-  // A climber by a wall, both arms reaching up, one knee raised.
+  // On the wall from behind: one arm straight up to a hold, the other low
+  // on one, a knee out to a foothold and the other leg reaching down.
   climbing: [
-    "M20 3V21",
-    dot(12, 8, 1.2),
-    "M8.5 3.5L10 6.5H14.5L16.5 3.5",
-    "M12.2 10.5V15",
-    "M12.2 15L15.5 17L15 21",
-    "M12.2 15L9 18.5",
+    dot(10.5, 7.5, 1.5),
+    "M11.5 10L12.5 15",
+    "M11.5 10L15.5 4",
+    "M11.5 10L7.5 11L6 14",
+    "M12.5 15L8.5 16.5L8 20",
+    "M12.5 15L15.5 20",
+    dot(17, 2.5, 1),
+    dot(5, 16, 1),
+    dot(17, 21.5, 1),
   ],
   // A hiker with a pack and a walking stick.
   hiking: [
