@@ -677,6 +677,7 @@ const rows: Row[] = [
   ["Floorball", "Sport", "sport", "innebandy", { measure: "cardio" }],
   ["Padel", "Sport", "sport", "padel tennis", { measure: "cardio" }],
   ["Tennis", "Sport", "sport", "lawn tennis", { measure: "cardio" }],
+  ["Badminton", "Sport", "sport", "fjäderboll", { measure: "cardio" }],
   [
     "Swimming",
     "Sport",

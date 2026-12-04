@@ -42,6 +42,7 @@ export const SV_NAMES: Readonly<Record<string, string>> = {
   "builtin:floorball": "Innebandy",
   "builtin:padel": "Padel",
   "builtin:tennis": "Tennis",
+  "builtin:badminton": "Badminton",
   "builtin:swimming": "Simning",
   "builtin:climbing": "Klättring/bouldering",
   "builtin:hiking": "Vandring",

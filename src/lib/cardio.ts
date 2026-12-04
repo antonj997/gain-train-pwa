@@ -72,6 +72,7 @@ export const SPORT_FIELDS: Record<string, CardioFields> = {
   "builtin:floorball": fieldSet(["time"]),
   "builtin:padel": fieldSet(["time"]),
   "builtin:tennis": fieldSet(["time"]),
+  "builtin:badminton": fieldSet(["time"]),
   "builtin:swimming": fieldSet(["time", "distance"], "m"),
   "builtin:climbing": fieldSet(["time"]),
   "builtin:hiking": fieldSet(["time", "distance"]),

@@ -38,6 +38,7 @@ const SPEC_IDS = [
   "builtin:floorball",
   "builtin:padel",
   "builtin:tennis",
+  "builtin:badminton",
   "builtin:swimming",
   "builtin:climbing",
   "builtin:hiking",
@@ -45,7 +46,7 @@ const SPEC_IDS = [
   "builtin:yoga",
 ];
 
-test("eleven catalogue sports, category Sport and measure cardio", () => {
+test("twelve catalogue sports, category Sport and measure cardio", () => {
   const sports = catalogue.filter((e) => e.category === "Sport");
   assert.deepEqual(sports.map((e) => e.id).sort(), [...SPEC_IDS].sort());
   for (const e of sports) {
@@ -67,6 +68,7 @@ test("every sport has its muscles and a Swedish name", () => {
     "builtin:floorball": "Innebandy",
     "builtin:padel": "Padel",
     "builtin:tennis": "Tennis",
+    "builtin:badminton": "Badminton",
     "builtin:swimming": "Simning",
     "builtin:climbing": "Klättring/bouldering",
     "builtin:hiking": "Vandring",
