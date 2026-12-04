@@ -16,6 +16,7 @@ export const SPORT_ICONS = [
   "floorball",
   "padel",
   "tennis",
+  "badminton",
   "swimming",
   "climbing",
   "hiking",
@@ -67,6 +68,14 @@ export const SPORT_SHAPES: Record<SportIconKind, readonly Shape[]> = {
     "M10.7 4.7C13.7 1.7 18.1 1.1 20.5 3.5S22.3 10.3 19.3 13.3C17.8 14.8 16.3 15.6 15 15.8C12.9 16.3 10.9 15.9 9.5 14.5S7.7 11.1 8.2 9C8.6 7.5 9.4 6 10.7 4.7Z",
     "M9.5 14.5L3 21",
     dot(5, 7, 2),
+  ],
+  // A shuttlecock in flight, cork first: the rounded cork, the feather skirt
+  // with its band and middle quill.
+  badminton: [
+    "M6.8 14L11.4 17.9L10.8 18.6A3 3 0 0 1 6.2 14.8Z",
+    "M6.8 14L12.5 2.5C16.3 4.3 19.3 6.9 21.7 10.2L11.4 17.9",
+    "M9.6 8.5L16.3 14.2",
+    "M9.1 15.9L17.5 6",
   ],
   // A swimmer's head and arm over a wave.
   swimming: [

@@ -561,6 +561,14 @@ export const MUSCLES_BY_NAME: Record<string, ExerciseMuscles> = {
     forearms: 0.5,
     obliques: 0.5,
   },
+  Badminton: {
+    quads: 0.5,
+    calves: 1,
+    glutes: 0.5,
+    frontDelts: 0.5,
+    sideDelts: 0.5,
+    forearms: 0.5,
+  },
   Swimming: {
     lats: 1,
     upperBack: 0.5,

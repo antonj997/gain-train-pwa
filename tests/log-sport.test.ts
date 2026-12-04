@@ -106,9 +106,10 @@ test("all sports A–Ö in Swedish, with your own", () =>
     const names = sportEntries(own).map((e) =>
       e.custom ? e.name : e.id.replace("builtin:", ""),
     );
-    assert.equal(names.length, 12);
+    assert.equal(names.length, 13);
     assert.equal(names[0], "alpine-skiing");
-    assert.equal(names[1], "Beachvolley");
+    assert.equal(names[1], "badminton");
+    assert.equal(names[2], "Beachvolley");
     // Yoga sorts last in Swedish (å, ä, ö come after z, and none start so).
     assert.equal(names.at(-1), "yoga");
   }));

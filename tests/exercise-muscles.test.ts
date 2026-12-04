@@ -30,7 +30,7 @@ import { en } from "../src/i18n/en.ts";
 import { sv } from "../src/i18n/sv.ts";
 
 test("every catalogue exercise has an explicit muscle mapping", () => {
-  assert.equal(catalogue.length, 181);
+  assert.equal(catalogue.length, 182);
   assert.deepEqual(
     catalogue.filter((e) => !MUSCLES_BY_NAME[e.name]).map((e) => e.name),
     [],
