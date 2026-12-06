@@ -11,6 +11,10 @@
 //    only (no warm-ups, cool-downs or drops), reps not holds.
 // 3. e1rm: a higher estimated one-rep max (Epley, at most 10 reps) than any
 //    earlier working set. It is an estimate, so it is shown more quietly.
+//    A set that another one matched or beat on both weight and reps (an
+//    earlier session's, or an earlier or better one in the same workout)
+//    holds none: 32 kg × 8 after 32 kg × 12 is no record, though the
+//    estimate leaves out sets of more than 10 reps.
 // Each needs something earlier to beat: an exercise's first session holds no
 // record. Sets with no load ("none"), timed holds and cardio hold none.
 //
@@ -95,8 +99,28 @@ type Running = {
   heaviest: { weight?: number; extra?: number };
   reps: Map<string, number>;
   e1rm: number | null;
+  /** Every weighted working set so far, any reps: what an e1rm must not trail. */
+  lifts: Lift[];
   name: string;
 };
+
+type Lift = { weight: number; reps: number };
+
+/** A weighted working set's weight and reps, any number of reps, or null. */
+const liftOf = (set: WorkoutSet): Lift | null =>
+  set.measure !== "seconds" &&
+  set.measure !== "cardio" &&
+  set.section === "working" &&
+  !isDrop(set) &&
+  set.load === "weight" &&
+  set.weight &&
+  set.reps
+    ? { weight: set.weight, reps: set.reps }
+    : null;
+
+/** True when `other` did at least as much weight and as many reps. */
+const matches = (other: Lift, lift: Lift) =>
+  other.weight > lift.weight - EPSILON && other.reps >= lift.reps;
 
 /**
  * Every record in the finished workouts, oldest first: for each exercise in
@@ -122,6 +146,7 @@ export function rankedRecords(
         heaviest: {},
         reps: new Map(),
         e1rm: null,
+        lifts: [],
         name,
       };
       running.set(exerciseId, state);
@@ -132,13 +157,31 @@ export function rankedRecords(
         reps: new Map(state.reps),
         e1rm: state.e1rm,
       };
+      const lifts = sets.map(liftOf);
+      // Matched or beaten on weight and reps by an earlier session's set, an
+      // earlier set today, or a strictly better one later today.
+      const trails = (index: number) => {
+        const lift = lifts[index]!;
+        return (
+          state.lifts.some((other) => matches(other, lift)) ||
+          lifts.some(
+            (other, at) =>
+              !!other &&
+              at !== index &&
+              matches(other, lift) &&
+              (at < index ||
+                other.weight > lift.weight + EPSILON ||
+                other.reps > lift.reps),
+          )
+        );
+      };
       const hits = new Map<RecordKind, WorkoutSet>();
       const hit = (kind: RecordKind, set: WorkoutSet) => {
         if (!hits.has(kind)) hits.set(kind, set);
       };
       // The heaviest per load kind this workout, first set on a tie.
       const top: { weight?: WorkoutSet; extra?: WorkoutSet } = {};
-      for (const set of sets) {
+      for (const [index, set] of sets.entries()) {
         const kind = set.section === "warmup" ? null : liftedKind(set);
         if (kind && (!top[kind] || set.weight! > top[kind]!.weight! + EPSILON))
           top[kind] = set;
@@ -150,7 +193,11 @@ export function rankedRecords(
         }
         const e1rm = e1rmOf(set);
         if (e1rm !== null) {
-          if (before.e1rm !== null && e1rm > before.e1rm + EPSILON) {
+          if (
+            before.e1rm !== null &&
+            e1rm > before.e1rm + EPSILON &&
+            !trails(index)
+          ) {
             const current = hits.get("e1rm");
             if (!current || e1rm > (estimate(current) ?? 0) + EPSILON)
               hits.set("e1rm", set);
@@ -158,6 +205,7 @@ export function rankedRecords(
           state.e1rm = Math.max(state.e1rm ?? 0, e1rm);
         }
       }
+      for (const lift of lifts) if (lift) state.lifts.push(lift);
       for (const kind of ["weight", "extra"] as const) {
         const set = top[kind];
         if (!set) continue;
