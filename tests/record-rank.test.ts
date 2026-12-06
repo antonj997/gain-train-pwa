@@ -254,3 +254,58 @@ test("only the heaviest weight is a loud mark; reps and e1RM are quiet", () => {
   assert.equal(quietRecord(["reps", "e1rm"]), true);
   assert.equal(quietRecord(["e1rm"]), true);
 });
+
+test("no e1RM record for a set an earlier or better one matched on weight and reps", () => {
+  // The owner's incline press: 32 × 12 last time is left out of the
+  // estimate (over 10 reps), so 32 × 8 today out-estimated 10 × 6, yet set 1
+  // had just done 32 × 12.
+  const today = [
+    set({ weight: 20, reps: 10, section: "warmup" }),
+    set({ weight: 32, reps: 12 }),
+    set({ weight: 32, reps: 8 }),
+    set({ weight: 32, reps: 6 }),
+  ];
+  const records = [
+    workout("2026-11-01", [
+      set({ weight: 32, reps: 12 }),
+      set({ weight: 10, reps: 6 }),
+    ]),
+    workout("2026-11-04", today),
+  ];
+  assert.deepEqual(workoutRecords(records, records[1].id), []);
+  // The same within one workout: an earlier set that did more holds it off;
+  // 32 × 12 is the heaviest record, 32 × 8 no e1RM one.
+  const first = [
+    workout("2026-11-01", [set({ weight: 10, reps: 6 })]),
+    workout("2026-11-04", [
+      set({ weight: 32, reps: 12 }),
+      set({ weight: 32, reps: 8 }),
+    ]),
+  ];
+  const [only, ...none] = workoutRecords(first, first[1].id);
+  assert.deepEqual(only.kinds, ["heaviest"]);
+  assert.equal(only.set.reps, 12);
+  assert.deepEqual(none, []);
+  // A later set at the same weight with more reps holds the e1RM instead.
+  const later = [
+    workout("2026-11-01", [set({ weight: 30, reps: 5 })]),
+    workout("2026-11-04", [
+      set({ weight: 32, reps: 5 }),
+      set({ weight: 32, reps: 6 }),
+    ]),
+  ];
+  assert.deepEqual(workoutRecords(later, later[1].id)[0].kinds, [
+    "heaviest",
+    "e1rm",
+  ]);
+  // An e1RM the earlier sets did not match on both still counts: more
+  // weight, fewer reps.
+  const heavier = [
+    workout("2026-11-01", [set({ weight: 30, reps: 10 })]),
+    workout("2026-11-04", [set({ weight: 35, reps: 8 })]),
+  ];
+  assert.deepEqual(workoutRecords(heavier, heavier[1].id)[0].kinds, [
+    "heaviest",
+    "e1rm",
+  ]);
+});
