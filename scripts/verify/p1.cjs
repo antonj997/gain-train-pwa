@@ -39,6 +39,47 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
   await common("Passet");
   await shot("passet");
 
+  // ---- A planned day type's suggestions lead the picker's list as a group
+  // of their own; they are not a filter, so the rest is listed too.
+  if (full) {
+    // Away first, so the workout page mounts afresh and reads the state.
+    await page.evaluate(() => {
+      history.pushState({ usr: null, key: "home", idx: 1 }, "", "/");
+      dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
+    });
+    await settle(page, 600);
+    await page.evaluate((id) => {
+      history.pushState(
+        { usr: { suggest: ["Back"] }, key: "suggest", idx: 2 },
+        "",
+        `/workout/${id}`,
+      );
+      dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
+    }, MAIN);
+    await page.locator(".picker-list").waitFor();
+    await settle(page, 400);
+    await shot("picker-forslag");
+    const titles = await page.evaluate(() =>
+      [...document.querySelectorAll(".picker-list .group-title")].map(
+        (el) => el.textContent,
+      ),
+    );
+    check(
+      "the picker lists Förslag first, then the other exercises",
+      titles[0] === "Förslag" && titles.includes("A–Ö"),
+      titles.join(" | "),
+    );
+    check(
+      "no Förslag filter chip",
+      (await page
+        .locator(".filter-chip", { hasText: "Förslag" })
+        .count()) === 0,
+    );
+    await page.keyboard.press("Escape");
+    await settle(page);
+    await visit(`/workout/${MAIN}`);
+  }
+
   // ---- Turning the phone: the rows are laid out afresh once it settles
   // (relayout-on-rotate.ts), and come back as tall as before, with no
   // inline style left behind.

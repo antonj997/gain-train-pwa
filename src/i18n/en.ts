@@ -1062,7 +1062,6 @@ export const en = {
   "picker.backToExercises": "Back to exercises",
   "picker.discardDraft": "Discard exercise draft",
   "picker.clearSearch": "Clear exercise search",
-  "picker.show": "Show",
   "picker.suggested": "Suggested",
   "picker.all": "All",
   "picker.recent": "Recent",
