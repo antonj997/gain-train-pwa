@@ -1073,7 +1073,6 @@ export const sv = {
   "picker.backToExercises": "Tillbaka till övningarna",
   "picker.discardDraft": "Släng övningsutkastet",
   "picker.clearSearch": "Rensa sökningen",
-  "picker.show": "Visa",
   "picker.suggested": "Förslag",
   "picker.all": "Alla",
   "picker.recent": "Nyligen",

@@ -46,7 +46,7 @@ export type PickedExercise = { id: string; name: string } & ExerciseDefaults;
 export type PickerOptions = {
   onClose: () => void;
   onAdd: (items: PickedExercise[]) => void;
-  /** Categories to suggest from; the picker opens on a "Suggested" filter. */
+  /** Categories to suggest from; their exercises lead the list. */
   suggested?: string[];
   /** Choosing an exercise adds it at once and closes the picker. */
   single?: boolean;
@@ -63,16 +63,41 @@ const byName = (a: { name: string }, b: { name: string }) =>
  * v6 B11: "Senast använda" first (most recent first), then favourites, then
  * A–Ö; groups with nothing in them are left out.
  */
+/** How many suggestions lead the list before the usual groups. */
+const SUGGESTIONS = 8;
+
 function pickerGroups<
   T extends { id: string; name: string; favourite: boolean },
->(items: readonly T[], recent: readonly string[]): ExerciseGroup<T>[] {
-  const used = recent.flatMap((id) => items.filter((item) => item.id === id));
-  const shown = new Set(used);
+>(
+  items: readonly T[],
+  recent: readonly string[],
+  suggests: (item: T) => boolean,
+): ExerciseGroup<T>[] {
+  // A planned day type's suggestions come first: the exercises of its
+  // categories, the ones you use and favour before the rest. They are not
+  // a filter; everything else is still listed under them.
+  const rank = (item: T) =>
+    recent.includes(item.id) ? recent.indexOf(item.id) : recent.length;
+  const suggestions = items
+    .filter(suggests)
+    .sort(
+      (a, b) =>
+        Number(b.favourite) - Number(a.favourite) ||
+        rank(a) - rank(b) ||
+        byName(a, b),
+    )
+    .slice(0, SUGGESTIONS);
+  const shown = new Set(suggestions);
+  const used = recent.flatMap((id) =>
+    items.filter((item) => item.id === id && !shown.has(item)),
+  );
+  for (const item of used) shown.add(item);
   const favourites = items
     .filter((item) => item.favourite && !shown.has(item))
     .sort(byName);
   for (const item of favourites) shown.add(item);
   return [
+    { title: t("picker.suggested"), items: suggestions },
     { title: t("picker.recentGroup"), items: used },
     { title: t("exercises.groupFavourites"), items: favourites },
     {
@@ -124,10 +149,8 @@ export default function ExercisePickerBody({
   const listRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState(""),
     [selected, setSelected] = useState<string[]>([]),
-    // v6 B11: one row of category chips; a planned day type's suggestion
-    // narrows the list too until it is switched off.
+    // v6 B11: one row of category chips.
     [chip, setChip] = useState<CategoryChip>("all"),
-    [suggestedOnly, setSuggestedOnly] = useState(!!suggested?.length),
     [creating, setCreating] = useState(false);
   const [busy, setBusyState] = useState(false);
   const setBusy = (value: boolean) => {
@@ -163,9 +186,10 @@ export default function ExercisePickerBody({
     const shown = visibleExercises(all, hidden).filter(
       (e) =>
         e.id !== excludeId &&
-        matchesChip({ ...e, custom: own.has(e.id) }, chip) &&
-        (!suggestedOnly || !!suggested?.some((c) => inCategory(e, c))),
+        matchesChip({ ...e, custom: own.has(e.id) }, chip),
     );
+    const suggests = (e: (typeof all)[number]) =>
+      !!suggested?.some((c) => inCategory(e, c));
     if (search.trim())
       return [
         {
@@ -173,6 +197,7 @@ export default function ExercisePickerBody({
           items: searchExercises(
             shown.sort(
               (a, b) =>
+                Number(suggests(b)) - Number(suggests(a)) ||
                 Number(recent.includes(b.id)) - Number(recent.includes(a.id)) ||
                 byName(a, b),
             ),
@@ -181,23 +206,13 @@ export default function ExercisePickerBody({
           ),
         },
       ].filter((group) => group.items.length);
-    return pickerGroups(shown, recent);
-  }, [
-    all,
-    own,
-    hidden,
-    excludeId,
-    chip,
-    suggestedOnly,
-    suggested,
-    recent,
-    search,
-  ]);
+    return pickerGroups(shown, recent, suggests);
+  }, [all, own, hidden, excludeId, chip, suggested, recent, search]);
   const items = groups.flatMap((group) => group.items);
   // A new query or filter shows its results from the top.
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = 0;
-  }, [search, chip, suggestedOnly]);
+  }, [search, chip]);
   // Closing unmounts this body, which resets the search, filters and choices.
   const close = () => {
     if (busy) return;
@@ -260,7 +275,7 @@ export default function ExercisePickerBody({
   // While searching, the results get the room: the title, the chip rows and
   // an empty footer fold away until "Filter" brings the chips back.
   const compact = searching && !filtersOpen;
-  const activeFilters = Number(chip !== "all") + Number(suggestedOnly);
+  const activeFilters = Number(chip !== "all");
   const startCreating = () => {
     if (!pending) updateDraft({ name: search.trim() });
     setCreating(true);
@@ -390,23 +405,6 @@ export default function ExercisePickerBody({
             )}
           </div>
           <CollapsibleFilters id={filtersId} collapsed={compact}>
-            {/* A planned day type's suggestion, on until switched off. */}
-            {!!suggested?.length && (
-              <div
-                className="facet-chips"
-                role="group"
-                aria-label={t("picker.show")}
-              >
-                <button
-                  type="button"
-                  className="filter-chip"
-                  aria-pressed={suggestedOnly}
-                  onClick={() => setSuggestedOnly((on) => !on)}
-                >
-                  {t("picker.suggested")}
-                </button>
-              </div>
-            )}
             <CategoryChips value={chip} onChange={setChip} />
           </CollapsibleFilters>
           <div
