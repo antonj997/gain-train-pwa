@@ -810,7 +810,7 @@ export const en = {
   "records.reps": { one: "{count} rep", other: "{count} reps" },
   "records.empty": "Records show up after your first checked working set.",
   "records.note":
-    "Checked sets only, never warm-ups. Est. 1RM (Epley) uses weighted sets of up to 10 reps. Drops count only towards heaviest weight and session volume. A PR in a workout is a new heaviest weight or best set volume.",
+    "Checked sets only, never warm-ups. Est. 1RM (Epley) uses weighted sets of up to 10 reps. A set with RIR counts the reps you had left too, up to 10. Drops count only towards heaviest weight and session volume. A PR in a workout is a new heaviest weight or best set volume.",
   "records.pr": "PR",
   "records.prLabel": "Record: {kinds}",
   "records.tile": "Records",
