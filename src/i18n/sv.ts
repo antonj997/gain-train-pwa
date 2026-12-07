@@ -816,7 +816,7 @@ export const sv = {
   "records.reps": { one: "{count} rep", other: "{count} reps" },
   "records.empty": "Rekord visas efter ditt första avbockade arbetsset.",
   "records.note":
-    "Bara ikryssade set, aldrig uppvärmning. Uppskattat 1RM (Epley) använder viktset med högst 10 reps. Drops räknas bara till tyngsta vikt och passvolym. Ett PR i ett pass är ny tyngsta vikt eller bästa setvolym.",
+    "Bara ikryssade set, aldrig uppvärmning. Uppskattat 1RM (Epley) använder viktset med högst 10 reps. Har setet RIR räknas repsen du hade kvar med, upp till 10. Drops räknas bara till tyngsta vikt och passvolym. Ett PR i ett pass är ny tyngsta vikt eller bästa setvolym.",
   "records.pr": "PR",
   "records.prLabel": "Rekord: {kinds}",
   "records.tile": "Rekord",

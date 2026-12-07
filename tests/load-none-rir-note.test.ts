@@ -12,7 +12,7 @@ import {
   type WorkoutSet,
 } from "../src/data/model";
 import { readAccount, transact } from "../src/data/database";
-import { estimate } from "../src/data/estimate";
+import { estimate, loadEstimate } from "../src/data/estimate";
 import { summarize } from "../src/data/summary";
 import { exerciseRecords } from "../src/data/exercise-records";
 import { improvedSince } from "../src/data/set-improvement";
@@ -435,4 +435,35 @@ test("RIR 5 written by this app still validates in an app without rirHigh", () =
   assert.ok(validSet(written));
   const saved = validate("workout", workout([written]));
   assert.equal(saved.exercises[0].sets[0].rirHigh, 5);
+});
+
+test("RIR counts in the estimated 1RM when a set has one, up to 10 reps", () => {
+  const lift = (more: Partial<WorkoutSet>) =>
+    estimate(set({ load: "weight", weight: 30, reps: 8, ...more }));
+  // Without RIR: the reps alone, as before.
+  assert.equal(lift({}), 30 * (1 + 8 / 30));
+  assert.equal(lift({ rir: null }), 30 * (1 + 8 / 30));
+  // 8 reps with 2 left is a 10-rep max.
+  assert.equal(lift({ rir: 2 }), 30 * (1 + 10 / 30));
+  // Never past 10: 8 with 4 left counts as 10, and RIR only raises it.
+  assert.equal(lift({ rir: 3, rirHigh: 4 }), 30 * (1 + 10 / 30));
+  assert.ok(lift({ rir: 1 })! < lift({ rir: 2 })!);
+  // A legacy "3 or more" counts as 3.
+  assert.equal(lift({ reps: 5, rir: 3 }), 30 * (1 + 8 / 30));
+  // More than 10 reps still gives no estimate, RIR or not.
+  assert.equal(lift({ reps: 12 }), null);
+  assert.equal(lift({ reps: 12, rir: 0 }), null);
+  // Bodyweight sets too.
+  assert.equal(
+    loadEstimate(
+      set({
+        load: "bodyweight",
+        weight: null,
+        reps: 6,
+        rir: 2,
+        bodyWeightKg: 75,
+      }),
+    ),
+    75 * (1 + 8 / 30),
+  );
 });
