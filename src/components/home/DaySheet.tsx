@@ -28,7 +28,7 @@ type Props = {
   meta: string;
   /** v6 §D13: "Annan träning: Alpin skidåkning" when a sport filled the day. */
   other?: string | null;
-  /** v6 §S: "Gjorde en sport i stället", for today or a past day. */
+  /** v6 §S: "Gjorde annan aktivitet", for today or a past day. */
   onLogSport?: () => void;
   /** Which way the date last stepped, for its slide: -1, 1 or 0. */
   direction: -1 | 0 | 1;

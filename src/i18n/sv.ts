@@ -2626,7 +2626,7 @@ export const sv = {
   "category.Sport": "Sport",
   "equipment.sport": "sport",
   "sport.otherTraining": "Annan träning: {sport}",
-  "sport.didInstead": "Gjorde en sport i stället",
+  "sport.didInstead": "Gjorde annan aktivitet",
   "sport.mapNote": "Sport syns på kartan men räknas inte som set.",
   "sport.log": "Logga sport",
   "sport.newTitle": "Ny sport",

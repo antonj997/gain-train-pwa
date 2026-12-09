@@ -39,7 +39,7 @@ type Props = {
   onStartEmpty: () => void;
   /** "Logga pass": the sheet with a workout or a sport (v6 §S). */
   onLog: () => void;
-  /** v6 §S: on a planned day, "Gjorde en sport i stället". */
+  /** v6 §S: on a planned day, "Gjorde annan aktivitet". */
   onLogSport?: () => void;
 };
 

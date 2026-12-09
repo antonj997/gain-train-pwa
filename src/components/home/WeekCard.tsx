@@ -894,7 +894,7 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
               </>
             );
             // v6 §S: a missed planned day opens its sheet too, which offers
-            // "Gjorde en sport i stället" (it can no longer be moved), and a
+            // "Gjorde annan aktivitet" (it can no longer be moved), and a
             // day filled by a sport says "Annan träning: …" there.
             if (!movable && (m?.state === "missed" || m?.other) && entry)
               return (

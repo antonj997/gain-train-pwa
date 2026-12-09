@@ -397,8 +397,8 @@ function WorkoutChoices({ another, onToday, onEarlier }: LogWorkout) {
 
 /**
  * "Logga pass" (§S): with `workout`, a switch between a workout (today or an
- * earlier one) and a sport; without it, the sport alone ("Gjorde en sport i
- * stället" on a planned day). A sport is chosen, its time and fields filled
+ * earlier one) and a sport; without it, the sport alone ("Gjorde annan
+ * aktivitet" on a planned day). A sport is chosen, its time and fields filled
  * in, and saved; it never starts a live workout.
  */
 export default function LogSportSheet({

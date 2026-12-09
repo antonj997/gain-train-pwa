@@ -1,5 +1,5 @@
 // v6 §S: "Logga sport" — the quick flow that saves a finished workout holding
-// one sport, from Train and from a planned day ("Gjorde en sport i stället").
+// one sport, from Train and from a planned day ("Gjorde annan aktivitet").
 // `saveSport` is the save itself, kept apart so it is tested
 // (tests/log-sport.test.ts).
 import { useCallback, useMemo, useState } from "react";
