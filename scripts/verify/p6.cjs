@@ -9,8 +9,8 @@
 //   skidåkning" with "1 h 30 min", Framsteg's volume numbers are unchanged
 //   and the week map's note "Sport syns på kartan men räknas inte som set."
 //   shows.
-// - Logging from a planned day: Monday's day sheet → "Gjorde en sport i
-//   stället" → Vandring → save. Monday is done, its sheet says "Annan
+// - Logging from a planned day: Monday's day sheet → "Gjorde annan
+//   aktivitet" → Vandring → save. Monday is done, its sheet says "Annan
 //   träning: Vandring" and plan status counts the week "2 av 2".
 // - Your own sport: "Ny sport" opens the editor in sport mode ("Fält",
 //   "Ikon", the muscle note); saving it opens its log form.
@@ -258,13 +258,13 @@ module.exports = async ({ page, check, shot, visit, common }) => {
   );
   await shot("p6-framsteg");
 
-  // ---- A planned day: Monday's day sheet → Gjorde en sport i stället.
+  // ---- A planned day: Monday's day sheet → Gjorde annan aktivitet.
   await visit("/");
   await page.locator('.week-days [data-date="2026-11-16"] .day-cell').click();
   await dialog(page).waitFor();
   await page.waitForTimeout(400);
   await dialog(page)
-    .getByRole("button", { name: "Gjorde en sport i stället" })
+    .getByRole("button", { name: "Gjorde annan aktivitet" })
     .click();
   await page.waitForTimeout(500);
   const chip = await text(page, '[role="dialog"] .sport-date-chip');

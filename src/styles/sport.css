@@ -130,7 +130,7 @@
 }
 
 /* Train's week strip: a missed planned day (and one filled by a sport) is a
-   button that opens its day sheet ("Gjorde en sport i stället"); its hit
+   button that opens its day sheet ("Gjorde annan aktivitet"); its hit
    area reaches 2 px past each side, as a movable day's does (pages.css). */
 .day-cell.week-past {
   cursor: pointer;

@@ -206,7 +206,7 @@ export function usePlanDaySheet({
   const canLater =
     !!sheet && canMoveTo(live, sheetDate, shiftDate(sheetDate, 1), day);
 
-  // v6 §S: "Gjorde en sport i stället" opens "Logga sport" on the day.
+  // v6 §S: "Gjorde annan aktivitet" opens "Logga sport" on the day.
   const logSport = useLogSport();
   const sheetNode = (
     <>
