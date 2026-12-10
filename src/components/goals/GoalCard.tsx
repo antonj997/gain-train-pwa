@@ -1,4 +1,5 @@
 import GoalRing from "@/components/items/GoalRing";
+import GoalReady from "@/components/goals/GoalReady";
 import LiftGoalCard from "@/components/goals/LiftGoalCard";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
@@ -189,9 +190,10 @@ export default function GoalCard({
         </span>
       )}
       {lift?.ready && (
-        <span className="goal-ready">
-          {t("goals.ready", { lift: goalLiftText(goal, lift.body) })}
-        </span>
+        <GoalReady
+          lift={goalLiftText(goal, lift.body)}
+          name={goalExerciseName(goal)}
+        />
       )}
       {lift && checkinDue && lift.checkin && (
         <span className="goal-checkin">

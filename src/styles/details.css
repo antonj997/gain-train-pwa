@@ -842,19 +842,6 @@
   flex: none;
   margin: -4px -8px -4px 0;
 }
-.goal-adjust {
-  align-self: flex-start;
-  min-height: 44px;
-  margin: calc(-1 * var(--gt-space-2)) 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--gt-accent);
-  font: inherit;
-  font-size: var(--gt-fs-3);
-  font-weight: 600;
-  cursor: pointer;
-}
 .goal-info-text {
   margin: 0;
   color: var(--gt-ink-2);

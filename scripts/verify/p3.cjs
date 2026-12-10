@@ -14,12 +14,60 @@ const PLAN = "/library/plan/00000000-0000-4000-8000-000000000001";
 module.exports = async ({ page, theme, width, check, shot, visit }) => {
   // ---- D1: the volume card on Framsteg ----
   await visit("/progress");
+  // ---- A lift goal ready to test: the green box under the bar, and
+  // Justera and the exercise as two buttons at the foot.
+  {
+    await visit("/progress/goals");
+    const goal = page.locator(".goal-card.is-lift").first();
+    await goal.waitFor();
+    await goal.scrollIntoViewIfNeeded();
+    const order = await goal.evaluate((el) => {
+      const at = (sel) => {
+        const node = el.querySelector(sel);
+        return node ? node.getBoundingClientRect().top : null;
+      };
+      return {
+        bar: at(".goal-bar"),
+        ready: at(".goal-ready"),
+        cols: at(".goal-cols"),
+      };
+    });
+    check(
+      "a goal ready to test shows the green box between the bar and the numbers",
+      order.ready !== null &&
+        order.bar < order.ready &&
+        order.ready < order.cols,
+      JSON.stringify(order),
+    );
+    const actions = goal.locator(".goal-actions");
+    const tops = await actions.evaluate((el) =>
+      [...el.children].map((c) => Math.round(c.getBoundingClientRect().top)),
+    );
+    check(
+      "the goal's foot has Justera and the exercise side by side",
+      (await actions.getByRole("button", { name: "Justera" }).isVisible()) &&
+        (await actions.getByRole("link", { name: /Knäböj/ }).isVisible()) &&
+        tops.length === 2 &&
+        tops[0] === tops[1],
+      tops.join(","),
+    );
+    await shot("goal-ready");
+    await actions.getByRole("button", { name: "Justera" }).click();
+    await page.locator('[role="dialog"]').waitFor();
+    check(
+      "Justera opens the goal's editor",
+      await page.locator('[role="dialog"]').isVisible(),
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(400);
+    await visit("/progress");
+  }
   const card = page.locator(".vol-card").first();
   await card.waitFor();
   const groupHeights = await card.evaluate((el) =>
-    [...el.querySelectorAll(":scope > .vol-groups > .vol-group > .vol-row")].map(
-      (row) => Math.round(row.getBoundingClientRect().height),
-    ),
+    [
+      ...el.querySelectorAll(":scope > .vol-groups > .vol-group > .vol-row"),
+    ].map((row) => Math.round(row.getBoundingClientRect().height)),
   );
   check(
     "Framsteg's group rows are 44 px",

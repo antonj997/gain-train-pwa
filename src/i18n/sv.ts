@@ -1907,7 +1907,8 @@ export const sv = {
   "goals.sourceLine": "{set}, {date}",
   "goals.paceOn": "I fas mot datumet",
   "goals.paceOff": "Inte i fas mot datumet än",
-  "goals.ready": "Redo att testa: försök {lift}",
+  "goals.readyTitle": "Redo att testa målet",
+  "goals.readyHow": "Försök {lift} nästa gång du kör {name}.",
   "goals.checkinDue": "Kontrollpass den här veckan: {set}",
   "goals.checkinHow":
     "Så många reps du orkar på den vikten, i valfritt pass med {name} den här veckan.",
@@ -2506,7 +2507,9 @@ export const sv = {
   "goals.likelyTitle": "Trolig nivå",
   "goals.likelyText":
     "Intervallet går från ungefär 1 % 1RM i veckan, realistiskt för en van lyftare, till din egen takt hittills, om den håller.",
-  "goals.adjust": "Justera målet efter takten",
+  "goals.adjustButton": "Justera",
+  "goals.adjustHint":
+    "Takten pekar mot {value}. Justera föreslår det som nytt mål.",
 
   // ---- v6 P4 Bibliotek ----
   "library.plans": "Scheman",

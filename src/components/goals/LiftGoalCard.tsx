@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, Info } from "lucide-react";
+import { ChevronRight, Info, SlidersHorizontal } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
+import GoalReady from "@/components/goals/GoalReady";
 import { goalExerciseName, goalLiftText, goalTitle } from "@/data/goals";
 import { goalTargetLabel } from "@/data/goal-targets";
 import { today as todayDate, type WorkoutSet } from "@/data/model";
@@ -80,6 +81,10 @@ export default function LiftGoalCard({
     range && range.rate !== null && !lift.body
       ? targetFor(goal.reps ?? 1, !!goal.estimated, range.hi)
       : null;
+  const suggested =
+    adjusted !== null && adjusted > 0 && adjusted !== goal.targetKg
+      ? adjusted
+      : null;
   const columns = [
     {
       key: "start",
@@ -127,6 +132,12 @@ export default function LiftGoalCard({
         <span>{t("goals.wayPct", { p: percent })}</span>
         {range?.ambitious && <strong>{t("goals.ambitious")}</strong>}
       </p>
+      {lift.ready && (
+        <GoalReady
+          lift={goalLiftText(goal, lift.body)}
+          name={goalExerciseName(goal)}
+        />
+      )}
       <p className="goal-cols-label">{t("goals.e1rmUnit", { unit })}</p>
       <div className="goal-cols">
         {columns.map((column) => (
@@ -179,11 +190,6 @@ export default function LiftGoalCard({
           </button>
         </p>
       )}
-      {lift.ready && (
-        <span className="goal-ready">
-          {t("goals.ready", { lift: goalLiftText(goal, lift.body) })}
-        </span>
-      )}
       {checkinDue && lift.checkin && (
         <span className="goal-checkin">
           <span className="goal-checkin-text">
@@ -222,23 +228,37 @@ export default function LiftGoalCard({
           })}
         </span>
       )}
-      {onAdjust &&
-        adjusted !== null &&
-        adjusted > 0 &&
-        adjusted !== goal.targetKg && (
-          <button
-            type="button"
-            className="goal-adjust"
-            onClick={() => onAdjust(adjusted)}
-          >
-            {t("goals.adjust")}
-          </button>
-        )}
-      {goal.exerciseId && (
-        <Link className="goal-exercise-link" to={exercisePath(goal.exerciseId)}>
-          {goalExerciseName(goal)}
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
+      {(onAdjust || goal.exerciseId) && (
+        <div className="goal-actions">
+          {onAdjust && (
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              // With a pace that points elsewhere, the editor opens on the
+              // target the pace reaches; otherwise on the goal as it is.
+              onClick={() => onAdjust(suggested ?? goal.targetKg)}
+            >
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              {t("goals.adjustButton")}
+            </button>
+          )}
+          {goal.exerciseId && (
+            <Link
+              className="btn-secondary btn-sm goal-exercise-link"
+              to={exercisePath(goal.exerciseId)}
+            >
+              {goalExerciseName(goal)}
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+      )}
+      {onAdjust && suggested !== null && (
+        <p className="goal-adjust-hint">
+          {t("goals.adjustHint", {
+            value: `${exactTarget ? formatWeightValue(suggested, unit) : whole(suggested)} ${unit}`,
+          })}
+        </p>
       )}
       <Sheet
         open={info}
