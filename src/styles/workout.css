@@ -1614,6 +1614,13 @@
   min-height: 0;
   padding-inline: var(--gt-space-1);
 }
+.rir-title {
+  margin: 0 0 var(--gt-space-3);
+  color: var(--gt-ink);
+  font-size: var(--gt-fs-3);
+  font-weight: 600;
+  text-align: center;
+}
 .rir-track {
   position: relative;
   height: 44px;

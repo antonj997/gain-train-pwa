@@ -226,6 +226,12 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
     kgHeight > 0 && rirHeight === kgHeight,
     `kg ${kgHeight}px, RIR ${rirHeight}px`,
   );
+  check(
+    "the RIR pad spells out RIR over the slider",
+    (await page.locator(".rir-title").textContent()) ===
+      "RIR = reps kvar i tanken" &&
+      (await page.locator(".rir-title").isVisible()),
+  );
   await common("Passet · RIR");
   await shot("plattan-rir");
   const track = page.locator(".rir-track");
