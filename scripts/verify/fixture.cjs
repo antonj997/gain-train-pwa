@@ -28,6 +28,7 @@ const ids = {
   tryckpass: uuid(3),
   pallof: uuid(4),
   draft: uuid(5),
+  goal: uuid(6),
 };
 let next = 1000;
 const id = () => uuid(next++);
@@ -79,20 +80,27 @@ const benpassExercises = (k) => [
   exercise(
     "builtin:squat",
     "Squat",
-    [
-      set(40, 8, { section: "warmup" }),
-      ...sets(3, 80 + 2.5 * k, 5),
-    ],
+    [set(40, 8, { section: "warmup" }), ...sets(3, 80 + 2.5 * k, 5)],
     { min: 5, max: 7 },
   ),
-  exercise("builtin:romanian-deadlift", "Romanian Deadlift", sets(3, 70 + 2.5 * k, 8), {
-    min: 8,
-    max: 10,
-  }),
-  exercise("builtin:standing-calf-raise", "Standing Calf Raise", sets(3, 60 + 5 * Math.floor(k / 2), 12), {
-    min: 10,
-    max: 15,
-  }),
+  exercise(
+    "builtin:romanian-deadlift",
+    "Romanian Deadlift",
+    sets(3, 70 + 2.5 * k, 8),
+    {
+      min: 8,
+      max: 10,
+    },
+  ),
+  exercise(
+    "builtin:standing-calf-raise",
+    "Standing Calf Raise",
+    sets(3, 60 + 5 * Math.floor(k / 2), 12),
+    {
+      min: 10,
+      max: 15,
+    },
+  ),
 ];
 const tryckpassExercises = (k) => [
   exercise(
@@ -101,14 +109,24 @@ const tryckpassExercises = (k) => [
     [set(40, 8, { section: "warmup" }), ...sets(3, 60 + 2.5 * k, 5)],
     { min: 5, max: 7 },
   ),
-  exercise("builtin:overhead-press", "Overhead Press", sets(3, 35 + 2.5 * Math.floor(k / 2), 6), {
-    min: 6,
-    max: 8,
-  }),
-  exercise("builtin:tricep-pushdown", "Tricep Pushdown", sets(3, 25 + 2.5 * Math.floor(k / 2), 12), {
-    min: 10,
-    max: 12,
-  }),
+  exercise(
+    "builtin:overhead-press",
+    "Overhead Press",
+    sets(3, 35 + 2.5 * Math.floor(k / 2), 6),
+    {
+      min: 6,
+      max: 8,
+    },
+  ),
+  exercise(
+    "builtin:tricep-pushdown",
+    "Tricep Pushdown",
+    sets(3, 25 + 2.5 * Math.floor(k / 2), 12),
+    {
+      min: 10,
+      max: 12,
+    },
+  ),
   exercise(ids.pallof, "Knästående pallofpress", sets(3, 10, 10), {
     min: 8,
     max: 12,
@@ -154,13 +172,34 @@ function build() {
   for (let k = 0; k < 8; k++) {
     const monday = addDays(firstMonday, 7 * k);
     records.push(
-      completed("Tryckpass", ids.tryckpass, monday, 17, tryckpassExercises(k), 52),
-      completed("Benpass", ids.benpass, addDays(monday, 3), 17, benpassExercises(k), 48),
+      completed(
+        "Tryckpass",
+        ids.tryckpass,
+        monday,
+        17,
+        tryckpassExercises(k),
+        52,
+      ),
+      completed(
+        "Benpass",
+        ids.benpass,
+        addDays(monday, 3),
+        17,
+        benpassExercises(k),
+        48,
+      ),
     );
   }
   // This week: Monday's Tryckpass was moved to Tuesday and done there.
   records.push(
-    completed("Tryckpass", ids.tryckpass, "2026-11-17", 18, tryckpassExercises(8), 55),
+    completed(
+      "Tryckpass",
+      ids.tryckpass,
+      "2026-11-17",
+      18,
+      tryckpassExercises(8),
+      55,
+    ),
   );
   // Today: Benpass under way, the squat's warm-up and first set checked.
   const today = benpassExercises(8);
@@ -206,6 +245,16 @@ function build() {
       icon: "cable",
       measure: "reps",
       muscles: { abs: 1, obliques: 0.5 },
+    }),
+    // A squat goal the last four weeks' strength (≈ 109) has reached: the
+    // card shows Ready to test.
+    record("goal", ids.goal, {
+      kind: "lift",
+      targetKg: 105,
+      exerciseId: "builtin:squat",
+      reps: 1,
+      byDate: "2027-04-29",
+      createdAt: at(firstMonday, 9),
     }),
     record("plan", ids.plan, {
       name: "Styrkeblock",

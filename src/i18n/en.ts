@@ -1890,7 +1890,8 @@ export const en = {
   "goals.sourceLine": "{set}, {date}",
   "goals.paceOn": "On pace for the date",
   "goals.paceOff": "Not on pace for the date yet",
-  "goals.ready": "Ready to test: try {lift}",
+  "goals.readyTitle": "Ready to test the goal",
+  "goals.readyHow": "Try {lift} next time you do {name}.",
   "goals.checkinDue": "Check-in this week: {set}",
   "goals.checkinHow":
     "As many reps as you can at that weight, in any workout with {name} this week.",
@@ -2514,7 +2515,9 @@ export const en = {
   "goals.likelyTitle": "Likely level",
   "goals.likelyText":
     "The range runs from about 1% of 1RM a week, realistic for a trained lifter, to your own pace so far, if it holds.",
-  "goals.adjust": "Adjust the goal to the pace",
+  "goals.adjustButton": "Adjust",
+  "goals.adjustHint":
+    "Your pace points to {value}. Adjust suggests it as the new goal.",
 
   // ---- v6 P4 Bibliotek ----
   "library.plans": "Plans",

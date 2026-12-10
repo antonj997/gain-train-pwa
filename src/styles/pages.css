@@ -2417,20 +2417,28 @@ span.sparkline {
   outline: 3px solid var(--gt-accent);
   outline-offset: 2px;
 }
-/* A lift goal's exercise: its own link above the card's layer. */
-.goal-exercise-link {
+/* A lift goal's actions: Adjust and its exercise, as two buttons side by
+   side, above the card's layer. */
+.goal-actions {
   position: relative;
   z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 2px;
-  min-height: 44px;
-  margin: calc(-1 * var(--gt-space-2)) 0;
-  color: var(--gt-accent);
-  font-size: var(--gt-fs-2);
-  font-weight: 600;
-  text-decoration: none;
+  display: flex;
+  gap: var(--gt-space-2);
+  margin-top: var(--gt-space-2);
+}
+.goal-actions > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.goal-exercise-link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.goal-adjust-hint {
+  margin: 0;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-1);
 }
 .goals-panel {
   display: flex;
@@ -2572,10 +2580,33 @@ span.sparkline {
   color: var(--gt-ink-2);
 }
 /* Strong enough to try the real lift. */
+/* Ready to test: a green box right under the bar, the goal's loudest line. */
 .goal-ready {
-  color: var(--gt-accent);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gt-space-3);
+  margin: var(--gt-space-1) 0;
+  padding: var(--gt-space-3);
+  border: 1px solid color-mix(in srgb, var(--gt-done) 45%, transparent);
+  border-radius: 12px;
+  background-color: var(--gt-done-soft);
+  color: var(--gt-ink);
   font-size: var(--gt-fs-2);
-  font-weight: 600;
+  line-height: 1.35;
+}
+.goal-ready-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--gt-done);
+}
+.goal-ready-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.goal-ready-text strong {
+  color: var(--gt-done);
+  font-size: var(--gt-fs-3);
 }
 /* This week's check-in, with Skip above the card's button layer. */
 .goal-checkin {
