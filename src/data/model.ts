@@ -108,7 +108,7 @@ export const exerciseSchema = z.object({
 // a record with load "none" or a weighted hold fails an older app's validation,
 // so it parks the row (sync's quarantine) instead of misreading it.
 // Not bumped for v6 either: a set's rirHigh, an exercise's fatigue mark and
-// the library's exerciseNotes, weightSteps and restSeconds are optional fields
+// the library's exerciseNotes, weightSteps, restSeconds and askRir are optional fields
 // older apps keep, and nothing existing changed meaning (rir stays 0–3, where
 // 3 still means "3 or more"). The server trigger checks none of them.
 export const SCHEMA_VERSION = 2;
@@ -365,6 +365,14 @@ export const librarySchema = z.object({
    */
   restSeconds: z
     .record(z.string().min(1).max(200), z.number().int().min(0).max(REST_MAX))
+    .refine((value) => Object.keys(value).length <= MAX_CARDIO_SETTINGS)
+    .optional(),
+  /**
+   * Per exercise id: whether the pad asks for its sets' RIR, where it differs
+   * from "Fråga efter RIR" in Settings. Absent means it follows Settings.
+   */
+  askRir: z
+    .record(z.string().min(1).max(200), z.boolean())
     .refine((value) => Object.keys(value).length <= MAX_CARDIO_SETTINGS)
     .optional(),
 });

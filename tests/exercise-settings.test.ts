@@ -1,8 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { Library } from "../src/data/model";
+import { librarySchema } from "../src/data/model";
+import { mergeLibraries } from "../src/data/exercises";
 import {
   WEIGHT_STEPS,
+  askRirOf,
+  withAskRir,
   defaultWeightStep,
   exerciseNote,
   restOf,
@@ -84,4 +88,32 @@ test("rest: an own time (0 = off), absent follows the preference", () => {
   assert.equal(restOf(withRest(lib(), id, 92.4), id), 92);
   assert.equal(id in (withRest(off, id, null).restSeconds ?? {}), false);
   assert.equal(restOf(lib({ restSeconds: { [id]: -3 } }), id), undefined);
+});
+
+test("an exercise's RIR choice: its own where it differs from Settings", () => {
+  const id = "builtin:bench-press";
+  // None of its own: it follows Settings, either way.
+  assert.equal(askRirOf(lib(), id, false), false);
+  assert.equal(askRirOf(lib(), id, true), true);
+  // On while Settings is off is kept, and only for this exercise.
+  const on = withAskRir(lib(), id, true, false);
+  assert.deepEqual(on.askRir, { [id]: true });
+  assert.equal(askRirOf(on, id, false), true);
+  assert.equal(askRirOf(on, "builtin:squat", false), false);
+  // Off while Settings is on is kept too.
+  assert.equal(askRirOf(withAskRir(lib(), id, false, true), id, true), false);
+  // Choosing what Settings says, or null, clears it so it follows Settings.
+  assert.deepEqual(withAskRir(on, id, false, false).askRir, {});
+  assert.deepEqual(withAskRir(on, id, null, false).askRir, {});
+  // Other exercises' choices stay.
+  const two = withAskRir(on, "builtin:squat", true, false);
+  assert.deepEqual(withAskRir(two, id, null, false).askRir, {
+    "builtin:squat": true,
+  });
+  // It is valid library data and merges by exercise id.
+  assert.ok(librarySchema.safeParse(two).success);
+  assert.deepEqual(
+    mergeLibraries(lib({ askRir: { [id]: false } }), two).askRir,
+    { [id]: false, "builtin:squat": true },
+  );
 });

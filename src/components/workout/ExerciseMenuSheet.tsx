@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
 import Segmented from "@/components/ui/Segmented";
+import Switch from "@/components/ui/Switch";
 import { useT } from "@/i18n/useT";
 import { formatDecimal } from "@/i18n";
 import { EXERCISE_NOTE_MAX } from "@/data/model";
@@ -28,6 +29,9 @@ type BodyProps = {
   /** v6 B7: the weight step in kg, a segment over WEIGHT_STEPS. */
   weightStep?: number;
   onWeightStep?: (step: number) => void;
+  /** Whether the pad asks for this exercise's RIR; `onAskRir` switches it. */
+  askRir?: boolean;
+  onAskRir?: (on: boolean) => void;
   /** v6 B7: "Vilotid 2:00" opens the rest sheet. */
   restHint?: string;
   onRest?: () => void;
@@ -52,6 +56,8 @@ function ExerciseMenuSheetBody({
   onNote,
   weightStep,
   onWeightStep,
+  askRir = false,
+  onAskRir,
   restHint,
   onRest,
   onChangeExercise,
@@ -101,6 +107,16 @@ function ExerciseMenuSheetBody({
           <p className="sheet-hint">
             {t("exercise.stepNote", { step: formatDecimal(weightStep) })}
           </p>
+        </div>
+      )}
+      {onAskRir && (
+        <div className="sheet-field exercise-rir-field">
+          <Switch
+            label={t("settings.askRir")}
+            hint={t("exercise.rirNote")}
+            checked={askRir}
+            onChange={onAskRir}
+          />
         </div>
       )}
       <div className="sheet-menu">
