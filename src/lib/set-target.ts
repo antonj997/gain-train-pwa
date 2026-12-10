@@ -106,3 +106,14 @@ export function fillFrom(set: WorkoutSet, source: FillSource): WorkoutSet {
     next = changeSetNumber(next, "reps", source.reps);
   return next;
 }
+
+/**
+ * Previous beside the RIR column: no unit after the number, and the parts
+ * tied so it breaks only before "×": "97,5" / "× 5", "BW +12,5" / "× 8".
+ */
+export const compactPrevious = (label: string) =>
+  label
+    .replace(/(\d) (kg|lb)\b/, "$1")
+    .replace(/(\S) \+ /, "$1\u00a0+")
+    .replace(/× (\d)/, "×\u00a0$1")
+    .replace(/· (\d+) s$/, "·\u00a0$1\u00a0s");

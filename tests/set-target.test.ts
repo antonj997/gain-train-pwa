@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { WorkoutSet } from "../src/data/model";
 import {
+  compactPrevious,
   fillFrom,
   targetRowText,
   targetSource,
@@ -135,4 +136,11 @@ test("fillFrom leaves a checked or cardio set, and fills only what matches", () 
   );
   assert.equal(plank.weight, 10);
   assert.equal(plank.reps, 65);
+});
+
+test("compactPrevious: no unit, breaks only before ×", () => {
+  assert.equal(compactPrevious("50 kg × 12"), "50 ×\u00a012");
+  assert.equal(compactPrevious("97,5 lb × 5"), "97,5 ×\u00a05");
+  assert.equal(compactPrevious("BW + 12,5 kg × 8"), "BW\u00a0+12,5 ×\u00a08");
+  assert.equal(compactPrevious("BW × 10"), "BW ×\u00a010");
 });

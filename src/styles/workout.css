@@ -1825,10 +1825,23 @@
     44px minmax(0, 1fr) var(--set-slot-w) var(--set-load-w)
     var(--set-count-w) var(--set-rir-w) var(--set-check-w);
 }
+/* Previous beside RIR is short ("97,5" / "× 5", see compactPrevious() in
+   set-target.ts) and a step smaller, so it fits its narrow column. */
+.set-line.has-rir .set-previous {
+  font-size: var(--gt-fs-1);
+  font-variant-numeric: tabular-nums;
+}
 @media (max-width: 379px) {
   :is(.set-line, .set-columns).has-rir {
     --set-slot-w: 16px;
     --set-check-w: 44px;
+    --set-count-w: 44px;
+  }
+  :is(.set-line, .set-columns).has-rir:not(.load-prefix, .load-suffix) {
+    --set-load-w: 48px;
+  }
+  .set-line.has-rir .set-previous {
+    padding-left: 0;
   }
 }
 @media (max-width: 359px) {
