@@ -2098,6 +2098,7 @@ export const sv = {
   "pad.rirValue3": "3 reps kvar",
   "pad.rirValue4": "4 reps kvar",
   "pad.rirValue5": "5 eller fler, lätt",
+  "pad.rirTitle": "RIR = reps kvar i tanken",
   "pad.rirSlider": "RIR, reps kvar i tanken",
   "pad.rirMax": "max",
   "pad.rirEasy": "lätt",

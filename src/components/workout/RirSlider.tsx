@@ -73,6 +73,10 @@ export default function RirSlider({
   const valueText = t(RIR_VALUE_TEXT[shown ?? "unset"]);
   return (
     <div className="rir-slider">
+      {/* What RIR means, spelled out over the slider. */}
+      <p className="rir-title" aria-hidden="true">
+        {t("pad.rirTitle")}
+      </p>
       <div
         ref={track}
         className="rir-track"

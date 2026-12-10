@@ -2085,6 +2085,7 @@ export const en = {
   "pad.rirValue3": "3 reps left",
   "pad.rirValue4": "4 reps left",
   "pad.rirValue5": "5 or more, easy",
+  "pad.rirTitle": "RIR = reps in reserve",
   "pad.rirSlider": "RIR, reps in reserve",
   "pad.rirMax": "max",
   "pad.rirEasy": "easy",
