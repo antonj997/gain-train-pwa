@@ -52,7 +52,12 @@ import {
   rankedKindsLabel,
   type RecordKind,
 } from "@/data/record-rank";
-import { fillFrom, shortSetText, type FillSource } from "@/lib/set-target";
+import {
+  compactPrevious,
+  fillFrom,
+  shortSetText,
+  type FillSource,
+} from "@/lib/set-target";
 import {
   plannedPlaceholders,
   plannedSetChange,
@@ -486,7 +491,11 @@ function ExerciseCard({
       return shortSetText(result, result, weightUnit)
         .replace(/ · /g, "\u00a0·\u00a0")
         .replace(/(\d) s$/, "$1\u00a0s");
-    return keepTogether(labelSet(result, true, weightUnit), hold);
+    const label = labelSet(result, true, weightUnit);
+    // With the RIR column, Previous is down to about 38px at 390px: the
+    // number drops its unit (the load column's heading names it) so it
+    // reads as two short lines, "97,5" / "× 5".
+    return rirColumn ? compactPrevious(label) : keepTogether(label, hold);
   };
   // A tap on Previous fills the set in one go with what it shows: the next
   // set's target, else last time's result.

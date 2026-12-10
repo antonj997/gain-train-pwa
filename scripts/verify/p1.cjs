@@ -177,6 +177,30 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
     "the RIR box shows with gt-ask-rir",
     (await page.locator(".set-rir-box").count()) > 0,
   );
+  // Beside RIR, Previous is short ("97,5" / "× 5"): at most two lines.
+  const tall = await page.evaluate(() =>
+    [...document.querySelectorAll(".set-line.has-rir .set-previous")]
+      .filter((cell) => !cell.querySelector(".set-target"))
+      .filter((cell) => {
+        // The distinct line tops of its visible text (not the sr-only).
+        const tops = new Set();
+        const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+        for (let node; (node = walker.nextNode());) {
+          if (node.parentElement.closest(".sr-only")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const r of range.getClientRects()) tops.add(Math.round(r.top));
+        }
+        return tops.size > 2;
+      })
+      .map((cell) => cell.textContent),
+  );
+  check(
+    "beside RIR, Previous takes at most two lines",
+    !tall.length,
+    tall.join(" | "),
+  );
+  await shot("rir-rows");
   // The squat's first open set: its kg field opens the pad.
   const openRow = page.locator(".set-line:not(.is-done)").first();
   await openRow.locator('[data-pad-field="weight"]').click();
