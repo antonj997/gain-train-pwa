@@ -71,9 +71,8 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
     );
     check(
       "no Förslag filter chip",
-      (await page
-        .locator(".filter-chip", { hasText: "Förslag" })
-        .count()) === 0,
+      (await page.locator(".filter-chip", { hasText: "Förslag" }).count()) ===
+        0,
     );
     await page.keyboard.press("Escape");
     await settle(page);
@@ -132,6 +131,44 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
   await shot("set-sheet");
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
+
+  // ---- RIR per exercise: its ⋯ switches it on for that exercise alone
+  // while Settings has it off, and off again.
+  if (full) {
+    const firstCard = page.locator(".ex-card").first();
+    const rirSwitch = () =>
+      page.getByRole("switch", { name: /Fråga efter RIR/ });
+    await firstCard.getByRole("button", { name: /^Alternativ för/ }).click();
+    await rirSwitch().waitFor();
+    await settle(page);
+    await shot("exercise-menu-rir");
+    check(
+      "the exercise's ⋯ has a Fråga efter RIR switch, off by default",
+      (await rirSwitch().getAttribute("aria-checked")) === "false",
+    );
+    await rirSwitch().click();
+    await page.keyboard.press("Escape");
+    await settle(page, 600);
+    const boxes = await page.evaluate(() =>
+      [...document.querySelectorAll(".ex-card")].map(
+        (card) => card.querySelectorAll(".set-rir-box").length,
+      ),
+    );
+    check(
+      "switched on in one exercise's ⋯, only that exercise asks for RIR",
+      boxes[0] > 0 && boxes.slice(1).every((n) => n === 0),
+      boxes.join(","),
+    );
+    await firstCard.getByRole("button", { name: /^Alternativ för/ }).click();
+    await rirSwitch().waitFor();
+    await rirSwitch().click();
+    await page.keyboard.press("Escape");
+    await settle(page, 600);
+    check(
+      "switched off again, no exercise asks for RIR",
+      (await page.locator(".set-rir-box").count()) === 0,
+    );
+  }
 
   // ---- The pad: kg mode, then RIR mode, the same height ----
   await page.evaluate(() => localStorage.setItem("gt-ask-rir", "true"));

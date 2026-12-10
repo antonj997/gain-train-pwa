@@ -261,6 +261,11 @@ function Editor({
   // v6 §D5: each exercise's note, weight step and rest time.
   const exerciseSettings = useExerciseSettings();
   const { stepFor } = exerciseSettings;
+  const setAskRir = useCallback(
+    (exerciseId: string, on: boolean) =>
+      exerciseSettings.setAskRir(exerciseId, on, askRir),
+    [exerciseSettings, askRir],
+  );
   // v6 §D7: each exercise's rest: its own, else the timer's time or its tier.
   const musclesKey = Object.values(state.records)
     .filter((r) => r.kind === "exercise")
@@ -608,6 +613,14 @@ function Editor({
   );
   // The number pad of a live workout (NumberPad.tsx).
   const [padTarget, setPadTarget] = useState<PadTarget | null>(null);
+  // The pad asks for RIR when the exercise it types in does (its own choice
+  // in its ⋯, else Settings).
+  const padExercise = padTarget
+    ? w.exercises.find((ex) => ex.sets.some((s) => s.id === padTarget.setId))
+    : undefined;
+  const padAskRir = padExercise
+    ? exerciseSettings.askRirFor(padExercise.exerciseId, askRir)
+    : askRir;
   const padApi = useMemo(
     () => ({
       open: (setId: string, field: PadField) => {
@@ -835,7 +848,11 @@ function Editor({
               goalMark={
                 editing ? undefined : workoutGoals.marks.get(ex.exerciseId)
               }
-              askRir={!editing && askRir}
+              askRir={
+                !editing && exerciseSettings.askRirFor(ex.exerciseId, askRir)
+              }
+              rirChoice={exerciseSettings.askRirFor(ex.exerciseId, askRir)}
+              onAskRir={editing ? undefined : setAskRir}
               onChange={update}
               onReorderExercises={
                 w.exercises.length > 1 ? openReorder : undefined
@@ -933,7 +950,7 @@ function Editor({
             changeSet,
             targets: workoutGoals.targets,
             stepFor: exerciseSettings.stepFor,
-            askRir,
+            askRir: padAskRir,
           }}
         />
       )}

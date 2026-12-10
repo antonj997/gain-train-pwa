@@ -154,6 +154,10 @@ export type ExerciseCardProps = {
   deload?: boolean;
   /** After a set is checked, offer its reps in reserve for a few seconds. */
   askRir?: boolean;
+  /** Whether the exercise asks for RIR (its own choice, else Settings), for its ⋯. */
+  rirChoice?: boolean;
+  /** Its ⋯'s "Fråga efter RIR" switch; left out while a finished workout is edited. */
+  onAskRir?: (exerciseId: string, on: boolean) => void;
   /** Shows the rest chip at the left of the card's foot: a live workout. */
   restChip?: boolean;
   /**
@@ -270,6 +274,8 @@ function ExerciseCard({
   goalMark,
   deload = false,
   askRir = false,
+  rirChoice = false,
+  onAskRir,
   restChip = false,
   cardioFields: chosenFields,
   onCardioFields,
@@ -874,6 +880,12 @@ function ExerciseCard({
         onWeightStep={
           mode === "log" && !cardio && onWeightStep
             ? (step) => onWeightStep(ex.exerciseId, step)
+            : undefined
+        }
+        askRir={rirChoice}
+        onAskRir={
+          mode === "log" && !cardio && onAskRir
+            ? (on) => onAskRir(ex.exerciseId, on)
             : undefined
         }
         restHint={restLabel(restSeconds)}

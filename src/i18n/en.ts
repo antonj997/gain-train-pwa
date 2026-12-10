@@ -2138,6 +2138,7 @@ export const en = {
     "Reps go up to the top in every set, then the next weight step. A range here applies to the routine; otherwise the plan's applies.",
   "exercise.rangeClear": "Remove the range",
   "exercise.rangeDone": "Done",
+  "exercise.rirNote": "For this exercise only. The default is in Settings.",
   "exercise.stepTitle": "Weight step (kg)",
   "exercise.stepNote":
     "Defaults: barbell 2.5, dumbbell 2, machine 5, kettlebell 4. ±{step} in the exercise heading means the pad's − and + change the weight {step} kg. When every set reaches the top of the rep range, the weight goes up one step. With micro plates, choose 0.5 or 1.",

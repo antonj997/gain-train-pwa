@@ -6,10 +6,12 @@ import { useStableCallback } from "@/hooks/useStableCallback";
 import { libraryOf } from "@/data/exercises";
 import { equipmentLookup } from "@/data/progression";
 import {
+  askRirOf,
   exerciseNote,
   restOf,
   weightStepOf,
   withExerciseNote,
+  withAskRir,
   withRest,
   withWeightStep,
 } from "@/lib/exercise-settings";
@@ -17,7 +19,7 @@ import { t } from "@/i18n";
 
 /**
  * Each exercise's own settings from the synced library (v6 §D5): its note,
- * weight step and rest time, with its equipment for the step's default, and
+ * weight step, rest time and RIR choice, with its equipment for the step's default, and
  * ways to change them. The lookups keep their identity until a setting
  * changes, so memoised cards skip renders.
  */
@@ -32,6 +34,7 @@ export function useExerciseSettings() {
     library.exerciseNotes ?? {},
     library.weightSteps ?? {},
     library.restSeconds ?? {},
+    library.askRir ?? {},
   ]);
   // Equipment comes from the catalogue or your own exercises.
   const customKey = Object.values(state.records)
@@ -48,18 +51,24 @@ export function useExerciseSettings() {
     [customKey],
   );
   const lookups = useMemo(() => {
-    const [exerciseNotes, weightSteps, restSeconds] = JSON.parse(key) as [
+    const [exerciseNotes, weightSteps, restSeconds, askRir] = JSON.parse(
+      key,
+    ) as [
       Record<string, string>,
       Record<string, number>,
       Record<string, number>,
+      Record<string, boolean>,
     ];
-    const settings = { exerciseNotes, weightSteps, restSeconds };
+    const settings = { exerciseNotes, weightSteps, restSeconds, askRir };
     return {
       noteFor: (exerciseId: string) => exerciseNote(settings, exerciseId),
       stepFor: (exerciseId: string) =>
         weightStepOf(settings, exerciseId, equipmentFor(exerciseId)),
       /** The exercise's own rest (0 = off), or undefined: it follows the preference. */
       restFor: (exerciseId: string) => restOf(settings, exerciseId),
+      /** Whether the pad asks for the exercise's RIR; `fallback` is Settings'. */
+      askRirFor: (exerciseId: string, fallback: boolean) =>
+        askRirOf(settings, exerciseId, fallback),
     };
   }, [key, equipmentFor]);
   const save = (next: ReturnType<typeof libraryOf>) =>
@@ -83,5 +92,9 @@ export function useExerciseSettings() {
     (exerciseId: string, seconds: number | null) =>
       void save(withRest(latest.current, exerciseId, seconds)),
   );
-  return { ...lookups, equipmentFor, setNote, setStep, setRest };
+  const setAskRir = useStableCallback(
+    (exerciseId: string, on: boolean, fallback: boolean) =>
+      void save(withAskRir(latest.current, exerciseId, on, fallback)),
+  );
+  return { ...lookups, equipmentFor, setNote, setStep, setRest, setAskRir };
 }

@@ -2152,6 +2152,8 @@ export const sv = {
     "Reps upp till toppen i alla set, sedan nästa viktsteg. Ett intervall här gäller rutinen; annars gäller schemats.",
   "exercise.rangeClear": "Ta bort intervallet",
   "exercise.rangeDone": "Klar",
+  "exercise.rirNote":
+    "Bara för den här övningen. Standard väljs i Inställningar.",
   "exercise.stepTitle": "Viktsteg (kg)",
   "exercise.stepNote":
     "Förval: skivstång 2,5, hantel 2, maskin 5, kettlebell 4. ±{step} i övningshuvudet betyder att plattans − och + ändrar vikten {step} kg. När alla set når toppen av repintervallet går vikten upp ett steg. Har du mikroplattor, välj 0,5 eller 1.",

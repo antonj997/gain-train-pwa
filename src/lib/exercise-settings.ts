@@ -10,7 +10,9 @@ import { EXERCISE_NOTE_MAX, REST_MAX, type Library } from "../data/model";
  *   drop's −20 % rounding, the fatigue lowering, the targets and the "±2,5"
  *   in the heading; absent means the equipment's default;
  * - `restSeconds`: its own rest time, where 0 turns the timer off for it;
- *   absent means it follows the rest preference (preferences.ts).
+ *   absent means it follows the rest preference (preferences.ts);
+ * - `askRir`: whether the pad asks for its sets' RIR, where that differs
+ *   from "Fråga efter RIR" in Settings; absent means it follows Settings.
  *
  * Every helper keeps the other exercises' entries, and values a newer app
  * saved, as they are.
@@ -135,4 +137,32 @@ export function withRest(
     return { ...library, restSeconds: others };
   const value = Math.min(Math.max(Math.round(seconds), 0), REST_MAX);
   return { ...library, restSeconds: { ...others, [exerciseId]: value } };
+}
+
+/** Whether the pad asks for the exercise's RIR: its own choice, else Settings'. */
+export function askRirOf(
+  library: Pick<Library, "askRir">,
+  exerciseId: string,
+  fallback: boolean,
+): boolean {
+  const own_ = own(library.askRir, exerciseId);
+  return typeof own_ === "boolean" ? own_ : fallback;
+}
+
+/**
+ * The library with one exercise's RIR choice. Choosing what Settings says
+ * (`fallback`), or null, clears its own, so it follows Settings again.
+ */
+export function withAskRir(
+  library: Library,
+  exerciseId: string,
+  on: boolean | null,
+  fallback: boolean,
+): Library {
+  const others = without(library.askRir, exerciseId);
+  return {
+    ...library,
+    askRir:
+      on === null || on === fallback ? others : { ...others, [exerciseId]: on },
+  };
 }
