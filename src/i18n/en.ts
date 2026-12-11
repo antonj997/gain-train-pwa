@@ -786,6 +786,8 @@ export const en = {
   "routines.noMatch": "No routine matches your search.",
 
   // Exercise page
+  "exercise.infoOpen": "Show {name}",
+  "exercise.infoFullPage": "The full exercise page, with history and records",
   "exercise.eyebrow": "Exercise",
   "exercise.tabs": "Exercise section",
   "exercise.overview": "Overview",

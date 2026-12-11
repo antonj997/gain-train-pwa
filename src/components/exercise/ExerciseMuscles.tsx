@@ -37,6 +37,86 @@ function MuscleList({
 }
 
 /**
+ * An exercise's muscles in full: the large map with its key, and the main
+ * and helping muscles listed. `idPrefix` keeps the list headings' ids apart
+ * when two show at once.
+ */
+export function MuscleDetail({
+  muscles,
+  idPrefix,
+}: {
+  muscles: Muscles;
+  idPrefix: string;
+}) {
+  const { t } = useT();
+  const [figure] = useMapFigure();
+  const { fills, rank } = useMemo(() => exerciseMapFills(muscles), [muscles]);
+  const main = mainMuscles(muscles);
+  const helping = helpingMuscles(muscles);
+  const helpText = names(helping);
+  return (
+    <>
+      <div className="muscle-map">
+        <MuscleMap
+          fills={fills}
+          rank={rank}
+          figure={figure}
+          title={[
+            main.length ? `${t("muscles.main")}: ${names(main)}` : "",
+            helping.length ? `${t("muscles.helping")}: ${helpText}` : "",
+          ]
+            .filter(Boolean)
+            .join("; ")}
+        />
+        <MapLegend
+          items={[
+            {
+              key: "main",
+              colour: "var(--gt-map-main)",
+              label: t("muscle.legendMain"),
+            },
+            {
+              key: "help",
+              colour: "var(--gt-map-help)",
+              label: t("muscle.legendHelp"),
+            },
+            {
+              key: "off",
+              colour: "var(--gt-map-off)",
+              label: t("muscle.legendOff"),
+            },
+          ]}
+        />
+      </div>
+      <div className="muscle-groups">
+        {main.length > 0 && (
+          <MuscleList
+            id={`${idPrefix}-main`}
+            title={t("muscles.main")}
+            muscles={main}
+            level="main"
+          />
+        )}
+        {helping.length > 0 && (
+          <MuscleList
+            id={`${idPrefix}-help`}
+            title={t("muscles.helping")}
+            muscles={helping}
+            level="help"
+          />
+        )}
+      </div>
+    </>
+  );
+}
+
+/** "Övre bröst, främre axel, triceps": the first name as it is, the rest lower-cased. */
+const names = (list: readonly Muscle[]) =>
+  list
+    .map((m, i) => (i ? muscleLabel(m).toLocaleLowerCase() : muscleLabel(m)))
+    .join(", ");
+
+/**
  * The exercise page's muscles (v6 D2): a compact row with a 132px map, the
  * main muscles with a red dot and the helping ones with a pink dot, and
  * "Visa kartan", which opens the map large in a sheet with its key and the
@@ -69,11 +149,6 @@ export default function ExerciseMuscles({
         </Link>
       </section>
     ) : null;
-  // "Övre bröst, främre axel, triceps": the first name as it is, the rest lower-cased.
-  const names = (list: readonly Muscle[]) =>
-    list
-      .map((m, i) => (i ? muscleLabel(m).toLocaleLowerCase() : muscleLabel(m)))
-      .join(", ");
   const helpText = names(helping);
   return (
     <>
@@ -109,56 +184,7 @@ export default function ExerciseMuscles({
         title={t("muscles.title")}
         description={name}
       >
-        <div className="muscle-map">
-          <MuscleMap
-            fills={fills}
-            rank={rank}
-            figure={figure}
-            title={[
-              main.length ? `${t("muscles.main")}: ${names(main)}` : "",
-              helping.length ? `${t("muscles.helping")}: ${helpText}` : "",
-            ]
-              .filter(Boolean)
-              .join("; ")}
-          />
-          <MapLegend
-            items={[
-              {
-                key: "main",
-                colour: "var(--gt-map-main)",
-                label: t("muscle.legendMain"),
-              },
-              {
-                key: "help",
-                colour: "var(--gt-map-help)",
-                label: t("muscle.legendHelp"),
-              },
-              {
-                key: "off",
-                colour: "var(--gt-map-off)",
-                label: t("muscle.legendOff"),
-              },
-            ]}
-          />
-        </div>
-        <div className="muscle-groups">
-          {main.length > 0 && (
-            <MuscleList
-              id="exercise-muscles-main"
-              title={t("muscles.main")}
-              muscles={main}
-              level="main"
-            />
-          )}
-          {helping.length > 0 && (
-            <MuscleList
-              id="exercise-muscles-help"
-              title={t("muscles.helping")}
-              muscles={helping}
-              level="help"
-            />
-          )}
-        </div>
+        <MuscleDetail muscles={muscles} idPrefix="exercise-muscles" />
       </Sheet>
     </>
   );

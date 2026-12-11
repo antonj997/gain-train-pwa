@@ -72,6 +72,7 @@ import { usePageBack } from "@/hooks/usePageTransitions";
 import ExerciseCard from "@/components/ExerciseCard";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import ChangeExercisePicker from "@/components/workout/ChangeExercisePicker";
+import ExerciseInfoSheet from "@/components/workout/ExerciseInfoSheet";
 import ReorderExercisesSheet from "@/components/workout/ReorderExercisesSheet";
 import { reorderByIds } from "@/lib/exercise-order";
 import { notify } from "@/lib/message-store";
@@ -210,6 +211,8 @@ function Editor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [finish, setFinish] = useState(false);
+  // The exercise shown at a glance (its card's avatar), over the workout.
+  const [shownExercise, setShownExercise] = useState<string | null>(null);
   const [details, setDetails] = useState(() => !!startState?.details);
   const [discardChanges, setDiscardChanges] = useState(false);
   const [removeExercise, setRemoveExercise] = useState<Exercise | null>(null);
@@ -853,6 +856,7 @@ function Editor({
               }
               rirChoice={exerciseSettings.askRirFor(ex.exerciseId, askRir)}
               onAskRir={editing ? undefined : setAskRir}
+              onShowExercise={setShownExercise}
               onChange={update}
               onReorderExercises={
                 w.exercises.length > 1 ? openReorder : undefined
@@ -890,6 +894,11 @@ function Editor({
         currentId={reorderFrom}
         onSave={saveOrder}
         onClose={() => setReorderOpen(false)}
+      />
+      <ExerciseInfoSheet
+        exerciseId={shownExercise}
+        name={w.exercises.find((e) => e.exerciseId === shownExercise)?.name}
+        onClose={() => setShownExercise(null)}
       />
       <ChangeExercisePicker
         exercise={changing}

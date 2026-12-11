@@ -1082,6 +1082,22 @@
   gap: 10px;
   padding-left: var(--gt-space-1);
 }
+/* The avatar opens the exercise at a glance (ExerciseInfoSheet). */
+.ex-avatar-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--gt-motion);
+}
+.ex-avatar-btn:active {
+  transform: scale(0.94);
+}
 .ex-titles {
   flex: 1 1 auto;
   min-width: 0;
@@ -2394,4 +2410,15 @@
   .set-type-pick {
     animation: none;
   }
+}
+
+/* The exercise at a glance, over the workout. */
+.exercise-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gt-space-3);
+}
+.exercise-info-muscles h2 {
+  margin: 0 0 var(--gt-space-2);
+  font-size: var(--gt-fs-4);
 }
