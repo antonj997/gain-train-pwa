@@ -8,6 +8,7 @@ import {
 } from "./model";
 import { catalogueById } from "./catalogue";
 import { isDrop } from "./drops";
+import { estimateReps } from "./estimate";
 import { completedWorkouts, customExercises } from "./selectors";
 import { isCardioSet } from "../lib/cardio";
 import { daysBetween, shiftDate } from "../lib/dates";
@@ -145,7 +146,9 @@ export function estimateStartLoad(
       };
     let best: { set: WorkoutSet; date: string; e1rm: number } | null = null;
     for (const s of sets) {
-      const e1rm = s.set.weight! * (1 + Math.min(s.set.reps!, 12) / 30);
+      // Epley as everywhere else (estimate.ts): RIR counted, at most 10
+      // reps; a longer set counts as 10, an underestimate on the safe side.
+      const e1rm = s.set.weight! * (1 + (estimateReps(s.set) ?? 10) / 30);
       if (!best || e1rm > best.e1rm) best = { ...s, e1rm };
     }
     const raw = best!.e1rm / (1 + reps / 30);

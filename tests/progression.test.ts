@@ -430,3 +430,13 @@ test("the recent trend is the slope of each session's heaviest working set", () 
     null,
   );
 });
+
+test("the start load's e1RM counts RIR and at most 10 reps, as elsewhere", () => {
+  // 100 × 3 with 2 in reserve is a 5-rep max: 100 × (1 + 5/30) ≈ 116.7
+  // → 116.7 / (1 + 8/30) = 92.1 → 90.
+  const rir = [workout("2026-10-28", [set(100, 3, { rir: 2 })])];
+  assert.equal(
+    estimateStartLoad(rir, "builtin:bench-press", 8, "2026-11-04")?.kg,
+    90,
+  );
+});

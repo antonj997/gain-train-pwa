@@ -448,6 +448,43 @@
 .trend-point.is-selected {
   fill: var(--gt-accent);
 }
+/* Estimated 1RM: each session's own value, fainter than the line of
+   "Nuvarande 1RM" (TrendChart). */
+.trend-point.is-session:not(.is-selected) {
+  opacity: 0.45;
+}
+.trend-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gt-space-1) var(--gt-space-3);
+  margin: 0;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-1);
+}
+.trend-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.trend-key-line {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--gt-accent);
+}
+.trend-key-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--gt-accent);
+  opacity: 0.45;
+}
+.overview-estimate small {
+  display: block;
+  margin-top: 2px;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-1);
+}
 .trend-bar {
   fill: var(--gt-line-strong);
 }

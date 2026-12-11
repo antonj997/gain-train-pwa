@@ -188,6 +188,15 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
         (await info.locator(".overview-card").count()) > 0 &&
         (await info.getByRole("button", { name: /favorit/ }).count()) === 1,
     );
+    check(
+      "it shows Nuvarande 1RM (best of 30 days) and the chart's key",
+      /Nuvarande 1RM ≈ 114 kg/.test(
+        (await info.locator(".overview-estimate").textContent()) ?? "",
+      ) &&
+        (await info.locator(".trend-key").isVisible()) &&
+        (await info.locator(".trend-point.is-session").count()) > 0,
+      (await info.locator(".overview-estimate").textContent()) ?? "",
+    );
     await shot("exercise-info");
     const star = info.getByRole("button", { name: /favorit/ });
     const pressed = await star.getAttribute("aria-pressed");

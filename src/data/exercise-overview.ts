@@ -14,6 +14,7 @@ import {
 } from "./model";
 import { isDrop } from "./drops";
 import { estimate, loadEstimate } from "./estimate";
+import { bestInWindow, currentValue, isEasySet } from "./current-strength";
 import {
   exerciseSessions,
   recordsOf,
@@ -78,6 +79,12 @@ export type SessionSummary = {
   volume: number;
   /** The best estimated 1RM of the session, or null without one. */
   strength: Strength | null;
+  /**
+   * The best estimated 1RM of its sets not logged as easy (RIR 4 or more):
+   * what "Nuvarande 1RM" counts (current-strength.ts). Without RIR, the same
+   * as `strength`.
+   */
+  hardStrength: Strength | null;
 };
 
 export type Overview = {
@@ -155,11 +162,17 @@ function summarize(
   const counted = working.filter((set) => familyOf(set) === family);
   const counts = counted.map((set) => set.reps ?? 0);
   let strength: Strength | null = null;
+  let hardStrength: Strength | null = null;
   if (family !== "timed")
     for (const set of main) {
       const next = strengthOf(set, bodyWeightKg);
-      if (next && (!strength || next.whole > strength.whole + EPSILON))
-        strength = next;
+      if (!next) continue;
+      if (!strength || next.whole > strength.whole + EPSILON) strength = next;
+      if (
+        !isEasySet(set) &&
+        (!hardStrength || next.whole > hardStrength.whole + EPSILON)
+      )
+        hardStrength = next;
     }
   return {
     date: session.date,
@@ -178,6 +191,7 @@ function summarize(
       0,
     ),
     strength,
+    hardStrength,
   };
 }
 
@@ -363,6 +377,12 @@ export type ChartPoint = {
   value: number;
   /** The top set's reps (seconds), drawn as a bar under the line: Top set only. */
   bar: number | null;
+  /**
+   * Estimated 1RM only: "Nuvarande 1RM" on the session's day, the best of
+   * the 30 days to it (current-strength.ts), in the unit; the line follows it
+   * while the session's own value is a point. Null otherwise.
+   */
+  trend: number | null;
   session: SessionSummary;
 };
 
@@ -377,6 +397,7 @@ export function chartSeries(
   unit: WeightUnit = getWeightUnit(),
 ): ChartPoint[] {
   const points: ChartPoint[] = [];
+  const hard = strengthItems(sessions);
   for (const session of sessions) {
     let value: number | null = null;
     let bar: number | null = null;
@@ -396,11 +417,38 @@ export function chartSeries(
         date: session.date,
         value,
         bar,
+        trend: metric === "e1rm" ? currentOn(hard, session.date, unit) : null,
         session,
       });
   }
   return points;
 }
+
+/** Each session's best estimate that counts for "Nuvarande 1RM", as shown (kg). */
+const strengthItems = (sessions: readonly SessionSummary[]) =>
+  sessions.map((s) => ({
+    date: s.date,
+    value: s.hardStrength?.shown ?? null,
+  }));
+
+const currentOn = (
+  items: ReturnType<typeof strengthItems>,
+  date: string,
+  unit: WeightUnit,
+) => {
+  const found = bestInWindow(items, date);
+  return found ? weightTotal(found.value, unit) : null;
+};
+
+/**
+ * "Nuvarande 1RM" on `today`, as shown (kg): the best estimate of the last
+ * 30 days, leaving out sets logged as easy; without one, the last value
+ * known, marked stale with the day it was lifted (current-strength.ts).
+ */
+export const currentStrength = (
+  sessions: readonly SessionSummary[],
+  today: string,
+) => currentValue(strengthItems(sessions), today);
 
 /** The index of the best point: the highest value, then the most reps, then the latest. */
 export function bestPointIndex(points: readonly ChartPoint[]) {

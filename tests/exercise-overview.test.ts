@@ -7,6 +7,7 @@ import {
   axisLabel,
   bestPointIndex,
   chartSeries,
+  currentStrength,
   defaultMetric,
   deltaText,
   exerciseOverview,
@@ -472,4 +473,36 @@ test("Overview: Nu and Förra side by side, no session list, a row to Historik",
   } finally {
     cjs.setCurrentLanguage("en");
   }
+});
+
+test("the 1RM line follows the best of 30 days; easy sets do not count", () => {
+  const list = sessions(
+    ["2026-11-01", [kg(100, 5)]],
+    // A calm session without RIR: its own point dips, the line holds.
+    ["2026-11-08", [kg(90, 5)]],
+    // Heavier but logged easy (RIR 5+): not counted for the line.
+    ["2026-11-15", [kg(105, 5, { rir: 3, rirHigh: 5 })]],
+    ["2026-12-05", [kg(90, 5)]],
+  );
+  const overview = overviewOf(list);
+  const points = chartSeries(overview.sessions, "e1rm", "kg");
+  const round = (v: number | null) => (v === null ? null : Math.round(v));
+  assert.deepEqual(
+    points.map((p) => [round(p.value), round(p.trend)]),
+    [
+      [117, 117],
+      [105, 117],
+      // The easy set's own estimate (RIR counted, 10 reps) is its point.
+      [140, 117],
+      // 30 days after 1 Nov: only 90 × 5 counts now.
+      [105, 105],
+    ],
+  );
+  assert.equal(chartSeries(overview.sessions, "top", "kg")[0].trend, null);
+  const now = currentStrength(overview.sessions, "2026-12-10");
+  assert.equal(Math.round(now!.value), 105);
+  assert.equal(now!.stale, false);
+  const later = currentStrength(overview.sessions, "2027-03-01");
+  assert.equal(later!.stale, true);
+  assert.equal(later!.date, "2026-12-05");
 });

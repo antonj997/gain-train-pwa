@@ -22,6 +22,7 @@ import { validSet, type Goal, type Plan, type WorkoutSet } from "./model";
 import type { RecordDoc } from "./model";
 import { isDrop } from "./drops";
 import { isBodyLoad } from "./estimate";
+import { isEasySet } from "./current-strength";
 import { isDeloadWeek, phaseWeeks } from "./phase";
 import { completedWorkouts } from "./selectors";
 import { isCardioSet } from "../lib/cardio";
@@ -139,12 +140,17 @@ export function liftLog(
 /** A session's best set for strength: its day, strength, the set and its load. */
 export type StrengthPoint = GoalPoint & { set: WorkoutSet; load: number };
 
-/** The strength of each day's best set of 1–10 reps, oldest first. */
+/**
+ * The strength of each day's best set of 1–10 reps, oldest first. Sets
+ * logged as easy (RIR 4 or more) are left out, as for "Nuvarande 1RM".
+ */
 export function strengthSeries(log: Pick<LiftLog, "sets">): StrengthPoint[] {
   const best = new Map<string, StrengthPoint>();
   for (const { date, set, load } of log.sets) {
     const reps = set.reps ?? 0;
-    if (load === null || reps < 1 || reps > MAX_STRENGTH_REPS) continue;
+    // A set logged as easy (RIR 4 or more) says little about the max.
+    if (load === null || reps < 1 || reps > MAX_STRENGTH_REPS || isEasySet(set))
+      continue;
     const value = strength(load, reps);
     const top = best.get(date);
     if (!top || value > top.value) best.set(date, { date, value, set, load });
