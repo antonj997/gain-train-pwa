@@ -170,6 +170,44 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
     );
   }
 
+  // ---- The card's avatar opens the exercise at a glance over the workout:
+  // the muscle map, the latest result, the star; closing it stays put.
+  if (full) {
+    const before = page.url();
+    await page
+      .locator(".ex-card")
+      .first()
+      .getByRole("button", { name: /^Visa / })
+      .click();
+    const info = page.locator('[role="dialog"].exercise-info-sheet');
+    await info.waitFor();
+    await settle(page, 400);
+    check(
+      "the avatar opens the exercise with its muscle map and latest result",
+      (await info.locator(".muscle-map svg").count()) > 0 &&
+        (await info.locator(".overview-card").count()) > 0 &&
+        (await info.getByRole("button", { name: /favorit/ }).count()) === 1,
+    );
+    await shot("exercise-info");
+    const star = info.getByRole("button", { name: /favorit/ });
+    const pressed = await star.getAttribute("aria-pressed");
+    await star.click();
+    await settle(page, 300);
+    check(
+      "the star in it marks the exercise as a favourite",
+      (await star.getAttribute("aria-pressed")) !== pressed,
+    );
+    await star.click();
+    await page.keyboard.press("Escape");
+    await settle(page, 500);
+    check(
+      "closing it leaves you in the workout",
+      page.url() === before &&
+        (await page.locator(".exercise-info-sheet").count()) === 0 &&
+        (await page.locator(".ex-card").first().isVisible()),
+    );
+  }
+
   // ---- The pad: kg mode, then RIR mode, the same height ----
   await page.evaluate(() => localStorage.setItem("gt-ask-rir", "true"));
   await visit(`/workout/${MAIN}`);

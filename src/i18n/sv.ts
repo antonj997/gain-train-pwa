@@ -792,6 +792,8 @@ export const sv = {
   "routines.noMatch": "Ingen rutin matchar sökningen.",
 
   // Exercise page
+  "exercise.infoOpen": "Visa {name}",
+  "exercise.infoFullPage": "Hela övningssidan med historik och rekord",
   "exercise.eyebrow": "Övning",
   "exercise.tabs": "Övningsdel",
   "exercise.overview": "Översikt",

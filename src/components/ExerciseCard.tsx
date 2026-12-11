@@ -163,6 +163,8 @@ export type ExerciseCardProps = {
   rirChoice?: boolean;
   /** Its ⋯'s "Fråga efter RIR" switch; left out while a finished workout is edited. */
   onAskRir?: (exerciseId: string, on: boolean) => void;
+  /** Opens the exercise at a glance (ExerciseInfoSheet); the avatar is its button. */
+  onShowExercise?: (exerciseId: string) => void;
   /** Shows the rest chip at the left of the card's foot: a live workout. */
   restChip?: boolean;
   /**
@@ -281,6 +283,7 @@ function ExerciseCard({
   askRir = false,
   rirChoice = false,
   onAskRir,
+  onShowExercise,
   restChip = false,
   cardioFields: chosenFields,
   onCardioFields,
@@ -529,7 +532,19 @@ function ExerciseCard({
       data-unit={weightUnit}
     >
       <div className="ex-head">
-        <ExerciseAvatar exerciseId={ex.exerciseId} />
+        {onShowExercise ? (
+          <button
+            type="button"
+            className="ex-avatar-btn"
+            aria-haspopup="dialog"
+            aria-label={t("exercise.infoOpen", { name: exerciseName })}
+            onClick={() => onShowExercise(ex.exerciseId)}
+          >
+            <ExerciseAvatar exerciseId={ex.exerciseId} />
+          </button>
+        ) : (
+          <ExerciseAvatar exerciseId={ex.exerciseId} />
+        )}
         <div className="ex-titles">
           <div className="ex-title-row">
             <h2 id={headingId} className="ex-title">

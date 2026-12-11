@@ -328,10 +328,7 @@ export default function SortableSetList<T extends { id: string }>({
       setDragging(false);
       const target = cancelled ? held.from : held.target;
       const now =
-        held.clientY -
-        held.startY +
-        held.scroll.scrollTop -
-        held.startScroll;
+        held.clientY - held.startY + held.scroll.scrollTop - held.startScroll;
       const y = now - dropOffset(held.slots, held.from, target);
       setAnnouncement(
         cancelled

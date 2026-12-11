@@ -33,8 +33,8 @@ type Props = {
   stepFor?: (exerciseId: string) => number;
   /** The compact muscle map row (ExerciseMapRow), under Senast. */
   mapRow?: ReactNode;
-  /** Opens the History tab. */
-  onHistory: () => void;
+  /** Opens the History tab; without it there is no row to History. */
+  onHistory?: () => void;
 };
 
 const shortDate = (date: string) =>
@@ -209,15 +209,17 @@ export default function ExerciseOverview({
         </section>
       )}
 
-      <button type="button" className="history-link-row" onClick={onHistory}>
-        <span>
-          {t("overview.allInHistory", { name: name.toLocaleLowerCase() })}
-        </span>
-        <span className="history-link-end">
-          {t("overview.history")}
-          <ChevronRight size={16} aria-hidden="true" />
-        </span>
-      </button>
+      {onHistory && (
+        <button type="button" className="history-link-row" onClick={onHistory}>
+          <span>
+            {t("overview.allInHistory", { name: name.toLocaleLowerCase() })}
+          </span>
+          <span className="history-link-end">
+            {t("overview.history")}
+            <ChevronRight size={16} aria-hidden="true" />
+          </span>
+        </button>
+      )}
     </div>
   );
 }
