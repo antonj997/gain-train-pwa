@@ -68,7 +68,7 @@ import {
 import "@/styles/workout.css";
 // The module translator, not a hook: the workout page remounts on a new
 // language, and tests render this row with a minimal hook host.
-import { t } from "@/i18n";
+import { formatDecimal, t } from "@/i18n";
 
 // What a screen reader hears after the set's name, by the kind of load.
 const LOAD_NAMES = {
@@ -382,6 +382,10 @@ export default function SetLine({
       : typed && typed.kg === set.weight && typed.unit === unit
         ? typed.value
         : toUnit(set.weight, unit);
+  // A checked row's long load ("31,51", "102,5") would reach the "×" in the
+  // gap: it sits right in its field instead, clear of it.
+  const longDoneWeight =
+    set.done && shownWeight !== null && formatDecimal(shownWeight).length >= 5;
   const loadName = t(
     LOAD_NAMES[unit][
       marker === "plus" || marker === "minus" || marker === "kg"
@@ -495,6 +499,7 @@ export default function SetLine({
     cardio && "is-cardio",
     hold && !cardio && "has-hold",
     rirColumn && "has-rir",
+    longDoneWeight && !plainBodyweight && "has-long-load",
     set.done && "is-done",
     locked && "is-locked",
     drop && "is-drop",
@@ -759,7 +764,7 @@ export default function SetLine({
             </span>
           ) : (
             <div
-              className={`set-field${marker === "plus" || marker === "minus" ? " has-prefix" : ""}${marker === "kg" ? " has-suffix" : ""}`}
+              className={`set-field${marker === "plus" || marker === "minus" ? " has-prefix" : ""}${marker === "kg" ? " has-suffix" : ""}${longDoneWeight ? " is-long" : ""}`}
             >
               {(marker === "plus" || marker === "minus") && (
                 <span
