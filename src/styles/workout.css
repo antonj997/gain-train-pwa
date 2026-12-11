@@ -311,6 +311,14 @@
   border-color: transparent;
   background-color: transparent;
 }
+/* A long load (five characters or more) ends short of the "×": right in
+   its field, a little in from the edge, a step smaller so it fits. */
+.set-line.is-done .set-field.is-long input {
+  padding-right: 4px;
+  font-size: var(--gt-fs-3);
+  letter-spacing: -0.01em;
+  text-align: right;
+}
 .set-times {
   position: absolute;
   top: 0;
@@ -329,6 +337,11 @@
   .set-times {
     translate: calc(-50% - var(--gt-space-2) / 2) 0;
   }
+}
+/* Beside a long load the "×" moves just past the gap, midway between the
+   load's last digit and the reps. */
+.set-line.has-long-load .set-times {
+  translate: calc(-50% + 3px) 0;
 }
 .set-line.is-done .set-count.is-timed input {
   padding-right: var(--gt-space-2);

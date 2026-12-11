@@ -506,5 +506,48 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
     tone === "warmup",
     String(tone),
   );
+  // ---- A checked set's long load ("102,5") ends clear of the "×".
+  {
+    await visit(`/workout/${MAIN}`);
+    const row = page
+      .locator(".ex-card")
+      .first()
+      .locator(".set-line:not(.is-done)")
+      .first();
+    const input = row.locator('[data-pad-field="weight"]');
+    await input.click();
+    for (let i = 0; i < 4; i++) await page.keyboard.press("Backspace");
+    await page.keyboard.type("102,5");
+    await page.keyboard.press("Escape");
+    await settle(page, 300);
+    const id = await row.getAttribute("data-set-id");
+    await row.locator(".set-check").click();
+    await settle(page, 500);
+    const gap = await page
+      .locator(`.set-line[data-set-id="${id}"]`)
+      .evaluate((el) => {
+        const input = el.querySelector(".set-field.is-long input");
+        const times = el.querySelector(".set-times");
+        if (!input || !times) return null;
+        const ctx = document.createElement("canvas").getContext("2d");
+        const cs = getComputedStyle(input);
+        ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const width = ctx.measureText(input.value).width;
+        const box = input.getBoundingClientRect();
+        const inner = box.width - parseFloat(cs.paddingRight) - 2;
+        const textRight = box.right - 1 - parseFloat(cs.paddingRight);
+        const t = times.getBoundingClientRect();
+        return {
+          fits: width <= inner + 0.5,
+          clear: t.left + t.width / 2 - 4 - textRight,
+        };
+      });
+    check(
+      "a checked 102,5 fits its field and ends clear of the ×",
+      gap !== null && gap.fits && gap.clear >= 3,
+      JSON.stringify(gap),
+    );
+    await shot("long-load");
+  }
   // End where the common checks run once more: the workout screen.
 };
