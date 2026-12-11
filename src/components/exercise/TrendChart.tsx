@@ -75,7 +75,15 @@ export default function TrendChart({
 
   const combo = metric === "top";
   const height = TOP + PLOT + (combo ? 10 + BAR_LABEL + BAR : 8) + DATES;
-  const values = points.map((p) => p.value);
+  // Estimated 1RM: the line follows "Nuvarande 1RM" (the best of 30 days)
+  // and each session's own value is a fainter point, so a calm session shows
+  // as a dip in the points, not in the line.
+  const trended = metric === "e1rm" && points.some((p) => p.trend !== null);
+  const lineValue = (p: ChartPoint) =>
+    trended ? p.trend : (p.value as number | null);
+  const values = points.flatMap((p) =>
+    p.trend !== null && trended ? [p.value, p.trend] : [p.value],
+  );
   const min = Math.min(...values);
   const max = Math.max(...values);
   const flat = max - min < 1e-9;
@@ -94,9 +102,17 @@ export default function TrendChart({
   const y = (v: number) => TOP + (1 - (v - lo) / (hi - lo)) * PLOT;
   const thousands = metric === "volume" && volumeInThousands(points);
   const best = bestPointIndex(points);
-  const line = points.map(
-    (p, i) => `${x(i).toFixed(1)},${y(p.value).toFixed(1)}`,
-  );
+  // The line in runs: a session with no value for it (only easy sets in the
+  // 30 days before) breaks it.
+  const runs: string[][] = [];
+  points.forEach((p, i) => {
+    const v = lineValue(p);
+    if (v === null) return void runs.push([]);
+    if (!runs.length) runs.push([]);
+    runs[runs.length - 1].push(`${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+  });
+  const lines = runs.filter((run) => run.length > 0);
+  const line = lines.flat();
   const base = TOP + PLOT;
   const spacing = points.length > 1 ? inner / (points.length - 1) : inner;
   const barWidth = Math.max(3, Math.min(14, spacing * 0.5));
@@ -162,18 +178,21 @@ export default function TrendChart({
             </text>
           </g>
         ))}
-        {!combo && points.length > 1 && (
+        {!combo && !trended && points.length > 1 && (
           <polygon
             className="trend-area"
             aria-hidden="true"
             points={`${x(0)},${base} ${line.join(" ")} ${x(points.length - 1)},${base}`}
           />
         )}
-        <polyline
-          className="trend-line"
-          aria-hidden="true"
-          points={line.join(" ")}
-        />
+        {lines.map((run, i) => (
+          <polyline
+            key={i}
+            className="trend-line"
+            aria-hidden="true"
+            points={run.join(" ")}
+          />
+        ))}
         {combo && (
           <text
             className="trend-axis"
@@ -224,7 +243,8 @@ export default function TrendChart({
               className={
                 "trend-point" +
                 (i === selected ? " is-selected" : "") +
-                (i === best ? " is-best" : "")
+                (i === best ? " is-best" : "") +
+                (trended ? " is-session" : "")
               }
               cx={x(i)}
               cy={y(point.value)}

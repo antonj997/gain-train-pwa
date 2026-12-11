@@ -4,6 +4,7 @@ import type { RecordDoc } from "@/data/model";
 import type { ExerciseSession } from "@/data/exercise-records";
 import {
   chartSeries,
+  currentStrength,
   defaultMetric,
   nextTarget,
   pointCaption,
@@ -15,7 +16,12 @@ import {
 } from "@/data/exercise-overview";
 import { localizedDate } from "@/lib/dates";
 import { compareSessions, sessionBox } from "@/lib/session-compare";
-import { formatWeight, getWeightUnit, type WeightUnit } from "@/lib/units";
+import {
+  formatWeight,
+  getWeightUnit,
+  fromUnit,
+  type WeightUnit,
+} from "@/lib/units";
 import { t, type MessageKey } from "@/i18n";
 import TrendChart from "./TrendChart";
 
@@ -90,6 +96,7 @@ export default function ExerciseOverview({
   name,
   overview,
   records,
+  today,
   weightUnit,
   stepFor,
   mapRow,
@@ -115,11 +122,14 @@ export default function ExerciseOverview({
     [records, exerciseId, latest.top.id, unit, stepFor],
   );
   const chips = previous ? compareSessions(latest, previous, unit).chips : [];
-  const e1rm = latest.strength?.shown;
+  // "Nuvarande 1RM": the best of the last 30 days, not the last session's.
+  const current = useMemo(
+    () => currentStrength(overview.sessions, today),
+    [overview.sessions, today],
+  );
+  const currentText = current ? formatWeight(current.value, unit, 0) : null;
   const finalValue =
-    metric === "e1rm" && points.length
-      ? `≈ ${formatWeight(Math.round(points.at(-1)!.value), unit, 0)}`
-      : null;
+    metric === "e1rm" && currentText ? `≈ ${currentText}` : null;
 
   return (
     <div className="exercise-overview">
@@ -159,11 +169,15 @@ export default function ExerciseOverview({
             <strong>{targetText(target.target, target.last, unit)}</strong>
           </p>
         )}
-        {e1rm !== undefined && (
+        {current && currentText && (
           <p className="overview-estimate">
-            {t("overview.estimatedLine", {
-              value: formatWeight(Math.round(e1rm), unit, 0),
-            })}
+            {current.stale
+              ? t("overview.currentStale", {
+                  value: currentText,
+                  date: shortDate(current.date),
+                })
+              : t("overview.currentLine", { value: currentText })}
+            <small>{t("overview.currentNote")}</small>
           </p>
         )}
       </section>
@@ -202,9 +216,26 @@ export default function ExerciseOverview({
               count: points.length,
             })}
           />
+          {metric === "e1rm" && (
+            <p className="trend-key" aria-hidden="true">
+              <span>
+                <span className="trend-key-line" />
+                {t("overview.keyCurrent")}
+              </span>
+              <span>
+                <span className="trend-key-dot" />
+                {t("overview.keySession")}
+              </span>
+            </p>
+          )}
           <p className="trend-caption" aria-live="polite">
             <strong>{shortDate(point.date)}</strong> ·{" "}
             {pointCaption(point, kind, metric, unit)}
+            {metric === "e1rm" &&
+              point.trend !== null &&
+              ` · ${t("overview.captionCurrent", {
+                value: formatWeight(fromUnit(point.trend, unit), unit, 0),
+              })}`}
           </p>
         </section>
       )}

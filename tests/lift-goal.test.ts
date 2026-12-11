@@ -722,3 +722,21 @@ test("a goal target fills the weight, and the reps unless they are max", () => {
   );
   assert.deepEqual([filled.weight, filled.reps], [92.5, 7]);
 });
+
+test("a set logged as easy (RIR 4+) does not count for strength", () => {
+  const log = liftLog(
+    "builtin:bench-press",
+    [
+      workout("2026-10-01", [set(100, 5)]),
+      workout("2026-10-08", [set(110, 5, { rir: 3, rirHigh: 4 }), set(90, 5)]),
+    ],
+    null,
+  );
+  assert.deepEqual(
+    strengthSeries(log).map((p) => [p.date, p.set.weight]),
+    [
+      ["2026-10-01", 100],
+      ["2026-10-08", 90],
+    ],
+  );
+});

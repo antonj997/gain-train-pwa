@@ -2437,7 +2437,13 @@ export const en = {
   "overview.chip1rm": "1RM {change}",
   "overview.changes": "Change since last time",
   "overview.estimated": "Estimated 1RM",
-  "overview.estimatedLine": "Estimated 1RM ≈ {value}.",
+  "overview.currentLine": "Current 1RM ≈ {value}.",
+  "overview.currentStale": "Current 1RM ≈ {value} (last {date}).",
+  "overview.currentNote":
+    "The best estimate of the last 30 days. Sets with RIR 4 or more do not count.",
+  "overview.keyCurrent": "Current (best of 30 days)",
+  "overview.keySession": "Each session",
+  "overview.captionCurrent": "current {value}",
   "overview.curveSub": {
     one: "{count} session since {date}",
     other: "{count} sessions since {date}",

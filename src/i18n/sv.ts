@@ -2436,7 +2436,13 @@ export const sv = {
   "overview.chip1rm": "1RM {change}",
   "overview.changes": "Skillnad mot förra gången",
   "overview.estimated": "Uppskattat 1RM",
-  "overview.estimatedLine": "Uppskattat 1RM ≈ {value}.",
+  "overview.currentLine": "Nuvarande 1RM ≈ {value}.",
+  "overview.currentStale": "Nuvarande 1RM ≈ {value} (senast {date}).",
+  "overview.currentNote":
+    "Bästa uppskattningen de senaste 30 dagarna. Set med RIR 4 eller mer räknas inte.",
+  "overview.keyCurrent": "Nuvarande (bästa 30 dagar)",
+  "overview.keySession": "Varje pass",
+  "overview.captionCurrent": "nuvarande {value}",
   "overview.curveSub": {
     one: "{count} pass sedan {date}",
     other: "{count} pass sedan {date}",
