@@ -552,7 +552,7 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
       };
       return [...document.querySelectorAll(".set-line.is-done")]
         .map((row) => {
-          const load = row.querySelector('[data-pad-field="weight"]');
+          const load = row.querySelector(".set-load:not(.has-suffix) input");
           const reps = row.querySelector(".set-count:not(.is-timed) input");
           const mark = row.querySelector(".set-count > .set-times");
           if (!load || !reps || !mark) return null;

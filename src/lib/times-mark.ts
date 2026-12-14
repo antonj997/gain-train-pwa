@@ -58,8 +58,7 @@ export function placeTimesMark(row: HTMLElement) {
   const mark = count?.querySelector<HTMLElement>(":scope > .set-times");
   const reps = count?.querySelector("input");
   const load =
-    row.querySelector('[data-pad-field="weight"]')?.closest(".set-field") ??
-    row.querySelector(".set-bodyweight, .set-noload");
+    row.querySelector(".set-load, .set-bodyweight, .set-noload");
   if (!count || !mark || !reps || !load) return;
   const box = count.getBoundingClientRect();
   if (!box.width) return;

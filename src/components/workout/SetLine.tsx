@@ -783,7 +783,7 @@ export default function SetLine({
             </span>
           ) : (
             <div
-              className={`set-field${marker === "plus" || marker === "minus" ? " has-prefix" : ""}${marker === "kg" ? " has-suffix" : ""}${longDoneWeight ? " is-long" : ""}`}
+              className={`set-field set-load${marker === "plus" || marker === "minus" ? " has-prefix" : ""}${marker === "kg" ? " has-suffix" : ""}${longDoneWeight ? " is-long" : ""}`}
             >
               {(marker === "plus" || marker === "minus") && (
                 <span
