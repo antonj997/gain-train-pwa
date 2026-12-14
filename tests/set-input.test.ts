@@ -297,3 +297,47 @@ test('text kept beside a value (the number pad\'s "87,") is no fault; text with 
   assert.equal(validSet(broken), false);
   assert.ok(getSetIssues(broken).weight);
 });
+
+test("a finger that moves up or down on an open field scrolls the page: the value never steps and the pad does not open", () => {
+  const host = input();
+  let taps = 0;
+  const steps: number[] = [];
+  const selection = createSetInputSelection(
+    () => 0,
+    undefined,
+    () => ({ tap: () => taps++, step: (total) => steps.push(total) }),
+  );
+  const touch = (x: number, y: number) => ({
+    ...host.event(x, y),
+    pointerType: "touch",
+  });
+  selection.onPointerDown(touch(10, 200));
+  for (let y = 190; y >= 40; y -= 10) selection.onPointerMove(touch(10, y));
+  selection.onPointerUp(touch(10, 40));
+  assert.deepEqual(steps, []);
+  assert.equal(taps, 0);
+  assert.equal(host.captures.size, 0);
+  // The next touch is a plain tap again.
+  selection.onPointerDown(touch(10, 200));
+  selection.onPointerUp(touch(10, 200));
+  assert.equal(taps, 1);
+});
+
+test("a mouse drag up or down on an open field still steps the value", () => {
+  const host = input();
+  const steps: number[] = [];
+  const selection = createSetInputSelection(
+    () => 0,
+    undefined,
+    () => ({ step: (total) => steps.push(total) }),
+  );
+  const mouse = (x: number, y: number) => ({
+    ...host.event(x, y),
+    pointerType: "mouse",
+  });
+  selection.onPointerDown(mouse(10, 200));
+  selection.onPointerMove(mouse(10, 186));
+  selection.onPointerMove(mouse(10, 172));
+  selection.onPointerUp(mouse(10, 172));
+  assert.deepEqual(steps, [1, 2]);
+});

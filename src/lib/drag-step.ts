@@ -1,6 +1,7 @@
 /**
- * A press on a set's load or reps field that moves up or down steps the value
- * (the number pad's ±2.5 kg or ±1 rep) without opening the pad. Pure, so it
+ * A mouse or pen press on a set's load or reps field that moves up or down
+ * steps the value (the number pad's ±2.5 kg or ±1 rep) without opening the
+ * pad. A finger doing the same scrolls the page (set-input.ts). Pure, so it
  * is tested; set-input.ts reads the pointer.
  */
 

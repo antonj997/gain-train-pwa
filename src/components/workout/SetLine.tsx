@@ -439,8 +439,9 @@ export default function SetLine({
   };
 
   // The live workout's number pad: a tap on the load or reps opens it there
-  // (on a touch screen it replaces the phone's keyboard), and a drag up or
-  // down on the field steps the value without it, one tick per step.
+  // (on a touch screen it replaces the phone's keyboard). With a mouse or a
+  // pen, a drag up or down on the field steps the value without it; a finger
+  // moving up or down scrolls the page instead (set-input.ts).
   const pad = useContext(NumberPadContext);
   const padded = pad && mode === "log" && !locked ? padFields(set) : [];
   const stepping = useRef<{ value: number | null } | null>(null);
