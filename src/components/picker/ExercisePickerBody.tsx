@@ -8,7 +8,20 @@ import {
   useState,
   type MutableRefObject,
 } from "react";
-import { Search, Plus, X } from "lucide-react";
+import { Search, Plus, X, ChevronDown } from "lucide-react";
+import MusclePicker from "@/components/library/MusclePicker";
+import EquipmentIcon from "@/components/muscles/EquipmentIcon";
+import MuscleIcon from "@/components/muscles/MuscleIcon";
+import Segmented from "@/components/ui/Segmented";
+import { customIconOf, customMuscles } from "@/data/exercise-muscles";
+import {
+  CUSTOM_EQUIPMENT,
+  equipmentOf,
+  withDerivedCategory,
+  type CustomEquipment,
+} from "@/lib/custom-exercise";
+import { categoryTone } from "@/lib/exercise-icon";
+import { equipmentLabel } from "@/lib/catalogue-labels";
 import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useData } from "@/contexts/useData";
 import { catalogue, categories } from "@/data/catalogue";
@@ -107,6 +120,10 @@ function pickerGroups<
   ].filter((group) => group.items.length);
 }
 
+/** "Hantel": an equipment name as a chip label. */
+const capital = (text: string) =>
+  text.charAt(0).toLocaleUpperCase() + text.slice(1);
+
 /** The picker's content: search, filters, the list and "New exercise". Mounted only while open. */
 export default function ExercisePickerBody({
   onClose,
@@ -128,8 +145,25 @@ export default function ExercisePickerBody({
     parseCustomDraft,
   );
   const pending = creationDraft.value;
-  const name = pending?.data.name ?? "";
-  const category = pending?.data.category ?? "Other";
+  const draftData: CustomExercise = pending?.data ?? {
+    name: "",
+    category: "Other",
+    note: "",
+    favourite: false,
+  };
+  const name = draftData.name;
+  const category = draftData.category;
+  const equipment = equipmentOf(draftData);
+  const icon = customIconOf(draftData);
+  const bodyIcon = icon === "body";
+  // Equipment also picks the icon, unless the icon is the muscle figure.
+  const chooseEquipment = (kind: CustomEquipment) =>
+    updateDraft({ equipment: kind, icon: bodyIcon ? "body" : kind });
+  // "Avancerat" (muscles and a note) starts open when the draft has them.
+  const [advanced, setAdvanced] = useState(
+    () => pending?.data.muscles !== undefined || !!pending?.data.note?.trim(),
+  );
+  const advancedId = useId();
   const updateDraft = (change: Partial<CustomExercise>) =>
     creationDraft.replace({
       id: pending?.id ?? crypto.randomUUID(),
@@ -256,10 +290,11 @@ export default function ExercisePickerBody({
     try {
       const id = pending?.id ?? crypto.randomUUID();
       await save(id, "exercise", {
+        ...draftData,
         name: name.trim(),
-        category,
-        note: "",
-        favourite: false,
+        equipment,
+        icon,
+        note: draftData.note.trim(),
       });
       onAdd([{ id, name: name.trim(), category }]);
       creationDraft.replace(null);
@@ -297,17 +332,30 @@ export default function ExercisePickerBody({
         </DialogTitle>
       </DialogHeader>
       {creating ? (
-        <div className="stack">
-          <label>
+        <div className="stack picker-create-form">
+          <label className="editor-name">
             {t("picker.exerciseName")}
-            <input
-              // A touch screen would open the keyboard before the form shows.
-              autoFocus={!coarsePointer()}
-              value={name}
-              onChange={(e) => updateDraft({ name: e.target.value })}
-              maxLength={100}
-              aria-describedby={twin ? "picker-name-twin" : undefined}
-            />
+            <span className="editor-name-row">
+              <span
+                className="ex-avatar"
+                data-tone={categoryTone(category)}
+                aria-hidden="true"
+              >
+                {bodyIcon ? (
+                  <MuscleIcon muscles={customMuscles(draftData)} size={34} />
+                ) : (
+                  <EquipmentIcon kind={equipment} size={24} />
+                )}
+              </span>
+              <input
+                // A touch screen would open the keyboard before the form shows.
+                autoFocus={!coarsePointer()}
+                value={name}
+                onChange={(e) => updateDraft({ name: e.target.value })}
+                maxLength={100}
+                aria-describedby={twin ? "picker-name-twin" : undefined}
+              />
+            </span>
           </label>
           {twin && (
             <p id="picker-name-twin" className="field-warning" role="status">
@@ -316,19 +364,91 @@ export default function ExercisePickerBody({
               })}
             </p>
           )}
-          <label>
-            {t("facet.category")}
-            <select
-              value={category}
-              onChange={(e) => updateDraft({ category: e.target.value })}
+          <div className="plan-field">
+            <span className="group-title" id="picker-equipment">
+              {t("editor.equipment")}
+            </span>
+            <div
+              className="facet-chips equipment-chips"
+              role="group"
+              aria-labelledby="picker-equipment"
             >
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {categoryLabel(c)}
-                </option>
+              {CUSTOM_EQUIPMENT.map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  className="filter-chip equipment-chip"
+                  aria-pressed={equipment === kind}
+                  onClick={() => chooseEquipment(kind)}
+                >
+                  <EquipmentIcon kind={kind} size={20} />
+                  {capital(equipmentLabel(kind))}
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </div>
+          <div className="plan-field">
+            <span className="group-title">{t("picker.icon")}</span>
+            <Segmented<"equipment" | "body">
+              label={t("picker.icon")}
+              value={bodyIcon ? "body" : "equipment"}
+              options={[
+                { value: "equipment", label: t("picker.iconEquipment") },
+                { value: "body", label: t("picker.iconMuscles") },
+              ]}
+              onChange={(value) =>
+                updateDraft({ icon: value === "body" ? "body" : equipment })
+              }
+            />
+          </div>
+          {/* Chosen muscles give the category (shown in Avancerat). */}
+          {draftData.muscles === undefined && (
+            <label>
+              {t("facet.category")}
+              <select
+                value={category}
+                onChange={(e) => updateDraft({ category: e.target.value })}
+              >
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {categoryLabel(c)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button
+            type="button"
+            className="picker-advanced-toggle"
+            aria-expanded={advanced}
+            aria-controls={advancedId}
+            onClick={() => setAdvanced((open) => !open)}
+          >
+            <span>
+              <span className="picker-advanced-title">
+                {t("picker.advanced")}
+              </span>
+              <span className="row-sub">{t("picker.advancedHint")}</span>
+            </span>
+            <ChevronDown size={20} aria-hidden="true" />
+          </button>
+          {advanced && (
+            <div id={advancedId} className="stack picker-advanced">
+              <MusclePicker
+                data={draftData}
+                onChange={(next) => updateDraft(withDerivedCategory(next))}
+              />
+              <label>
+                {t("editor.noteOptional")}
+                <textarea
+                  value={draftData.note}
+                  maxLength={1000}
+                  placeholder={t("editor.notePlaceholder")}
+                  onChange={(e) => updateDraft({ note: e.target.value })}
+                />
+              </label>
+            </div>
+          )}
           <button
             className="btn-primary"
             onClick={() => void create()}
