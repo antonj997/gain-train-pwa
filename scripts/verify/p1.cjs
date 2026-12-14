@@ -532,29 +532,48 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
     const id = await row.getAttribute("data-set-id");
     await row.locator(".set-check").click();
     await settle(page, 500);
-    const gap = await page
-      .locator(`.set-line[data-set-id="${id}"]`)
-      .evaluate((el) => {
-        const input = el.querySelector(".set-field.is-long input");
-        const times = el.querySelector(".set-times");
-        if (!input || !times) return null;
-        const ctx = document.createElement("canvas").getContext("2d");
+    // Every checked row: the "×" midway between the load's last character
+    // and the reps' first, the long 102,5 included.
+    const offsets = await page.evaluate(() => {
+      const ctx = document.createElement("canvas").getContext("2d");
+      const text = (input) => {
         const cs = getComputedStyle(input);
-        ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-        const width = ctx.measureText(input.value).width;
-        const box = input.getBoundingClientRect();
-        const inner = box.width - parseFloat(cs.paddingRight) - 2;
-        const textRight = box.right - 1 - parseFloat(cs.paddingRight);
-        const t = times.getBoundingClientRect();
-        return {
-          fits: width <= inner + 0.5,
-          clear: t.left + t.width / 2 - 4 - textRight,
-        };
-      });
+        ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const w = ctx.measureText(input.value).width;
+        const r = input.getBoundingClientRect();
+        const l =
+          r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
+        const rr =
+          r.right -
+          parseFloat(cs.borderRightWidth) -
+          parseFloat(cs.paddingRight);
+        const m = (l + rr) / 2;
+        return { left: m - w / 2, right: m + w / 2, fits: w <= rr - l + 0.5 };
+      };
+      return [...document.querySelectorAll(".set-line.is-done")]
+        .map((row) => {
+          const load = row.querySelector('[data-pad-field="weight"]');
+          const reps = row.querySelector(".set-count:not(.is-timed) input");
+          const mark = row.querySelector(".set-count > .set-times");
+          if (!load || !reps || !mark) return null;
+          const a = text(load);
+          const b = text(reps);
+          const t = mark.getBoundingClientRect();
+          return {
+            value: load.value,
+            fits: a.fits,
+            off:
+              Math.round((t.left + t.width / 2 - (a.right + b.left) / 2) * 10) /
+              10,
+          };
+        })
+        .filter(Boolean);
+    });
     check(
-      "a checked 102,5 fits its field and ends clear of the ×",
-      gap !== null && gap.fits && gap.clear >= 3,
-      JSON.stringify(gap),
+      "every checked row's × sits midway between load and reps (102,5 too)",
+      offsets.some((o) => o.value === "102,5") &&
+        offsets.every((o) => o.fits && Math.abs(o.off) <= 1.5),
+      JSON.stringify(offsets),
     );
     await shot("long-load");
   }

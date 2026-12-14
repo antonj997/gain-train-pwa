@@ -9,6 +9,7 @@ import {
 import { type WorkoutSet, validSet } from "@/data/model";
 import { isDrop, type SetBadgeInfo } from "@/data/drops";
 import { getSetIssues } from "@/lib/workout-editor";
+import { placeTimesMark } from "@/lib/times-mark";
 import { bodyWeightForSet } from "@/lib/set-editing";
 import { hasExtraWeight } from "@/lib/set-load";
 import {
@@ -382,8 +383,8 @@ export default function SetLine({
       : typed && typed.kg === set.weight && typed.unit === unit
         ? typed.value
         : toUnit(set.weight, unit);
-  // A checked row's long load ("31,51", "102,5") would reach the "×" in the
-  // gap: it sits right in its field instead, clear of it.
+  // A checked row's long load ("31,51", "102,5") is a step smaller, so it
+  // fits its field with room for the "×".
   const longDoneWeight =
     set.done && shownWeight !== null && formatDecimal(shownWeight).length >= 5;
   const loadName = t(
@@ -499,7 +500,6 @@ export default function SetLine({
     cardio && "is-cardio",
     hold && !cardio && "has-hold",
     rirColumn && "has-rir",
-    longDoneWeight && !plainBodyweight && "has-long-load",
     set.done && "is-done",
     locked && "is-locked",
     drop && "is-drop",
@@ -605,6 +605,25 @@ export default function SetLine({
       )}
     </div>
   );
+  // A checked row's "×" sits midway between the load and the reps, however
+  // long the numbers are: measured once drawn, and again when the row's
+  // width or the font changes.
+  const timesKey = set.done ? `${shownWeight}|${set.reps}|${marker}` : null;
+  useLayoutEffect(() => {
+    const element = row.current;
+    if (timesKey === null || !element) return;
+    const place = () => placeTimesMark(element);
+    place();
+    let live = true;
+    void document.fonts?.ready.then(() => live && place());
+    if (typeof ResizeObserver === "undefined") return () => void (live = false);
+    const observer = new ResizeObserver(place);
+    observer.observe(element);
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
+  }, [timesKey]);
   return (
     <div
       ref={row}
