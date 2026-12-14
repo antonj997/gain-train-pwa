@@ -576,6 +576,72 @@ module.exports = async ({ page, width, theme, check, shot, visit, common }) => {
       JSON.stringify(offsets),
     );
     await shot("long-load");
+
+    // ---- Skapa övning in the workout: equipment, icon and Avancerat ----
+    await page.getByRole("button", { name: "Lägg till övning" }).last().click();
+    await page.waitForSelector(".picker-dialog");
+    await page
+      .locator('.picker-dialog input[type="search"]')
+      .fill("Bicepscurl kabel");
+    await page.locator(".picker-create").first().click();
+    await page.locator(".equipment-chip", { hasText: "Kabel" }).click();
+    check(
+      "Skapa övning offers the seven equipment chips and the icon choice",
+      (await page.locator(".picker-create-form .equipment-chip").count()) ===
+        7 &&
+        (await page
+          .locator(".picker-create-form [role='radio']", {
+            hasText: "Muskler",
+          })
+          .count()) === 1,
+    );
+    await page.locator(".picker-advanced-toggle").click();
+    await page
+      .getByRole("radiogroup", { name: "Armar" })
+      .getByRole("radio", { name: "Mycket" })
+      .click();
+    await page.locator(".picker-advanced textarea").fill("Rak stång");
+    await settle(page, 300);
+    await common("Passet · Skapa övning");
+    await shot("create-exercise");
+    await page.getByRole("button", { name: "Skapa och lägg till" }).click();
+    await settle(page, 600);
+    const created = await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const open = indexedDB.open("gain-train-v2", 1);
+          open.onsuccess = () => {
+            const all = open.result
+              .transaction("accounts")
+              .objectStore("accounts")
+              .getAll();
+            all.onsuccess = () =>
+              resolve(
+                Object.values(all.result[0].records)
+                  .filter(
+                    (r) =>
+                      r.kind === "exercise" &&
+                      r.payload.name === "Bicepscurl kabel",
+                  )
+                  .map((r) => r.payload),
+              );
+          };
+        }),
+    );
+    const made = created[0];
+    check(
+      "the exercise made in the workout keeps its equipment, muscles, category and note, and is added",
+      created.length === 1 &&
+        made.equipment === "cable" &&
+        made.icon === "cable" &&
+        made.category === "Arms" &&
+        Object.keys(made.muscles ?? {}).length > 0 &&
+        made.note === "Rak stång" &&
+        (await page
+          .locator(".ex-card", { hasText: "Bicepscurl kabel" })
+          .count()) === 1,
+      JSON.stringify(made),
+    );
   }
   // End where the common checks run once more: the workout screen.
 };
