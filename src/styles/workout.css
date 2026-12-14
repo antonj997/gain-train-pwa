@@ -296,7 +296,8 @@
   overflow: hidden;
   white-space: nowrap;
   caret-color: var(--gt-accent);
-  touch-action: none;
+  /* A finger moving up or down scrolls the page (set-input.ts). */
+  touch-action: pan-y;
 }
 /* A checked field is read-only: a drag that starts on it scrolls the page. */
 .set-line .set-field input[readonly] {

@@ -189,6 +189,8 @@ export function createSetInputSelection(
     /** Undecided, a drag that steps the value, or a text selection. */
     mode: "pending" | "step" | "select";
     steps: number;
+    /** A finger: a move up or down is the page scrolling, never a step. */
+    touch: boolean;
   } | null = null;
   let suppressClick = false;
   // A locked field's gesture: scrolling comes first, so it is only watched,
@@ -254,6 +256,7 @@ export function createSetInputSelection(
         anchor: pointAt(input, event.clientX),
         mode: "pending",
         steps: 0,
+        touch: event.pointerType === "touch",
       };
       capturePointer(input, event.pointerId);
     },
@@ -269,6 +272,16 @@ export function createSetInputSelection(
             ? "pending"
             : "select";
         if (intent === "pending") return;
+        if (intent === "step" && gesture.touch) {
+          // Scrolling the workout with a finger that landed on a field must
+          // not change it (a set's weight or reps changed under the thumb,
+          // and the weight carried to the sets below): the browser scrolls
+          // (touch-action: pan-y), and the press is neither a step nor a tap.
+          const active = gesture;
+          gesture = null;
+          releasePointer(active.input, active.pointerId);
+          return;
+        }
         gesture.mode = intent;
         if (intent === "step") handlers.stepStart?.();
       }
