@@ -31,10 +31,18 @@ test("viewportMetrics: a keyboard lifts the bottom edge and reads as open while 
   assert.equal(m.bottom, 296);
   assert.equal(m.height, 508);
   assert.equal(m.keyboardOpen, true);
-  assert.equal(
-    viewportMetrics(844, { height: 508, offsetTop: 40, scale: 1 }, false)
-      .keyboardOpen,
-    false,
+});
+
+test("viewportMetrics: with no keyboard field focused, a stale reading is ignored", () => {
+  // iPhone (iOS 26) can keep the keyboard's offset and height after it
+  // closes; the workout's dock and number pad must stay on the screen.
+  assert.deepEqual(
+    viewportMetrics(844, { height: 508, offsetTop: 40, scale: 1 }, false),
+    { height: 844, top: 0, bottom: 0, keyboardOpen: false },
+  );
+  assert.deepEqual(
+    viewportMetrics(844, { height: 844, offsetTop: 300, scale: 1 }, false),
+    { height: 844, top: 0, bottom: 0, keyboardOpen: false },
   );
 });
 
