@@ -5,6 +5,7 @@ import { favouriteIds, ownExercises } from "../data/exercises";
 import { labelSet, type RecordDoc } from "../data/model";
 import type { WeightUnit } from "./units";
 import { completedWorkouts } from "../data/selectors";
+import { recordList } from "../data/shared-records";
 import {
   matchesFacets,
   searchExercises,
@@ -60,7 +61,7 @@ export function libraryExercises(
       if (!lastDates.has(ex.exerciseId))
         lastDates.set(ex.exerciseId, r.payload.date);
   const bests = new Map(
-    progressFor(Object.values(records)).map((item) => [
+    progressFor(recordList(records)).map((item) => [
       item.id,
       labelSet(exerciseStats(item).best.set, false, unitFor?.(item.id)),
     ]),

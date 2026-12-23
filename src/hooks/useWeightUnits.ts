@@ -23,7 +23,10 @@ export function useWeightUnits() {
   const { state, saveLibrary } = useData();
   const { account } = useAuth();
   const [{ weightUnit: defaultUnit }] = useTrainingPreferences();
-  const library = libraryOf(state.records, account);
+  const library = useMemo(
+    () => libraryOf(state.records, account),
+    [state.records, account],
+  );
   // The records change with every autosave; the units rarely do.
   const key = JSON.stringify(
     Object.entries(weightUnitOverrides(library)).sort(([a], [b]) =>

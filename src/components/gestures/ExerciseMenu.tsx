@@ -1,3 +1,4 @@
+import { recordList } from "@/data/shared-records";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -79,7 +80,7 @@ export function useExerciseMenu({
     if (running)
       navigate(workoutPath(running.id), { state: { add: [target] } });
     else {
-      const records = Object.values(state.records);
+      const records = recordList(state.records);
       const base = newWorkout(records);
       const withExercise = addExercises(
         base,

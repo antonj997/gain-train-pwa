@@ -16,6 +16,7 @@
 //   "Ikon", the muscle note); saving it opens its log form.
 // - Library: the Sport chip lists the sports only; `/library?new=routine`
 //   opens a new routine.
+// - Finishing a running workout that holds one sport shows the reward.
 // - Kalender: a day with two workouts shows a mark in its 12 px square, no
 //   number.
 const PLAN = "/library/plan/00000000-0000-4000-8000-000000000001";
@@ -379,6 +380,79 @@ module.exports = async ({ page, check, shot, visit, common }) => {
   );
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
+
+  // ---- A running workout with one checked sport, finished: the reward
+  // shows, and the page under it does not turn into the sport form.
+  const running = "00000000-0000-4000-8000-000000009100";
+  await page.evaluate(
+    (id) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open("gain-train-v2");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction("accounts", "readwrite");
+          const store = tx.objectStore("accounts");
+          const read = store.get("phone");
+          read.onsuccess = () => {
+            read.result.records[id] = {
+              id,
+              kind: "workout",
+              revision: 0,
+              localVersion: 1,
+              dirty: true,
+              deleted: false,
+              payload: {
+                schemaVersion: 2,
+                name: "",
+                date: new Date().toLocaleDateString("sv-SE"),
+                duration: null,
+                startedAt: Date.now() - 3_600_000,
+                createdAt: Date.now() - 3_600_000,
+                status: "draft",
+                exercises: [
+                  {
+                    id: "00000000-0000-4000-8000-000000009101",
+                    exerciseId: "builtin:padel",
+                    name: "Padel",
+                    sets: [
+                      {
+                        id: "00000000-0000-4000-8000-000000009102",
+                        reps: null,
+                        weight: null,
+                        load: "weight",
+                        measure: "cardio",
+                        section: "working",
+                        done: true,
+                        durationSec: 3600,
+                      },
+                    ],
+                  },
+                ],
+              },
+            };
+            store.put(read.result, "phone");
+          };
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    running,
+  );
+  await visit(`/workout/${running}`);
+  await page.getByRole("button", { name: "Avsluta", exact: true }).click();
+  await page.waitForTimeout(400);
+  await dialog(page).getByRole("button", { name: "Spara passet" }).click();
+  await page.waitForTimeout(1200);
+  const reward = await text(page, '[role="dialog"]');
+  check(
+    "Passet: finishing a workout with one sport shows the reward",
+    /Passet sparat/.test(reward) &&
+      !/Redigera Padel/.test(await text(page, "main")),
+    reward.slice(0, 200),
+  );
 
   // End on Framsteg for the harness's last common checks.
   await visit("/progress");

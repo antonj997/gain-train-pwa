@@ -12,6 +12,7 @@ import { periodRangeLabel, planSinceLine } from "@/lib/history-caption";
 import { plannedFor } from "@/data/plans";
 import { phaseWeek } from "@/data/phase";
 import {
+  historyScope,
   historyWeeks,
   upcomingPlanned,
   weekTitle,
@@ -24,24 +25,18 @@ import { summarize } from "@/data/summary";
 import PeriodSummary from "@/components/history/PeriodSummary";
 import { useTrainingPreferences } from "@/hooks/useTrainingPreferences";
 import { localizedDate } from "@/lib/dates";
-import { countLabel, durationLabel } from "@/lib/labels";
+import { countLabel } from "@/lib/labels";
 import { errorMessage } from "@/lib/errors";
 import { notify, offerUndo } from "@/lib/message-store";
-import { interleave } from "@/lib/messages";
 import { useMessageState } from "@/hooks/useMessages";
-import UndoPlaceholder from "@/components/messages/UndoPlaceholder";
 import { completedWorkouts } from "@/data/selectors";
-import {
-  isSportWorkout,
-  nonSportSetCount,
-  sportIdsLookup,
-  sportLine,
-} from "@/data/sport";
+import { nonSportSetCount, sportIdsLookup } from "@/data/sport";
 import { useCardioFields } from "@/hooks/useCardioFields";
-import ExerciseAvatar from "@/components/items/ExerciseAvatar";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { weekStart } from "@/lib/dates";
-import { useMemo, useRef, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
+import HistoryWeekBox from "@/components/history/HistoryWeekBox";
+import { useStableCallback } from "@/hooks/useStableCallback";
 import { Link, useSearchParams } from "react-router-dom";
 import { useStartWorkout } from "@/hooks/useStartWorkout";
 import { usePlanned } from "@/hooks/usePlanned";
@@ -52,10 +47,7 @@ import {
   ChevronDown,
   MoreHorizontal,
   Search,
-  Repeat2,
-  Trash2,
 } from "lucide-react";
-import Swipeable from "@/components/gestures/Swipeable";
 import PlanCard from "@/components/calendar/PlanCard";
 import { usePlanDaySheet } from "@/hooks/usePlanDaySheet";
 import { canEditDay } from "@/data/plan-moves";
@@ -63,24 +55,15 @@ import { useData } from "@/contexts/useData";
 import { today, type WorkoutRecord } from "@/data/model";
 import PageHeader from "@/components/PageHeader";
 import WorkoutRow from "@/components/items/WorkoutRow";
-import RecordPill from "@/components/items/RecordPill";
 import Sheet from "@/components/ui/Sheet";
 import {
-  RECORD_KINDS,
-  rankedKindsText,
   rankedRecords,
   recordBadges,
-  recordBadgeText,
-  type RecordBadge as RecordBadgeInfo,
   type RecordKind,
 } from "@/data/record-rank";
 import { t } from "@/i18n";
 import { workoutTitle } from "@/lib/workout-name";
-import MotionList from "@/components/motion/MotionList";
-import { exerciseDisplayName } from "@/lib/exercise-name";
 
-/** The undo placeholders of one week's box. */
-const historyScope = (week: string) => `history:${week}`;
 /** The plan card's Undo slot, for a planned day skipped from this tab. */
 const PLAN_SCOPE = "calendar:plan";
 
@@ -125,6 +108,16 @@ export default function History() {
   );
   // Planned days ahead open Train's day sheet to move or skip them.
   const days = usePlanDaySheet({ day: now, undoScope: PLAN_SCOPE });
+  const { plans, open: openDay, openDate } = days;
+  const dayEdit = useMemo(
+    () => ({
+      can: (date: string) => plannedDay(date) && canEditDay(plans, date, now),
+      title: (date: string) => planned(date)?.title ?? "",
+      open: openDay,
+      openDate,
+    }),
+    [plannedDay, planned, plans, now, openDay, openDate],
+  );
   const maxMonth = calendarMonthLimit(days.plans, now);
   // "Styrkeblock: 13 pass sedan 19 okt" under the compact grid (C1).
   const runningPlan = plannedFor(days.plans, now)?.plan ?? null;
@@ -136,11 +129,24 @@ export default function History() {
       )
     : null;
   // One record per exercise per workout, strongest first; one badge per workout.
-  const prs = useMemo(() => rankedRecords(records), [records]);
+  const prs = useMemo(() => rankedRecords(state.records), [state.records]);
   const bests = useMemo(() => recordBadges(prs), [prs]);
+  // Each workout's kinds, for its badge's words.
+  const topKinds = useMemo(() => {
+    const found = new Map<string, Set<RecordKind>>();
+    for (const pr of prs) {
+      const kinds = found.get(pr.workoutId);
+      if (kinds) kinds.add(pr.top);
+      else found.set(pr.workoutId, new Set([pr.top]));
+    }
+    return found;
+  }, [prs]);
   const [{ weightUnit }] = useTrainingPreferences();
   const period = historyCalendarBounds(calendar, now);
-  const filtered = filterBySelection(records, calendar, now);
+  const filtered = useMemo(
+    () => filterBySelection(records, calendar, now),
+    [records, calendar, now],
+  );
   // A period of more than a day gets its own heading and totals.
   const selection = historySelection(calendar);
   const chosenPeriod =
@@ -171,15 +177,20 @@ export default function History() {
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   const [showOlder, setShowOlder] = useState(false);
-  const recordsOf = (id: string) =>
-    prs.filter((pr) => pr.workoutId === id).length;
-  const listed = historyWeeks(
-    filtered,
-    now,
-    runningPlan,
-    query,
-    recordsOf,
-    isSportId,
+  // The field shows each letter at once; the list follows when there is time.
+  const listQuery = useDeferredValue(query);
+  const planStart = runningPlan?.startDate;
+  const listed = useMemo(
+    () =>
+      historyWeeks(
+        filtered,
+        now,
+        planStart === undefined ? null : { startDate: planStart },
+        listQuery,
+        (id) => bests.get(id)?.count ?? 0,
+        isSportId,
+      ),
+    [filtered, now, planStart, listQuery, bests, isSportId],
   );
   // A chosen period shows all its weeks open.
   const open = (week: HistoryWeek) =>
@@ -258,113 +269,31 @@ export default function History() {
   const inMonth = records.filter(
     (r) => r.payload.date.slice(0, 7) === calendar.month,
   ).length;
-  const renderWeek = ({
-    key: week,
-    label,
-    summary,
-    beforePlan,
-    items,
-  }: HistoryWeek) => (
-    <section key={week} aria-label={label}>
-      <h2 className="group-title history-week-title">
-        <span>
-          {label}
-          {beforePlan && ` · ${t("history.beforePlan")}`}
-        </span>
-        <span className="history-week-sum">
-          {[
-            countLabel(summary.workouts, "workout"),
-            countLabel(summary.sets, "set"),
-            summary.records > 0 &&
-              t("history.recordCount", { count: summary.records }),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </span>
-      </h2>
-      <MotionList className="grouped">
-        {interleave(
-          items,
-          undos.filter((u) => u.scope === historyScope(week)),
-        ).map((slot) => {
-          if (slot.kind === "undo")
-            return (
-              <UndoPlaceholder key={`u${slot.entry.id}`} entry={slot.entry} />
-            );
-          const r = slot.item;
-          const w = r.payload;
-          // A sport-only workout reads "1 h 30 min · 12 km" (§D13).
-          const sport = isSportWorkout(w, isSportId);
-          const meta = (
-            sport
-              ? [
-                  w.date === now ? t("common.todayCap") : null,
-                  sportLine(w, (id) => fieldsFor(id).distanceUnit),
-                ]
-              : [
-                  w.date === now ? t("common.todayCap") : null,
-                  w.duration !== null ? durationLabel(w.duration) : null,
-                  countLabel(nonSportSetCount(w, isSportId), "set"),
-                  w.exercises
-                    .slice(0, 2)
-                    .map((ex) => exerciseDisplayName(ex.exerciseId, ex.name))
-                    .join(", ") || null,
-                ]
-          )
-            .filter(Boolean)
-            .join(" · ");
-          return (
-            <Swipeable
-              key={r.id}
-              className="swipe-row"
-              actions={[
-                {
-                  key: "repeat",
-                  label: t("swipe.repeat"),
-                  icon: <Repeat2 size={18} aria-hidden="true" />,
-                  onSelect: () => {
-                    if (!busy && !workoutStart.busy)
-                      void workoutStart.repeat(w);
-                  },
-                },
-                {
-                  key: "delete",
-                  label: t("swipe.delete"),
-                  icon: <Trash2 size={18} aria-hidden="true" />,
-                  tone: "danger",
-                  onSelect: () => void removeWorkout(r),
-                },
-              ]}
-            >
-              <WorkoutRow
-                date={w.date}
-                selected={calendar.selectedDate === w.date}
-                title={workoutTitle(w.name)}
-                meta={meta}
-                avatar={
-                  sport ? (
-                    <ExerciseAvatar exerciseId={w.exercises[0].exerciseId} />
-                  ) : undefined
-                }
-                badge={
-                  bests.has(r.id) ? (
-                    <RecordBadge
-                      badge={bests.get(r.id)!}
-                      kinds={RECORD_KINDS.filter((kind) =>
-                        prs.some(
-                          (pr) => pr.workoutId === r.id && pr.top === kind,
-                        ),
-                      )}
-                    />
-                  ) : undefined
-                }
-                onClick={() => setParams({ workout: r.id })}
-              />
-            </Swipeable>
-          );
-        })}
-      </MotionList>
-    </section>
+  const openWorkout = useStableCallback((id: string) =>
+    setParams({ workout: id }),
+  );
+  const repeatWorkout = useStableCallback((r: WorkoutRecord) => {
+    if (!busy && !workoutStart.busy) void workoutStart.repeat(r.payload);
+  });
+  const deleteWorkout = useStableCallback(
+    (r: WorkoutRecord) => void removeWorkout(r),
+  );
+  const renderWeek = (week: HistoryWeek) => (
+    <HistoryWeekBox
+      key={week.key}
+      week={week}
+      now={now}
+      query={listQuery}
+      undos={undos}
+      selectedDate={calendar.selectedDate}
+      bests={bests}
+      topKinds={topKinds}
+      isSportId={isSportId}
+      fieldsFor={fieldsFor}
+      onOpen={openWorkout}
+      onRepeat={repeatWorkout}
+      onDelete={deleteWorkout}
+    />
   );
   const openWeeks = weekGroups.filter((week) => !week.older);
   const olderWeeks = weekGroups.filter((week) => week.older);
@@ -440,12 +369,7 @@ export default function History() {
         now={now}
         records={records}
         planned={plannedDay}
-        edit={{
-          can: (date) => plannedDay(date) && canEditDay(days.plans, date, now),
-          title: (date) => planned(date)?.title ?? "",
-          open: days.open,
-          openDate: days.openDate,
-        }}
+        edit={dayEdit}
         maxMonth={maxMonth}
         onChange={setCalendar}
         picking={picking}
@@ -664,27 +588,5 @@ export default function History() {
         onConfirm={() => void remove()}
       />
     </div>
-  );
-}
-
-/** A workout row's one record badge: "2 records", muted when only estimates. */
-function RecordBadge({
-  badge,
-  kinds,
-}: {
-  badge: RecordBadgeInfo;
-  kinds: RecordKind[];
-}) {
-  const text = recordBadgeText(badge);
-  return (
-    <span title={rankedKindsText(kinds)}>
-      <RecordPill small quiet={badge.quiet}>
-        {text}
-        <span className="sr-only">
-          {": "}
-          {badge.quiet ? t("records.countQuiet") : rankedKindsText(kinds)}
-        </span>
-      </RecordPill>
-    </span>
   );
 }

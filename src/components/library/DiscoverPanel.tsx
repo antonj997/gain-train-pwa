@@ -1,3 +1,4 @@
+import { recordList } from "@/data/shared-records";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronRight, Info, Search } from "lucide-react";
@@ -299,7 +300,7 @@ export default function DiscoverPanel({
       };
       // Not one of your routines: the workout keeps no routine id.
       const { routineId: _routineId, ...workout } = newWorkout(
-        Object.values(state.records),
+        recordList(state.records),
         { routine: record },
       );
       setPreviewId(null);

@@ -1,3 +1,4 @@
+import { recordList } from "@/data/shared-records";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { History, Plus } from "lucide-react";
@@ -72,7 +73,7 @@ export default function Home() {
   // ⋯ and on the done card.
   const logSport = useLogSport();
   const start = (past = false, routine?: RoutineRecord) =>
-    requestStart(newWorkout(Object.values(state.records), { routine, past }));
+    requestStart(newWorkout(recordList(state.records), { routine, past }));
   // The home-screen shortcut resumes a running workout instead of replacing it.
   useEffect(() => {
     if (params.get("start") !== "workout" || handledShortcut.current) return;
@@ -110,7 +111,7 @@ export default function Home() {
   const startWithSuggestions = (categories: string[], title: string) =>
     void requestStart(
       {
-        ...newWorkout(Object.values(state.records)),
+        ...newWorkout(recordList(state.records)),
         name: autoWorkoutName({ name: "", exercises: [] }, { plan: title }),
       },
       categories,

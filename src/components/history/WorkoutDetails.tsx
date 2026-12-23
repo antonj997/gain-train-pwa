@@ -1,3 +1,4 @@
+import { recordList } from "@/data/shared-records";
 import ExerciseAvatar from "@/components/items/ExerciseAvatar";
 import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
@@ -72,9 +73,7 @@ export default function WorkoutDetails({
   const previous = useMemo(() => {
     const current = completedWorkouts(state.records).find((r) => r.id === id);
     return current
-      ? lastSessions(
-          priorWorkouts(Object.values(state.records), current, w.date),
-        )
+      ? lastSessions(priorWorkouts(recordList(state.records), current, w.date))
       : new Map();
   }, [state.records, id, w.date]);
   const totals = summarize([w], 1, w.date);

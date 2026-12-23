@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { RecordDoc, WorkoutSet } from "../src/data/model";
+import {
+  emptyState,
+  newSet,
+  type RecordDoc,
+  type WorkoutSet,
+} from "../src/data/model";
+import { shareRecords } from "../src/data/shared-records";
 import {
   liveRankedRecords,
   quietRecord,
@@ -308,4 +314,58 @@ test("no e1RM record for a set an earlier or better one matched on weight and re
     "heaviest",
     "e1rm",
   ]);
+});
+
+test("a live workout holds the records History gives it once finished", () => {
+  // Pseudo-random logs: many ties, same-day workouts and edited old ones.
+  let seed = 7;
+  const next = (n: number) =>
+    (seed = (seed * 1103515245 + 12345) % 2147483648) % n;
+  for (let round = 0; round < 60; round++) {
+    const log: Record<string, RecordDoc> = {};
+    for (let i = 0; i < 12; i++) {
+      const date = `2026-09-${String(1 + next(9)).padStart(2, "0")}`;
+      log[`w${i}`] = {
+        id: `w${i}`,
+        kind: "workout",
+        revision: 1,
+        localVersion: 1,
+        deleted: next(10) === 0,
+        dirty: false,
+        payload: {
+          name: "Random",
+          date,
+          duration: null,
+          startedAt: null,
+          completedAt: Date.parse(date) + next(3),
+          status: "completed",
+          exercises: ["a", "b"].map((exerciseId) => ({
+            id: `${i}${exerciseId}`,
+            exerciseId,
+            name: `${exerciseId}${next(3)}`,
+            sets: Array.from({ length: 1 + next(4) }, (_, n) => ({
+              ...newSet(),
+              id: `${i}${exerciseId}${n}`,
+              done: next(8) > 0,
+              section: next(6) ? ("working" as const) : ("warmup" as const),
+              load: next(4) ? ("weight" as const) : ("bodyweight" as const),
+              weight: 40 + 2.5 * next(8),
+              reps: 1 + next(14),
+            })),
+          })),
+        },
+      } as RecordDoc;
+    }
+    const { records } = shareRecords(emptyState(), {
+      ...emptyState(),
+      records: log,
+    });
+    const id = `w${next(12)}`;
+    const record = records[id];
+    if (record.kind !== "workout" || record.deleted) continue;
+    assert.deepEqual(
+      liveRankedRecords(records, { id, payload: record.payload }),
+      rankedRecords(records).filter((event) => event.workoutId === id),
+    );
+  }
 });

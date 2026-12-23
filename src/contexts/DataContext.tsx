@@ -7,10 +7,16 @@ import {
   type ReactNode,
 } from "react";
 import { useAuth } from "./useAuth";
-import { DataContext, type Data } from "./useData";
+import {
+  DataContext,
+  SyncStatusContext,
+  type Data,
+  type SyncStatus,
+} from "./useData";
 import { readAccount, transact } from "@/data/database";
 import {
   emptyState,
+  today,
   validate,
   RecordValidationError,
   type LocalState,
@@ -32,12 +38,15 @@ import {
   restoreRemovedWorkout,
   WorkoutInProgressError,
 } from "@/data/workout-start";
+import { shareRecords } from "@/data/shared-records";
 import { useSyncLoop } from "@/hooks/useSyncLoop";
 import { PHONE_ACCOUNT } from "@/lib/auth-account";
 import { staleDraftKeys } from "@/lib/drafts";
 import { local, storedKeys } from "@/lib/storage";
 import { notifyOtherTabs, onOtherTabChange } from "@/lib/tab-sync";
 import { t } from "@/i18n";
+
+const DAY_CHECK_MS = 30_000;
 
 type Failure = {
   /** Shown when the device write fails for a reason other than validation. */
@@ -60,7 +69,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [account]);
   const reload = useCallback(async () => {
     const s = await readAccount(account);
-    if (activeAccount.current === account) setState(s);
+    if (activeAccount.current === account)
+      setState((shown) => shareRecords(shown, s));
   }, [account]);
   useEffect(() => {
     let active = true;
@@ -70,7 +80,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     readAccount(account)
       .then((s) => {
         if (!active) return;
-        setState(s);
+        setState((shown) => shareRecords(shown, s));
         setReady(true);
         for (const key of staleDraftKeys(storedKeys(), account, s.records))
           local.removeItem(key);
@@ -85,6 +95,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [account]);
+  // Left open past midnight: a new state renders every screen on the new day.
+  useEffect(() => {
+    let day = today();
+    const timer = setInterval(() => {
+      if (today() === day) return;
+      day = today();
+      setState((shown) => ({ ...shown }));
+    }, DAY_CHECK_MS);
+    return () => clearInterval(timer);
+  }, []);
   const { sync, scheduleSync, syncing, online, syncHealth } = useSyncLoop({
     account,
     user,
@@ -107,7 +127,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       try {
         const next = await write();
         if (activeAccount.current === account) {
-          setState(next);
+          setState((shown) => shareRecords(shown, next));
           setError("");
         }
         notifyOtherTabs();
@@ -224,23 +244,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
       state,
       ready: ready && authReady,
       error,
-      syncing,
       online,
-      syncHealth,
       sync,
       ...actions,
     }),
-    [
-      state,
-      ready,
-      authReady,
-      error,
-      syncing,
-      online,
-      syncHealth,
-      sync,
-      actions,
-    ],
+    [state, ready, authReady, error, online, sync, actions],
   );
-  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
+  const syncStatus = useMemo<SyncStatus>(
+    () => ({ syncing, syncHealth }),
+    [syncing, syncHealth],
+  );
+  return (
+    <DataContext.Provider value={value}>
+      <SyncStatusContext.Provider value={syncStatus}>
+        {children}
+      </SyncStatusContext.Provider>
+    </DataContext.Provider>
+  );
 }

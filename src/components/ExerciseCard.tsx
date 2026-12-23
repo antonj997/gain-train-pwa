@@ -28,6 +28,7 @@ import {
   otherSectionBadges,
   removeSetOrDrop,
   setBadge,
+  type SetBadgeInfo,
 } from "@/data/drops";
 import {
   appendSet,
@@ -85,6 +86,7 @@ import {
 import { useKeepAboveSheet } from "@/hooks/useKeepAboveSheet";
 import { useStableCallback } from "@/hooks/useStableCallback";
 import SetLine from "@/components/workout/SetLine";
+import type { SectionOption } from "@/components/workout/SetBadge";
 import { NumberPadContext } from "@/components/workout/number-pad-context";
 import { padFields } from "@/lib/number-pad";
 import { padFieldUnder } from "@/components/workout/pad-hit";
@@ -248,17 +250,28 @@ const recordLabel = (kinds: readonly RecordKind[] | undefined) =>
 const quietMark = (kinds: readonly RecordKind[] | undefined) =>
   !!kinds?.length && quietRecord(kinds);
 
+const sameBadge = (a: SetBadgeInfo, b: SetBadgeInfo) =>
+  a.text === b.text &&
+  a.tone === b.tone &&
+  a.label === b.label &&
+  a.title === b.title &&
+  a.name === b.name;
+const sameOptions = (a: SectionOption[], b: SectionOption[]) =>
+  a.length === b.length &&
+  a.every(
+    (option, i) =>
+      option.section === b[i].section && sameBadge(option.badge, b[i].badge),
+  );
+
 /** SetLine skips a render when nothing it shows changed; its callbacks are stable. */
 const SetLineMemo = memo(SetLine, (a, b) => {
   for (const key of Object.keys(b) as (keyof typeof b)[])
-    if (key !== "badge" && a[key] !== b[key]) return false;
+    if (key !== "badge" && key !== "typeOptions" && a[key] !== b[key])
+      return false;
   return (
     Object.keys(a).length === Object.keys(b).length &&
-    a.badge.text === b.badge.text &&
-    a.badge.tone === b.badge.tone &&
-    a.badge.label === b.badge.label &&
-    a.badge.title === b.badge.title &&
-    a.badge.name === b.badge.name
+    sameBadge(a.badge, b.badge) &&
+    sameOptions(a.typeOptions ?? [], b.typeOptions ?? [])
   );
 });
 
@@ -373,6 +386,11 @@ function ExerciseCard({
     const now = next.find((s) => s.id === setId);
     if (was && !was.done && now?.done) onSetDone?.(ex.id);
   });
+  // The type slid to from the held badge.
+  const pickSection = useStableCallback(
+    (setId: string, section: WorkoutSet["section"]) =>
+      changeSets(changeSection(sets, setId, section, { allowDone: true })),
+  );
   // Swipe left on a set (or Delete in its sheet) removes it with its drops.
   const deleteSet = useStableCallback((setId: string) =>
     changeSets(removeSetOrDrop(sets, setId)),
@@ -714,11 +732,7 @@ function ExerciseCard({
             badge={setBadge(sets, i)}
             // Hold the badge, slide to a type, let go (checked sets too).
             typeOptions={otherSectionBadges(sets, i)}
-            onPickSection={(setId, section) =>
-              changeSets(
-                changeSection(sets, setId, section, { allowDone: true }),
-              )
-            }
+            onPickSection={pickSection}
             previous={previousOf(i)}
             improved={improved?.has(s.id) ?? false}
             record={recordLabel(records?.get(s.id))}

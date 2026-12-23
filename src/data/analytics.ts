@@ -1,6 +1,7 @@
 import { type RecordDoc, type WorkoutSet, validSet } from "./model";
 import { isDrop } from "./drops";
 import { completedWorkouts } from "./selectors";
+import { perLog } from "./shared-records";
 import { hasExtraWeight } from "../lib/set-load";
 import { cardioTotals, isCardioSet, type CardioTotals } from "../lib/cardio";
 import { estimate, isBodyLoad, loadEstimate } from "./estimate";
@@ -36,6 +37,18 @@ export function progressFor(
   records: RecordDoc[],
   bodyWeightKg: number | null = null,
 ) {
+  const kept = progressOf(records);
+  let progress = kept.get(bodyWeightKg);
+  if (!progress)
+    kept.set(bodyWeightKg, (progress = workOutProgress(records, bodyWeightKg)));
+  return progress;
+}
+/** Per log, the progress worked out for each bodyweight. */
+const progressOf = perLog(
+  () => new Map<number | null, ReturnType<typeof workOutProgress>>(),
+);
+
+function workOutProgress(records: RecordDoc[], bodyWeightKg: number | null) {
   const withBody = (s: WorkoutSet) =>
     bodyWeightKg && isBodyLoad(s) && !s.bodyWeightKg
       ? { ...s, bodyWeightKg }

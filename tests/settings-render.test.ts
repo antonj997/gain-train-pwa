@@ -74,12 +74,12 @@ async function renderSettings({
     "@/contexts/useData": {
       useData: () => ({
         state: { records: {}, outbox: [], cursor: 0 },
-        syncing: false,
         error: null,
         online: true,
         failures: [],
         retry: () => {},
       }),
+      useSyncStatus: () => ({ syncing: false }),
     },
     "@/contexts/useProfile": {
       useProfile: () => ({ bodyWeightKg: null, status: "idle" }),

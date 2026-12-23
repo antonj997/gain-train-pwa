@@ -152,29 +152,37 @@ export async function syncAccount(
   }
 }
 
+/** The next changed record the server has not refused, or undefined. */
+const nextToSend = (s: LocalState) =>
+  Object.values(s.records).find((r) => r.dirty && !r.conflict && !r.syncError);
+
 async function run(
   account: string,
   transport: Transport,
   changed: () => void,
   active: () => boolean,
 ) {
+  // Every transaction reads and writes the whole log, and most syncs (every 30
+  // seconds) have nothing to send: one read tells, and the rest is skipped.
+  let known: LocalState | undefined = await readAccount(account);
   // Records the server refused only for being newer than it are tried again
   // once per sync, so they go through as soon as the server is updated.
-  await transact(account, (s) => {
-    for (const record of Object.values(s.records))
-      if (record.retryOnSync) {
-        delete record.syncError;
-        delete record.retryOnSync;
-      }
-  });
-  for (let i = 0; i < 100 && active(); i++) {
+  if (Object.values(known.records).some((record) => record.retryOnSync))
+    known = await transact(account, (s) => {
+      for (const record of Object.values(s.records))
+        if (record.retryOnSync) {
+          delete record.syncError;
+          delete record.retryOnSync;
+        }
+    });
+  const waiting = known.outbox.length > 0 || !!nextToSend(known);
+  if (waiting) known = undefined;
+  for (let i = 0; waiting && i < 100 && active(); i++) {
     let op: Operation | undefined;
     await transact(account, (s) => {
       op = s.outbox[0];
       if (!op) {
-        const r = Object.values(s.records).find(
-          (r) => r.dirty && !r.conflict && !r.syncError,
-        );
+        const r = nextToSend(s);
         if (r) {
           op = {
             opId: crypto.randomUUID(),
@@ -210,7 +218,9 @@ async function run(
       await transact(account, (s) => {
         s.outbox = s.outbox.filter((x) => x.opId !== sent.opId);
         const current = s.records[sent.id];
-        if (current) {
+        // Edited while this version was on its way: the newer one is not what
+        // the server refused, so it is sent next.
+        if (current && current.localVersion === sent.localVersion) {
           current.syncError = rejectionMessage(
             error as ServerError,
             sent.payload,
@@ -239,9 +249,12 @@ async function run(
   }
   // A per-user server lock orders writes, so the cursor only moves forward.
   while (active()) {
-    const state = await readAccount(account);
+    const state = known ?? (await readAccount(account));
+    known = undefined;
     const rows = await transport.pull(state.cursor);
     if (!active()) return;
+    if (!rows.length && !Object.values(state.quarantine ?? {}).some(readable))
+      break;
     // Rows this version cannot read (e.g. written by a newer app) are kept aside
     // and retried after an update, instead of stopping every later download.
     const accepted = new Set(rows.filter(readable).map((row) => row.id));

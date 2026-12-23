@@ -1,5 +1,17 @@
 # Changelog
 
+## 23 December 2026 — Review: three fixes and a faster app
+
+A pass through every function for bugs and speed. No design, server or Supabase change.
+
+- **Finishing a workout with one sport.** Saving made it a logged sport, so the page switched to the sport form and the reward never showed. A workout opened as sets now stays so until it is left (`OpenWorkout` in `ActiveWorkout.tsx`).
+- **An edit made while the server refuses the older version.** The refusal was put on the new version too, which then waited for Retry. It is now sent next (`src/data/sync.ts`).
+- **A sync request that is never answered** kept every later sync waiting until the app was reopened. It now fails after 90 seconds and the next sync tries again (`src/lib/fetch-timeout.ts`).
+- **Unchanged records keep their objects between saves** (`shareRecords`, `src/data/shared-records.ts`), so what screens work out from the log is kept too. `perLog` keeps a result for as long as the log is the same: the sorted workouts, the records and the progress.
+- **The workout screen** compares only today's sets with bests read once (`liveRankedRecords`) instead of ranking the whole history on every digit, and a set row, an exercise card and the settings hook no longer render when nothing they show changed.
+- **Kalender's search** draws only the weeks that change (`HistoryWeekBox`), and its rows no longer fold away as if they were deleted.
+- **A sync with nothing to do** reads the log once instead of rewriting it three times, and only what shows the sync's state renders then (`useSyncStatus`). A screen left open past midnight still moves to the new day.
+
 ## 2 December 2026 — v6 Sport
 
 Sport as the owner asked (decisions.md, "Ny funktion: Sport"; plan `docs/superpowers/plans/2026-11-26-v6-implementation.md`, phase P6; spec §D13, §S). No server or Supabase change: Sport is a category string, a sport logs an ordinary cardio set, its fields are the library's `cardioFields` and its icon the custom exercise's `icon` ("sport" or "heart"), all of which the trigger already accepts.
