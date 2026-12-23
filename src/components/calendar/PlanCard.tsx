@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { CalendarPlus, ChevronRight } from "lucide-react";
 import { useData } from "@/contexts/useData";
@@ -48,7 +48,7 @@ const BAND: Record<AdherenceBand, { key: MessageKey; tone: string }> = {
  * starts, a paused one says so; with no plan, a quiet card offers to create
  * one. The numbers come from src/data/plan-status.ts.
  */
-export default function PlanCard({
+function PlanCard({
   today,
   plans,
   names,
@@ -278,3 +278,6 @@ export default function PlanCard({
     </section>
   );
 }
+
+// Calendar renders on every letter of a search; the plan does not change then.
+export default memo(PlanCard);

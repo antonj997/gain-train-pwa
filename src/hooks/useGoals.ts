@@ -1,3 +1,4 @@
+import { recordList } from "@/data/shared-records";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useData } from "@/contexts/useData";
 import { useProfile } from "@/contexts/useProfile";
@@ -27,7 +28,7 @@ export type GoalCardData = { goal: GoalItem; insight: GoalInsight };
 export function useGoals(weeklyGoal: number | null, today: string) {
   const { state, save } = useData();
   const { bodyWeightKg } = useProfile();
-  const records = useMemo(() => Object.values(state.records), [state.records]);
+  const records = recordList(state.records);
   const completed = useMemo(() => completedWorkouts(records), [records]);
   const goals = useMemo(() => activeGoals(state.records), [state.records]);
   const plans = useMemo(() => activePlans(state.records), [state.records]);

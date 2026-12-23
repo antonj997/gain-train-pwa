@@ -1,4 +1,5 @@
 import {
+  memo,
   useEffect,
   useId,
   useLayoutEffect,
@@ -78,7 +79,7 @@ const box = (el: Element): Rect => {
  * in reverse. Both views stay rendered, the one not shown hidden, so the zoom
  * can measure both and the grid keeps its scroll.
  */
-export default function HistoryCalendar({
+function HistoryCalendar({
   value,
   now,
   records,
@@ -667,3 +668,6 @@ export default function HistoryCalendar({
     </section>
   );
 }
+
+// The page renders on every letter of a search; the calendar rarely changes.
+export default memo(HistoryCalendar);

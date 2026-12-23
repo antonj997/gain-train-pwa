@@ -1,3 +1,4 @@
+import { recordList } from "@/data/shared-records";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Star } from "lucide-react";
@@ -50,7 +51,7 @@ export default function ExerciseInfoSheet({
   const { stepFor } = useExerciseSettings();
   const { fieldsFor } = useCardioFields();
   const id = exerciseId ?? "";
-  const records = useMemo(() => Object.values(state.records), [state.records]);
+  const records = recordList(state.records);
   const exercise = useMemo(
     () =>
       id

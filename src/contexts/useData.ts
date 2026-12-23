@@ -15,9 +15,7 @@ export type Data = {
   state: LocalState;
   ready: boolean;
   error: string;
-  syncing: boolean;
   online: boolean;
-  syncHealth: SyncHealth;
   save: (
     id: string,
     kind: Kind,
@@ -43,6 +41,20 @@ export type Data = {
   saveLibrary: (library: Library) => Promise<void>;
 };
 export const DataContext = createContext<Data | null>(null);
+
+/**
+ * How the sync is doing. Apart from the log: it changes twice every sync
+ * (each 30 seconds and after every edit), and only the few places that show
+ * it should render then, not every screen.
+ */
+export type SyncStatus = { syncing: boolean; syncHealth: SyncHealth };
+export const SyncStatusContext = createContext<SyncStatus | null>(null);
+
+export function useSyncStatus() {
+  const context = useContext(SyncStatusContext);
+  if (!context) throw Error("Data provider missing");
+  return context;
+}
 
 export function useData() {
   const context = useContext(DataContext);

@@ -7,7 +7,7 @@ export const SYNC_REQUEST_MS = 90_000;
 
 /** `fetch` that gives up after `ms`, the answer's body included. */
 export const fetchWithTimeout =
-  (ms: number, send: typeof fetch = (...args) => fetch(...args)) =>
+  (ms: number, send: typeof fetch = (input, init) => fetch(input, init)) =>
   (input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
     const controller = new AbortController();
     // Never cleared: the body is still on its way when fetch resolves, and

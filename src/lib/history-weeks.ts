@@ -8,7 +8,10 @@ import type { WorkoutRecord } from "@/data/model";
 import { isBuiltinSport, nonSportSetCount, type IsSportId } from "@/data/sport";
 import { localizedDate, shiftDate, weekStart } from "@/lib/dates";
 import { exerciseDisplayName } from "@/lib/exercise-name";
-import { t } from "@/i18n";
+import { currentLocale, t } from "@/i18n";
+
+/** Where one week's box shows its undo placeholders. */
+export const historyScope = (week: string) => `history:${week}`;
 
 /** Weeks shown open before the rest fold under "Äldre veckor". */
 export const OPEN_WEEKS = 3;
@@ -16,14 +19,17 @@ export const OPEN_WEEKS = 3;
 const plain = (text: string) =>
   text.toLocaleLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim();
 
-/** Whether a workout matches a search: its name, an exercise's name (either language) or its date as text. */
-export function matchesQuery(
-  workout: Pick<WorkoutRecord, "payload">,
-  query: string,
-) {
-  const q = plain(query);
-  if (!q) return true;
-  const { name, date, exercises } = workout.payload;
+/**
+ * A workout's texts as a search reads them, kept per payload: a letter typed
+ * in the search only compares them. Names and dates follow the language, so
+ * it is part of what is kept.
+ */
+const searchTexts = new WeakMap<object, { locale: string; texts: string[] }>();
+function textsOf(payload: WorkoutRecord["payload"]) {
+  const locale = currentLocale();
+  const kept = searchTexts.get(payload);
+  if (kept?.locale === locale) return kept.texts;
+  const { name, date, exercises } = payload;
   const texts = [
     name,
     ...exercises.flatMap((ex) => [
@@ -38,8 +44,19 @@ export function matchesQuery(
     }),
     localizedDate(date, { day: "numeric", month: "short" }),
     date,
-  ];
-  return texts.some((text) => plain(text).includes(q));
+  ].map(plain);
+  searchTexts.set(payload, { locale, texts });
+  return texts;
+}
+
+/** Whether a workout matches a search: its name, an exercise's name (either language) or its date as text. */
+export function matchesQuery(
+  workout: Pick<WorkoutRecord, "payload">,
+  query: string,
+) {
+  const q = plain(query);
+  if (!q) return true;
+  return textsOf(workout.payload).some((text) => text.includes(q));
 }
 
 /** "Den här veckan", or the Monday–Sunday span such as "19–25 okt". */
@@ -108,13 +125,18 @@ export function historyWeeks(
   isSportId: IsSportId = isBuiltinSport,
 ): HistoryWeek[] {
   const searching = !!plain(query);
-  const matching = workouts.filter((w) => matchesQuery(w, query));
-  const keys = [
-    ...new Set(matching.map((w) => weekStart(w.payload.date))),
-  ].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+  const byWeek = new Map<string, WorkoutRecord[]>();
+  for (const w of workouts) {
+    if (searching && !matchesQuery(w, query)) continue;
+    const key = weekStart(w.payload.date);
+    const items = byWeek.get(key);
+    if (items) items.push(w);
+    else byWeek.set(key, [w]);
+  }
+  const keys = [...byWeek.keys()].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
   return keys.map((key, index) => {
-    const items = matching
-      .filter((w) => weekStart(w.payload.date) === key)
+    const items = byWeek
+      .get(key)!
       .sort(
         (a, b) =>
           b.payload.date.localeCompare(a.payload.date) ||

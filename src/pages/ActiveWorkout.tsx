@@ -281,10 +281,14 @@ function Editor({
     [exerciseSettings, askRir],
   );
   // v6 §D7: each exercise's rest: its own, else the timer's time or its tier.
-  const musclesKey = Object.values(state.records)
-    .filter((r) => r.kind === "exercise")
-    .map((r) => `${r.id}:${r.revision}:${r.localVersion}`)
-    .join("|");
+  const musclesKey = useMemo(
+    () =>
+      Object.values(state.records)
+        .filter((r) => r.kind === "exercise")
+        .map((r) => `${r.id}:${r.revision}:${r.localVersion}`)
+        .join("|"),
+    [state.records],
+  );
   const musclesOf = useMemo(
     () => musclesLookup(state.records),
     // musclesKey stands in for the custom exercises it summarises.

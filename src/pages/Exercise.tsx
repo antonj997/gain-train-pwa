@@ -1,3 +1,4 @@
+import { recordList } from "@/data/shared-records";
 import ExerciseAvatar from "@/components/items/ExerciseAvatar";
 import { useMemo, useState } from "react";
 import {
@@ -99,7 +100,7 @@ export default function ExercisePage() {
   });
   const now = today();
   const { bodyWeightKg } = useProfile();
-  const records = useMemo(() => Object.values(state.records), [state.records]);
+  const records = recordList(state.records);
   const exercise = useMemo(
     () =>
       libraryExercises(state.records, hidden, unitFor).find((e) => e.id === id),

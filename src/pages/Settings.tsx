@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { notify } from "@/lib/message-store";
 import { useAuth } from "@/contexts/useAuth";
-import { useData } from "@/contexts/useData";
+import { useData, useSyncStatus } from "@/contexts/useData";
 import { useProfile } from "@/contexts/useProfile";
 import PageHeader from "@/components/PageHeader";
 import BackButton from "@/components/ui/BackButton";
@@ -44,7 +44,8 @@ type SheetName =
 
 export default function Settings() {
   const { user, account, signOut } = useAuth(),
-    { state, syncing, error, online } = useData(),
+    { state, error, online } = useData(),
+    { syncing } = useSyncStatus(),
     { bodyWeightKg } = useProfile(),
     { t, language, followsPhone } = useT(),
     displayName = useDisplayName(),

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { notify } from "@/lib/message-store";
 import { useAuth } from "@/contexts/useAuth";
-import { useData } from "@/contexts/useData";
+import { useData, useSyncStatus } from "@/contexts/useData";
 import Sheet from "@/components/ui/Sheet";
 import { copySummary } from "@/data/actions";
 import { errorMessage } from "@/lib/errors";
@@ -20,7 +20,8 @@ export default function AccountSheet({
   dirty: number;
 }) {
   const { user } = useAuth();
-  const { sync, syncing, online, syncHealth, copyPhoneLog } = useData();
+  const { sync, online, copyPhoneLog } = useData();
+  const { syncing, syncHealth } = useSyncStatus();
   const [busy, setBusy] = useState(false);
   return (
     <Sheet

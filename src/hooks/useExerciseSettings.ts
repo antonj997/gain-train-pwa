@@ -26,24 +26,35 @@ import { t } from "@/i18n";
 export function useExerciseSettings() {
   const { state, saveLibrary } = useData();
   const { account } = useAuth();
-  const library = libraryOf(state.records, account);
+  const library = useMemo(
+    () => libraryOf(state.records, account),
+    [state.records, account],
+  );
   const latest = useRef(library);
   latest.current = library;
   // The records change with every autosave; the settings rarely do.
-  const key = JSON.stringify([
-    library.exerciseNotes ?? {},
-    library.weightSteps ?? {},
-    library.restSeconds ?? {},
-    library.askRir ?? {},
-  ]);
+  const key = useMemo(
+    () =>
+      JSON.stringify([
+        library.exerciseNotes ?? {},
+        library.weightSteps ?? {},
+        library.restSeconds ?? {},
+        library.askRir ?? {},
+      ]),
+    [library],
+  );
   // Equipment comes from the catalogue or your own exercises.
-  const customKey = Object.values(state.records)
-    .filter((r) => r.kind === "exercise")
-    .map(
-      (r) =>
-        `${r.id}:${r.deleted ? "" : ((r.payload as { equipment?: string }).equipment ?? "")}`,
-    )
-    .join("|");
+  const customKey = useMemo(
+    () =>
+      Object.values(state.records)
+        .filter((r) => r.kind === "exercise")
+        .map(
+          (r) =>
+            `${r.id}:${r.deleted ? "" : ((r.payload as { equipment?: string }).equipment ?? "")}`,
+        )
+        .join("|"),
+    [state.records],
+  );
   const equipmentFor = useMemo(
     () => equipmentLookup(state.records),
     // customKey stands in for the records it summarises.
@@ -96,5 +107,9 @@ export function useExerciseSettings() {
     (exerciseId: string, on: boolean, fallback: boolean) =>
       void save(withAskRir(latest.current, exerciseId, on, fallback)),
   );
-  return { ...lookups, equipmentFor, setNote, setStep, setRest, setAskRir };
+  // The same object until a setting changes: callbacks built on it keep theirs.
+  return useMemo(
+    () => ({ ...lookups, equipmentFor, setNote, setStep, setRest, setAskRir }),
+    [lookups, equipmentFor, setNote, setStep, setRest, setAskRir],
+  );
 }

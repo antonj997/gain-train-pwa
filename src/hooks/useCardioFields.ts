@@ -20,9 +20,11 @@ import { t } from "@/i18n";
 export function useCardioFields() {
   const { state, saveLibrary } = useData();
   const { account } = useAuth();
-  const saved = savedCardioFields(state.records, account);
   // The records change with every autosave; the choice rarely does.
-  const key = JSON.stringify(saved);
+  const key = useMemo(
+    () => JSON.stringify(savedCardioFields(state.records, account)),
+    [state.records, account],
+  );
   const fieldsFor = useMemo(() => {
     const entries = JSON.parse(key) as Record<string, unknown>;
     const cache = new Map<string, CardioFields>();

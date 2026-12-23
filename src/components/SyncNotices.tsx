@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { readAccount } from "@/data/database";
 import { phoneRecordsToCopy } from "@/data/actions";
-import { useData } from "@/contexts/useData";
+import { useData, useSyncStatus } from "@/contexts/useData";
 import { useAuth } from "@/contexts/useAuth";
 import { isSyncOutage } from "@/lib/sync-health";
 import { needsSignInAgain } from "@/lib/auth-account";
@@ -16,7 +16,8 @@ import MotionList from "@/components/motion/MotionList";
  * section instead.
  */
 export default function SyncNotices() {
-  const { state, error, online, syncHealth } = useData();
+  const { state, error, online } = useData();
+  const { syncHealth } = useSyncStatus();
   const { user, account } = useAuth();
   const { t, locale } = useT();
   const [phoneLogAvailable, setPhoneLogAvailable] = useState(false);

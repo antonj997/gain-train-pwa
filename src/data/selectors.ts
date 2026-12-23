@@ -7,6 +7,7 @@ import {
   type WorkoutRecord,
 } from "./model";
 import { isDrop } from "./drops";
+import { perLog } from "./shared-records";
 import { catalogueById } from "./catalogue";
 import { t } from "../i18n";
 import { exerciseDisplayName } from "../lib/exercise-name";
@@ -31,16 +32,20 @@ export function sortWorkoutsNewest(a: WorkoutRecord, b: WorkoutRecord) {
   );
 }
 
-/** Workouts that are not deleted, newest first, optionally of one status. */
-export function workouts(records: Records, status?: Workout["status"]) {
-  return list(records)
+const newestFirst = (records: Records) =>
+  list(records)
     .filter(
-      (record): record is WorkoutRecord =>
-        isWorkout(record) &&
-        !record.deleted &&
-        (!status || record.payload.status === status),
+      (record): record is WorkoutRecord => isWorkout(record) && !record.deleted,
     )
     .sort(sortWorkoutsNewest);
+// Nearly every screen asks for this, several times each: sorted once per log.
+const newestFirstOf = perLog(newestFirst);
+
+/** Workouts that are not deleted, newest first, optionally of one status. */
+export function workouts(records: Records, status?: Workout["status"]) {
+  const all = newestFirstOf(records);
+  // Always the caller's own list to change.
+  return all.filter((record) => !status || record.payload.status === status);
 }
 /**
  * Started drafts, the most recently started first. Only one can be started on

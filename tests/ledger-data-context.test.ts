@@ -62,7 +62,11 @@ async function provider(account: string) {
       if (id === "react") return hooks;
       if (id === "./useAuth")
         return { useAuth: () => ({ account, user: null, ready: true }) };
-      if (id === "./useData") return { DataContext: { Provider: "provider" } };
+      if (id === "./useData")
+        return {
+          DataContext: { Provider: "provider" },
+          SyncStatusContext: { Provider: "status" },
+        };
       if (id === "@/lib/drafts") return drafts;
       if (id === "@/lib/storage") return storage;
       if (id === "@/data/actions") return actions;
