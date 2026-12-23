@@ -20,7 +20,7 @@ const pct = (value: number, scale: number) =>
   `${Math.min(100, Math.max(0, (value / scale) * 100)).toFixed(1)}%`;
 
 /** A bar against 20 a muscle: the 10–20 band, the plan as an outline, done filled. */
-function Track({
+export function VolumeTrack({
   done,
   plan,
   muscles,
@@ -63,7 +63,11 @@ function MuscleRows({ row, planned }: { row: GroupRow; planned: boolean }) {
             <span className="vol-name" aria-hidden="true">
               {muscleAnatomy(m.muscle)}
             </span>
-            <Track done={m.done} plan={planned ? m.plan : null} muscles={1} />
+            <VolumeTrack
+              done={m.done}
+              plan={planned ? m.plan : null}
+              muscles={1}
+            />
             <span className="vol-value" aria-hidden="true">
               {num(m.done)}
               {planned && (
@@ -124,7 +128,7 @@ function GroupRowView({
           {group}
         </span>
         {row.judged ? (
-          <Track
+          <VolumeTrack
             done={row.sum}
             plan={planned ? row.planSum : null}
             muscles={row.mains}

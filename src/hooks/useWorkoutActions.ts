@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { routineFromWorkout } from "@/lib/routine-library";
 import { notify, offerUndo } from "@/lib/message-store";
 import { useData } from "@/contexts/useData";
+import type { Workout } from "@/data/model";
 import { errorMessage } from "@/lib/errors";
 import { requestPersistenceOnce } from "@/lib/persistence";
 import { historyPath } from "@/lib/routes";
@@ -90,6 +91,9 @@ export function useWorkoutActions(
       },
       editing ? t("actions.changesFailed") : t("actions.finishFailed"),
     );
+  /** The receipt's undo: the finished workout runs again, nothing lost. */
+  const reopen = (update: (workout: Workout) => Workout) =>
+    runLocked(() => autosave.reopen(update), t("receipt.undoFailed"));
   const abandon = () =>
     runLocked(async () => {
       await autosave.flush();
@@ -166,5 +170,5 @@ export function useWorkoutActions(
         },
       });
     }, t("finish.routineFailed"));
-  return { busy, complete, abandon, discardEmpty, saveRoutineAndEnd };
+  return { busy, complete, reopen, abandon, discardEmpty, saveRoutineAndEnd };
 }

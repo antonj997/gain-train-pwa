@@ -72,6 +72,10 @@ export const storageKeys = {
   barKg: "gt-bar-kg",
   /** v6: the plates at hand for the warm-up sheet (its own format, P1). */
   plates: "gt-plates",
+  /** "false" when the pad leaves out the loaded bar; shown otherwise. */
+  showPlates: "gt-show-plates",
+  /** "focus" when a workout opens one exercise at a time; the list otherwise. */
+  workoutView: "gt-workout-view",
   /** The rest time to go back to when the rest timer is switched on again. */
   restLastSeconds: "gt-rest-last-seconds",
   haptics: "gt-haptics",

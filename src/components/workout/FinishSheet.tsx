@@ -4,7 +4,6 @@ import { durationLabel } from "@/lib/labels";
 import { motionMs } from "@/lib/slow-motion";
 import { COUNT_UP_MS, countUpValue } from "@/lib/count-up";
 import { MOTION, SPRING, play, playSpring } from "@/lib/motion";
-import { WORKOUT_NOTE_MAX } from "@/lib/workout-note";
 import { formatVolume, type FinishSummary } from "@/lib/finish-summary";
 import Sheet from "@/components/ui/Sheet";
 import { useT } from "@/i18n/useT";
@@ -64,12 +63,15 @@ export function FinishStats({
   done,
   volumeKg,
   minutes,
+  volumeDelta = null,
   sheen = false,
 }: {
   done: number;
   volumeKg: number;
   minutes: number | null;
-  /** The reward sweeps one light sheen across them. */
+  /** The receipt: kilograms against the last time, under the volume. */
+  volumeDelta?: number | null;
+  /** The receipt sweeps one light sheen across them. */
   sheen?: boolean;
 }) {
   const { t } = useT();
@@ -103,6 +105,17 @@ export function FinishStats({
             />
           </strong>
           <span>{stat.label}</span>
+          {index === 1 && volumeDelta !== null && (
+            <small className={volumeDelta > 0 ? "is-up" : undefined}>
+              {volumeDelta === 0
+                ? t("receipt.sameVolume")
+                : t("receipt.volume", {
+                    delta:
+                      (volumeDelta > 0 ? "+" : "−") +
+                      formatVolume(Math.abs(volumeDelta)),
+                  })}
+            </small>
+          )}
         </div>
       ))}
       {sheen && <span className="finish-stats-sheen" aria-hidden="true" />}
@@ -170,9 +183,6 @@ type Props = {
   summary: FinishSummary;
   /** Minutes since the workout started, or its recorded duration. */
   minutes: number | null;
-  /** The workout's note as typed; it is saved trimmed. */
-  note: string;
-  onNote: (text: string) => void;
   busy: boolean;
   onSave: () => void;
   /** Nothing checked: saves the exercises as a routine and ends the workout. */
@@ -184,8 +194,9 @@ type Props = {
  * What a person sees after tapping Avsluta (v6 B9, B10). With nothing
  * checked: "Inga set är ikryssade", with Fortsätt passet, Spara som rutin
  * och avsluta and Släng passet. Otherwise "Avsluta Benpass?": the strongest
- * record, three numbers, what is left out, the note, Spara passet and Släng
- * passet. Closing keeps logging.
+ * record, three numbers, what is left out, Spara passet and Släng passet.
+ * Closing keeps logging. With every set checked nothing is asked: Avsluta
+ * saves, and the receipt (ReceiptSheet) has the note and the way back.
  */
 export default function FinishSheet({
   open,
@@ -194,8 +205,6 @@ export default function FinishSheet({
   exercises,
   summary,
   minutes,
-  note,
-  onNote,
   busy,
   onSave,
   onSaveRoutine,
@@ -295,18 +304,6 @@ export default function FinishSheet({
               {t("finish.unchecked", { count: summary.unchecked })}
             </p>
           )}
-          <label className="finish-note-field">
-            <span>{t("finish.note")}</span>
-            <textarea
-              className="finish-note"
-              rows={2}
-              maxLength={WORKOUT_NOTE_MAX}
-              placeholder={t("finish.notePlaceholder")}
-              value={note}
-              disabled={busy}
-              onChange={(event) => onNote(event.target.value)}
-            />
-          </label>
           <button
             type="button"
             className="btn-primary btn-block"

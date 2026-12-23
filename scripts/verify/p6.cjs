@@ -16,7 +16,7 @@
 //   "Ikon", the muscle note); saving it opens its log form.
 // - Library: the Sport chip lists the sports only; `/library?new=routine`
 //   opens a new routine.
-// - Finishing a running workout that holds one sport shows the reward.
+// - Finishing a running workout that holds one sport shows the receipt.
 // - Kalender: a day with two workouts shows a mark in its 12 px square, no
 //   number.
 const PLAN = "/library/plan/00000000-0000-4000-8000-000000000001";
@@ -239,7 +239,7 @@ module.exports = async ({ page, check, shot, visit, common }) => {
     ),
   );
 
-  // ---- Framsteg: the same numbers, and the note under Veckans karta.
+  // ---- Framsteg: the same numbers, and the note under the map.
   await visit("/progress");
   const after = await volumeNumbers(page);
   check(
@@ -247,13 +247,9 @@ module.exports = async ({ page, check, shot, visit, common }) => {
     before.length > 0 && JSON.stringify(before) === JSON.stringify(after),
     JSON.stringify({ before, after }),
   );
-  const note = await page.evaluate(() => {
-    const row = document.querySelector(".vol-card .vol-map-row");
-    const next = row?.nextElementSibling;
-    return next?.classList.contains("vol-sport-note") ? next.textContent : "";
-  });
+  const note = await text(page, ".muscle-week .vol-sport-note");
   check(
-    "Framsteg: under Veckans karta, Sport syns på kartan men räknas inte som set.",
+    "Framsteg: under the map, Sport syns på kartan men räknas inte som set.",
     note === "Sport syns på kartan men räknas inte som set.",
     note,
   );
@@ -444,12 +440,12 @@ module.exports = async ({ page, check, shot, visit, common }) => {
   await visit(`/workout/${running}`);
   await page.getByRole("button", { name: "Avsluta", exact: true }).click();
   await page.waitForTimeout(400);
-  await dialog(page).getByRole("button", { name: "Spara passet" }).click();
+  // Every set is checked: nothing to ask, the receipt comes at once.
   await page.waitForTimeout(1200);
   const reward = await text(page, '[role="dialog"]');
   check(
-    "Passet: finishing a workout with one sport shows the reward",
-    /Passet sparat/.test(reward) &&
+    "Passet: finishing a workout with one sport shows the receipt",
+    /klart\s*Sparat ·/.test(reward) &&
       !/Redigera Padel/.test(await text(page, "main")),
     reward.slice(0, 200),
   );

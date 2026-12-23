@@ -68,8 +68,13 @@ module.exports = async ({ page, width, check, shot, visit, common }) => {
     tabs.slice(0, 3).join(",") === "Rutiner,Övningar,Scheman",
     tabs.join(","),
   );
-  const views = await text(page, ".library-page > .segmented:nth-of-type(2) .seg-option");
-  check("Rutiner has Mina | Upptäck", views.join(",") === "Mina,Upptäck", views.join(","));
+  const rows = await page.locator(".library-page .segmented").count();
+  const ready = await text(page, "#ready-programs .group-title");
+  check(
+    "Rutiner has one row of tabs, and the ready programmes under the routines",
+    rows === 1 && ready[0] === "Upptäck färdiga program",
+    `${rows} · ${ready.join(",")}`,
+  );
   await visit("/library/plan");
   check(
     "/library/plan opens Scheman",
@@ -203,7 +208,7 @@ module.exports = async ({ page, width, check, shot, visit, common }) => {
   const programs = await text(page, ".program-row .row-title");
   check("Upptäck lists five programmes", programs.length === 5, programs.join(","));
   const add = page.getByRole("button", {
-    name: "Lägg till Över/under 4 dagar i Mina rutiner",
+    name: "Lägg till Över/under 4 dagar bland dina rutiner",
   });
   const plus = await add.boundingBox();
   check(
@@ -215,7 +220,7 @@ module.exports = async ({ page, width, check, shot, visit, common }) => {
   await page.waitForFunction(
     () =>
       document
-        .querySelector('[aria-label="Lägg till Över/under 4 dagar i Mina rutiner"]')
+        .querySelector('[aria-label="Lägg till Över/under 4 dagar bland dina rutiner"]')
         ?.getAttribute("aria-pressed") === "true",
     null,
     { timeout: 5000 },
@@ -225,7 +230,7 @@ module.exports = async ({ page, width, check, shot, visit, common }) => {
     .waitForFunction(
       () =>
         document.body.textContent.includes(
-          "4 rutiner från Över/under 4 dagar tillagda i Mina",
+          "4 rutiner från Över/under 4 dagar tillagda bland dina",
         ),
       null,
       { timeout: 3000 },

@@ -1,5 +1,19 @@
 # Changelog
 
+## 23 December 2026 — Nine design proposals built
+
+The proposals the owner approved in the design review. No server or Supabase change.
+
+- **Focus view in the workout** (`FocusView`, `FocusStrip`, `src/lib/focus-mode.ts`): "Fokus" at the top of a running workout shows one set at a time with 44px numbers and one large check. A strip or a sideways swipe changes exercise. Time, cardio and hold exercises keep their card. The list is the default; the choice is kept on the device (`gt-workout-view`).
+- **Plates on the bar** (`src/lib/barbell.ts`, `BarLoadRow`, `BarbellSheet`): the number pad draws the plates per side for barbell exercises, and the whole pad with them is the height of a phone's keyboard (304px). Settings can turn it off.
+- **The running workout on every tab** (`LiveWorkoutBar`): a bar over the tab bar with the time and the next set, back to the workout with one tap. Train keeps its card.
+- **A receipt for the workout** (`ReceiptSheet`, replaces `RewardSheet`): the muscles, records and numbers, the note, and a way back into the workout. With every set checked, Finish saves at once.
+- **The muscle map first in Progress** (`MuscleWeek`, `src/lib/muscle-week.ts`): the week's sets on the body, with the muscle's number against 10–20 when tapped. The map row in the volume card is gone.
+- **Workout type in the calendar** (`src/lib/workout-type.ts`, `TypeMenu`): days are coloured legs, push, pull, mixed or sport (a type needs 55 % of the sets). The legend under the calendar folds out to a count per type, and a tap holds one type out.
+- **Library with one row of tabs:** Rutiner has no second segment; the ready programmes stand under the routines, and Upptäck is a page of its own with Back. + adds a routine, a folder or a ready programme.
+- **An exercise grows out of its row** (`expandFromRow`, `PageGrab`), and dragging its page down closes it; the list keeps its place. Without view transitions the page slides as before.
+- **Drag along the 1RM curve** to read each point (`TrendChart`).
+
 ## 23 December 2026 — Review: three fixes and a faster app
 
 A pass through every function for bugs and speed. No design, server or Supabase change.

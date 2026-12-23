@@ -23,6 +23,7 @@ import {
   GoalSheet,
   CoachSettings,
   AskRirSetting,
+  PlatesSetting,
   LanguageSheet,
   MapFigureSetting,
   ThemeSetting,
@@ -158,6 +159,7 @@ export default function Settings() {
             preferences={preferences}
             onChange={updatePreferences}
           />
+          <PlatesSetting />
         </div>
       </section>
 

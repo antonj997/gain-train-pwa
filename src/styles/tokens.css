@@ -57,6 +57,15 @@
   --gt-cat-other-bg: #eef0f3;
   --gt-cat-other-fg: #5b6270;
 
+  /* The plates on a drawn bar (BarbellDrawing), in their usual colours. */
+  --gt-plate-25: #d92d20;
+  --gt-plate-20: #2f5bea;
+  --gt-plate-15: #e0a800;
+  --gt-plate-10: #1e7a4c;
+  --gt-plate-5: #ffffff;
+  --gt-plate-2-5: #d92d20;
+  --gt-plate-1-25: #9aa3b2;
+
   /* The detailed muscle map, the one place with a red scale: a black figure
      (the map's rounding filter needs black) with grey untrained muscles on
      its own panel. On an exercise main muscles are red and helping ones light
@@ -156,6 +165,7 @@
   --gt-dur-morph: 300ms;
   --gt-dur-morph-out: 180ms;
   --gt-dur-morph-in: 220ms;
+  --gt-dur-expand: 420ms;
   --gt-dur-step: 200ms;
   --gt-dur-week-slide: 240ms;
   --gt-dur-lap: 1200ms;

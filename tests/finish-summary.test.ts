@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import type { Workout, WorkoutSet } from "../src/data/model";
 import {
   finishSummary,
+  volumeAgainstLast,
   formatVolume,
   weekOrdinal,
   weekWorkoutNumber,
@@ -87,4 +88,25 @@ test("the reward counts this week's workouts up to this one", () => {
   // Monday 16 to Sunday 22 November: the 16th and the 18th, then this one.
   assert.equal(weekWorkoutNumber(dates, "2026-11-19"), 3);
   assert.equal(weekWorkoutNumber([], "2026-11-19"), 1);
+});
+
+test("the receipt compares the volume with the last time the workout was done", () => {
+  const now = workout([[set(), set()]]);
+  const last = workout([[set()]]);
+  assert.equal(volumeAgainstLast(now, []), null);
+  assert.equal(volumeAgainstLast(now, [last]), 600);
+  // Another workout is not the last time, and a routine is matched by its id.
+  assert.equal(volumeAgainstLast(now, [{ ...last, name: "Tryckpass" }]), null);
+  const routineId = crypto.randomUUID();
+  assert.equal(volumeAgainstLast({ ...now, routineId }, [last]), null);
+  assert.equal(
+    volumeAgainstLast({ ...now, routineId }, [
+      last,
+      { ...last, name: "Ben A", routineId },
+    ]),
+    600,
+  );
+  // Nothing lifted then: nothing to compare with.
+  const empty = workout([[set({ done: false })]]);
+  assert.equal(volumeAgainstLast(now, [empty]), null);
 });

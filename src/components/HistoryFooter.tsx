@@ -1,10 +1,11 @@
 import { X } from "lucide-react";
+import type { ReactNode } from "react";
 import { t } from "@/i18n";
 
 /**
  * Under both calendar views: the compact grid's hint while nothing is
- * chosen, what the marks mean (Workout, Planned, Today: a dot in the compact
- * grid, a ring in the month), then the caption line, with Clear only when
+ * chosen, the workout types' colours and what the marks mean (Planned, Today: a
+ * dot in the compact grid, a ring in the month), then the caption line, with Clear only when
  * something is chosen, and the active plan's line. The caption is left out
  * while History shows the chosen period on its own.
  */
@@ -16,6 +17,7 @@ export default function HistoryFooter({
   compact = false,
   hint = false,
   planLine,
+  types,
 }: {
   caption: string | null;
   canReset: boolean;
@@ -27,15 +29,14 @@ export default function HistoryFooter({
   hint?: boolean;
   /** The active plan's line, "Styrkeblock: 13 pass sedan 19 okt". */
   planLine?: string | null;
+  /** The workout types' colours, which fold out to counts (TypeMenu). */
+  types?: ReactNode;
 }) {
   return (
     <div className="history-footer">
+      {types}
       {hint && <p className="history-hint">{t("history.dragHint")}</p>}
       <ul className="calendar-legend" aria-label={t("history.legend")}>
-        <li>
-          <span className="legend-mark is-trained" aria-hidden="true" />
-          {t("history.legendWorkout")}
-        </li>
         <li>
           <span className="legend-mark is-planned" aria-hidden="true" />
           {t("history.legendPlanned")}

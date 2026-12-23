@@ -372,10 +372,12 @@ label.row {
    reduced motion no names are set and the pages cross-fade in 120ms. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-nav-dir="morph"] .resume-card.is-morph-source,
+  html[data-nav-dir="morph"] .live-bar.is-morph-source,
   html[data-nav-dir="morph"] .top-bar {
     view-transition-name: workout-head;
   }
   html[data-nav-dir="morph"] .resume-card.is-morph-source .resume-title,
+  html[data-nav-dir="morph"] .live-bar.is-morph-source .live-bar-title,
   html[data-nav-dir="morph"] .top-bar-title {
     view-transition-name: workout-title;
   }
@@ -429,6 +431,86 @@ html[data-nav-dir="morph"]::view-transition-new(root) {
   from {
     opacity: 0;
   }
+}
+/* Row → page: while <html data-nav-dir="expand"> the tapped row and the
+   exercise's page share a name, and "shrink" is the same way back. The page
+   is clipped to a box that grows from the row, its name and avatar travel to
+   their places, and the list fades behind it. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-nav-dir="expand"] .ex-row.is-expand-source,
+  html[data-nav-dir="expand"] .exercise-page,
+  html[data-nav-dir="shrink"] .ex-row.is-expand-source,
+  html[data-nav-dir="shrink"] .exercise-page {
+    view-transition-name: exercise-open;
+  }
+  html[data-nav-dir="expand"] .is-expand-source .ex-row-title,
+  html[data-nav-dir="expand"] .exercise-page h1,
+  html[data-nav-dir="shrink"] .is-expand-source .ex-row-title,
+  html[data-nav-dir="shrink"] .exercise-page h1 {
+    width: fit-content;
+    view-transition-name: exercise-name;
+  }
+  html[data-nav-dir="expand"] .is-expand-source .ex-avatar,
+  html[data-nav-dir="expand"] .exercise-identity .ex-avatar,
+  html[data-nav-dir="shrink"] .is-expand-source .ex-avatar,
+  html[data-nav-dir="shrink"] .exercise-identity .ex-avatar {
+    view-transition-name: exercise-avatar;
+  }
+}
+html[data-nav-dir="expand"]::view-transition-group(exercise-open),
+html[data-nav-dir="expand"]::view-transition-group(exercise-name),
+html[data-nav-dir="expand"]::view-transition-group(exercise-avatar),
+html[data-nav-dir="shrink"]::view-transition-group(exercise-open),
+html[data-nav-dir="shrink"]::view-transition-group(exercise-name),
+html[data-nav-dir="shrink"]::view-transition-group(exercise-avatar) {
+  animation-duration: var(--gt-dur-expand);
+  animation-timing-function: var(--gt-ease-sheet);
+}
+html[data-nav-dir="expand"]::view-transition-group(exercise-open),
+html[data-nav-dir="shrink"]::view-transition-group(exercise-open) {
+  overflow: clip;
+  border-radius: var(--gt-radius-lg);
+  background-color: var(--gt-ground);
+}
+html[data-nav-dir="expand"]::view-transition-old(exercise-open),
+html[data-nav-dir="expand"]::view-transition-new(exercise-open),
+html[data-nav-dir="shrink"]::view-transition-old(exercise-open),
+html[data-nav-dir="shrink"]::view-transition-new(exercise-open) {
+  height: auto;
+  animation-duration: calc(var(--gt-dur-expand) * 0.6);
+}
+html[data-nav-dir="expand"]::view-transition-old(exercise-name),
+html[data-nav-dir="expand"]::view-transition-new(exercise-name),
+html[data-nav-dir="shrink"]::view-transition-old(exercise-name),
+html[data-nav-dir="shrink"]::view-transition-new(exercise-name) {
+  width: auto;
+  height: 100%;
+  animation-duration: calc(var(--gt-dur-expand) * 0.6);
+}
+/* The handle that drags the page closed, over its header. */
+.page-grab {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  width: 160px;
+  height: 44px;
+  margin: -32px 0 -32px;
+  touch-action: none;
+  cursor: grab;
+}
+.page-grab::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: 2px;
+  background-color: var(--gt-line-strong);
+}
+.exercise-page {
+  transform-origin: 50% 0;
 }
 .resume-play {
   flex: none;
@@ -1098,6 +1180,91 @@ html[data-nav-dir="morph"]::view-transition-new(root) {
 .row-play {
   flex: none;
   color: var(--gt-accent);
+}
+
+/* The running workout above the tab bar (LiveWorkoutBar), on every tab but
+   Train: an accent bar, 58px, with 8px of room round it. The page leaves room
+   for it, so it never covers the last row. It keeps still in a page slide
+   like the tab bar, and grows into the workout's top bar when tapped. */
+.live-bar {
+  position: fixed;
+  bottom: calc(73px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: var(--gt-space-3);
+  width: min(100% - 16px, 784px);
+  height: 58px;
+  overflow: hidden;
+  transform: translateX(-50%);
+  padding: 0 14px 4px;
+  border-radius: var(--gt-radius-lg);
+  background-color: var(--gt-accent);
+  color: var(--gt-on-accent);
+  text-decoration: none;
+  view-transition-name: live-bar;
+}
+.live-bar-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.live-bar-head {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--gt-fs-3);
+  line-height: 1.25;
+}
+.live-bar-title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-bar-time {
+  flex: none;
+}
+.live-bar-time::before {
+  content: "· ";
+}
+.live-bar-next {
+  overflow: hidden;
+  font-size: var(--gt-fs-2);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-bar-play {
+  flex: none;
+}
+.live-bar-progress {
+  position: absolute;
+  inset: auto 14px 4px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--gt-on-accent) 30%, transparent);
+}
+.live-bar-progress i {
+  display: block;
+  height: 100%;
+  background-color: var(--gt-on-accent);
+  transform-origin: left;
+}
+.app-shell.has-live-bar main {
+  padding-bottom: 182px;
+}
+html:has(.live-bar) {
+  scroll-padding-bottom: 182px;
+}
+[data-keyboard-open] .live-bar {
+  display: none;
+}
+::view-transition-group(live-bar) {
+  animation-duration: var(--gt-page-duration);
 }
 
 /* Bottom navigation (v6 H4): four equal tabs, each an icon over its name
@@ -1830,6 +1997,13 @@ span.sparkline {
   display: flex;
   flex-direction: column;
   gap: var(--gt-space-2);
+}
+/* The ready programmes under your own routines. */
+.routine-discover {
+  display: grid;
+  gap: var(--gt-space-3);
+  margin-top: var(--gt-space-5);
+  scroll-margin-top: var(--gt-space-4);
 }
 .discover-others {
   display: flex;

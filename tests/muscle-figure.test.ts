@@ -7,6 +7,7 @@ import {
   figureView,
   pickFill,
   weekMapFills,
+  workoutMapFills,
   zoneLevel,
   type IconZone,
 } from "../src/lib/muscle-figure.ts";
@@ -109,4 +110,18 @@ test("a week's map: each muscle in its heat step, ranked by its sets", () => {
       rank: { chest: 0.5, lats: 4.5, glutes: 12, quads: 5, calves: 21 },
     },
   );
+});
+
+test("a workout's map: red for the muscles it trained most, pink for the rest and a sport's", () => {
+  const { fills } = workoutMapFills(
+    { quads: 6, glutes: 3, calves: 2 },
+    new Set(["abs"] as const),
+  );
+  assert.deepEqual(fills, {
+    abs: "var(--gt-map-help)",
+    glutes: "var(--gt-map-main)",
+    quads: "var(--gt-map-main)",
+    calves: "var(--gt-map-help)",
+  });
+  assert.deepEqual(workoutMapFills({}, new Set()).fills, {});
 });

@@ -46,6 +46,7 @@ import Segmented from "@/components/ui/Segmented";
 import { playStep } from "@/components/workout/set-motion";
 import { exerciseDisplayName } from "@/lib/exercise-name";
 import { rirOf, withRir } from "@/lib/rir";
+import BarLoadRow from "@/components/workout/BarLoadRow";
 import RirSlider from "@/components/workout/RirSlider";
 
 /** How long a key's hint replaces the subline (v6 B1). */
@@ -99,7 +100,10 @@ export default function NumberPad({
   dropFrom,
   stepFor = () => 2.5,
   askRir = false,
+  equipmentFor,
 }: {
+  /** Each exercise's equipment: a barbell one shows its plates. */
+  equipmentFor?: (exerciseId: string) => string | undefined;
   /** Each exercise's weight step in kg (v6 §D5): the ± keys and −20 %. */
   stepFor?: (exerciseId: string) => number;
   /** "Fråga efter RIR" (v6 B12): the pad has an RIR field after reps. */
@@ -210,7 +214,7 @@ export default function NumberPad({
     try {
       document
         .querySelector<HTMLButtonElement>(
-          `[data-set-id="${CSS.escape(setId)}"] .set-check`,
+          `[data-set-id="${CSS.escape(setId)}"] :is(.set-check, .focus-check)`,
         )
         ?.click();
     } finally {
@@ -313,14 +317,16 @@ export default function NumberPad({
     const inside = (node: EventTarget | null) =>
       node instanceof Element &&
       (!!container.current?.contains(node) ||
-        !!node.closest("[data-pad-field], [data-pad-keep]"));
+        !!node.closest(
+          "[data-pad-field], [data-pad-keep], .app-dialog:has(.barbell-sheet)",
+        ));
     const onClick = (event: MouseEvent) => {
       if (selfClick.current) return;
       const node = event.target;
       // A row's own ✓ keeps the pad: checking the set it types moves it on.
       const check =
         node instanceof Element
-          ? node.closest<HTMLElement>(".set-check")
+          ? node.closest<HTMLElement>(".set-check, .focus-check")
           : null;
       if (check) {
         // The pad checks that set itself, after finishing what was typed.
@@ -333,6 +339,8 @@ export default function NumberPad({
       if (!inside(node)) closeRef.current();
     };
     const onKey = (event: KeyboardEvent) => {
+      // Its own sheet (the plates) takes the keys while it is open.
+      if (document.querySelector(".barbell-sheet")) return;
       if (event.key === "Escape") return closeRef.current();
       // A keyboard attached to a touch screen: no field holds focus there, so
       // its keys type on the pad. A focused field takes its own typing.
@@ -450,6 +458,12 @@ export default function NumberPad({
     setEntry((e) => ({ ...e, fresh: true }));
     playStep(inputFor({ setId: set.id, field: "weight" }), -1);
   };
+  // Kilograms only: the plates are.
+  const barbell =
+    unit === "kg" &&
+    set.load === "weight" &&
+    fields.includes("weight") &&
+    equipmentFor?.(exercise.exerciseId) === "barbell";
   const goal = targets?.get(set.id);
   const range = exercise.repRange;
   // "Mål 100 × 6 (5–7)": the target chip, with the rep range.
@@ -607,17 +621,6 @@ export default function NumberPad({
           >
             {hint ?? subline}
           </p>
-          {/* The Target key: fills the set's target in one tap. */}
-          {goal && goalText && (
-            <button
-              type="button"
-              className="number-pad-target"
-              aria-label={t("pad.fillTarget", { value: goal.text })}
-              onClick={() => fill(goal.source)}
-            >
-              {goalText}
-            </button>
-          )}
         </div>
         <Segmented<PadField>
           label={t("pad.field")}
@@ -640,6 +643,23 @@ export default function NumberPad({
           onChange={(value) => moveTo({ setId: set.id, field: value })}
         />
       </div>
+      {/* One 30px line: the plates of a barbell's weight, and the Target key,
+          which fills the set's target in one tap. */}
+      {(barbell || goal) && (
+        <div className="number-pad-strip">
+          {barbell && <BarLoadRow kg={set.weight} />}
+          {goal && goalText && (
+            <button
+              type="button"
+              className="number-pad-target"
+              aria-label={t("pad.fillTarget", { value: goal.text })}
+              onClick={() => fill(goal.source)}
+            >
+              {goalText}
+            </button>
+          )}
+        </div>
+      )}
       {field === "rir" ? (
         // v6 B12: the slider in the keys' place, in the same fixed height.
         <div className="number-pad-rir">

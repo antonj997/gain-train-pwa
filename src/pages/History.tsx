@@ -30,6 +30,8 @@ import { errorMessage } from "@/lib/errors";
 import { notify, offerUndo } from "@/lib/message-store";
 import { useMessageState } from "@/hooks/useMessages";
 import { completedWorkouts } from "@/data/selectors";
+import { musclesLookup } from "@/data/exercise-muscles";
+import { workoutType } from "@/lib/workout-type";
 import { nonSportSetCount, sportIdsLookup } from "@/data/sport";
 import { useCardioFields } from "@/hooks/useCardioFields";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -97,6 +99,13 @@ export default function History() {
     () => sportIdsLookup(state.records),
     [state.records],
   );
+  // What each workout trained, for the calendar's colours.
+  const typeOf = useMemo(() => {
+    const musclesOf = musclesLookup(state.records);
+    return new Map(
+      records.map((r) => [r.id, workoutType(r.payload, musclesOf, isSportId)]),
+    );
+  }, [state.records, records, isSportId]);
   const { fieldsFor } = useCardioFields();
   const planned = usePlanned();
   const plannedDay = useMemo(
@@ -376,6 +385,7 @@ export default function History() {
         onPicking={setPicking}
         periodShown={!!chosenPeriod}
         planLine={planLine}
+        typeOf={typeOf}
       />
       {chosenPeriod && periodTotals && (
         <PeriodSummary

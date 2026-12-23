@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import { useVisualViewport } from "@/hooks/useVisualViewport";
 import { Outlet, Navigate, useLocation } from "react-router-dom";
 import { useData } from "@/contexts/useData";
@@ -8,15 +8,17 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import LanguagePrompt from "@/components/LanguagePrompt";
 import Tips from "@/components/Tips";
 import BottomNav from "@/components/BottomNav";
+import LiveWorkoutBar from "@/components/LiveWorkoutBar";
 import { useT } from "@/i18n/useT";
 import { usePageTransitions } from "@/hooks/usePageTransitions";
 import { tabIndex } from "@/lib/page-transition";
 import { legacyRedirect } from "@/lib/legacy-routes";
+import { runningWorkouts } from "@/data/selectors";
 
 export default function Layout() {
   useVisualViewport();
   useLegacyPlanImport();
-  const { ready } = useData();
+  const { ready, state } = useData();
   const { passwordRecovery } = useAuth();
   const { t, language } = useT();
   const location = useLocation();
@@ -30,6 +32,16 @@ export default function Layout() {
   // subscreens (Goals, Plan, Shared routines) keep their tab lit.
   const pillAt = useRef(0);
   if (active >= 0) pillAt.current = active;
+  // The running workout follows along on every page but Train, which has its
+  // own card, and the workout itself.
+  const running = useMemo(
+    () => runningWorkouts(state.records)[0],
+    [state.records],
+  );
+  const live =
+    ready && !activeWorkout && path !== "/" && path !== "/auth"
+      ? running
+      : undefined;
   useEffect(() => {
     window.dispatchEvent(new Event("gain-route-change"));
   }, [path]);
@@ -38,7 +50,10 @@ export default function Layout() {
   // Old links (?tab=plan, ?tab=goals, /routines …) go where the screen is now.
   if (moved) return <Navigate to={moved + location.hash} replace />;
   return (
-    <div className="app-shell" onClickCapture={onClickCapture}>
+    <div
+      className={"app-shell" + (live ? " has-live-bar" : "")}
+      onClickCapture={onClickCapture}
+    >
       <main ref={main}>
         {ready ? (
           // A page that fails to render shows the crash screen in its place;
@@ -59,6 +74,7 @@ export default function Layout() {
           <p className="empty">{t("app.openingLog")}</p>
         )}
       </main>
+      {live && <LiveWorkoutBar workout={live} />}
       {!activeWorkout && <BottomNav active={active} pillAt={pillAt.current} />}
       {ready && <LanguagePrompt />}
       {ready && <Tips />}

@@ -178,3 +178,27 @@ export function weekMapFills(
   }
   return { fills, rank };
 }
+
+/**
+ * One workout's map (the receipt), in the exercise map's two colours: the
+ * muscles with at least half the sets of its most trained one are red, the
+ * others light pink, and so are those a sport trained without sets.
+ */
+export function workoutMapFills(
+  sets: MuscleSets,
+  trained: ReadonlySet<Muscle>,
+): MapFills {
+  const fills: MapFills["fills"] = {};
+  const rank: MapFills["rank"] = {};
+  const most = Math.max(0, ...Object.values(sets));
+  for (const muscle of MUSCLES) {
+    const value = sets[muscle] ?? 0;
+    if (!value && !trained.has(muscle)) continue;
+    fills[muscle] =
+      value > 0 && value * 2 >= most
+        ? "var(--gt-map-main)"
+        : "var(--gt-map-help)";
+    rank[muscle] = value;
+  }
+  return { fills, rank };
+}

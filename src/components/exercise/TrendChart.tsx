@@ -4,6 +4,7 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
   axisLabel,
@@ -40,6 +41,8 @@ const PLOT = 96;
 const BAR = 24;
 const BAR_LABEL = 14;
 const DATES = 18;
+/** Sideways travel before a finger on the chart picks as it goes. */
+const SCRUB_START = 8;
 
 const shortDate = (date: string) =>
   localizedDate(date, { day: "numeric", month: "short" });
@@ -47,8 +50,9 @@ const shortDate = (date: string) =>
 /**
  * The Overview's trend, drawn in SVG at the width it is given: a line over
  * the sessions with the best point outlined in warm, and for Top set the top
- * set's reps as small labelled bars under it. A tap or click picks the
- * nearest session; with the chart focused, the arrow keys, Home and End move
+ * set's reps as small labelled bars under it. A tap picks the nearest
+ * session, and a finger drawn along the chart picks each one it passes, with
+ * a line down to the dates (an up or down drag scrolls the page); with the chart focused, the arrow keys, Home and End move
  * the selection. The caption under it (the parent's) says what is selected.
  */
 export default function TrendChart({
@@ -62,6 +66,9 @@ export default function TrendChart({
 }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(320);
+  const scrub = useRef<{ id: number; x0: number; on: boolean } | null>(null);
+  const dragged = useRef(false);
+  const [scrubbing, setScrubbing] = useState(false);
   useLayoutEffect(() => {
     const node = box.current;
     if (!node) return;
@@ -122,13 +129,52 @@ export default function TrendChart({
   const labelAll = spacing >= 16;
 
   const pick = (event: MouseEvent<SVGSVGElement>) => {
+    // The click that ends a drag: the drag already picked.
+    if (dragged.current) {
+      dragged.current = false;
+      return;
+    }
+    pickAt(event);
+  };
+  const pickAt = (event: MouseEvent<SVGSVGElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const px = ((event.clientX - rect.left) / rect.width) * width;
     const index =
       points.length === 1
         ? 0
         : Math.round(((px - LEFT) / inner) * (points.length - 1));
-    onSelect(Math.max(0, Math.min(points.length - 1, index)));
+    const next = Math.max(0, Math.min(points.length - 1, index));
+    if (next !== selected) onSelect(next);
+  };
+  const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    dragged.current = false;
+    if (!event.isPrimary || event.button !== 0 || points.length < 2) return;
+    scrub.current = { id: event.pointerId, x0: event.clientX, on: false };
+  };
+  const onPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const s = scrub.current;
+    if (!s || s.id !== event.pointerId) return;
+    if (!s.on) {
+      // touch-action: pan-y leaves sideways moves to the chart; an up or down
+      // one becomes a scroll and ends here as a pointercancel.
+      if (Math.abs(event.clientX - s.x0) < SCRUB_START) return;
+      s.on = true;
+      setScrubbing(true);
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Without capture it follows inside the chart.
+      }
+    }
+    pickAt(event);
+  };
+  const onPointerEnd = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const s = scrub.current;
+    if (!s || s.id !== event.pointerId) return;
+    scrub.current = null;
+    if (!s.on) return;
+    dragged.current = event.type === "pointerup";
+    setScrubbing(false);
   };
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
     const last = points.length - 1;
@@ -157,6 +203,10 @@ export default function TrendChart({
         aria-label={label}
         tabIndex={0}
         onClick={pick}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
         onKeyDown={onKeyDown}
       >
         {ticks.map((tick) => (
@@ -183,6 +233,16 @@ export default function TrendChart({
             className="trend-area"
             aria-hidden="true"
             points={`${x(0)},${base} ${line.join(" ")} ${x(points.length - 1)},${base}`}
+          />
+        )}
+        {points.length > 1 && (
+          <line
+            className={"trend-guide" + (scrubbing ? " is-on" : "")}
+            aria-hidden="true"
+            x1={x(selected)}
+            x2={x(selected)}
+            y1={TOP}
+            y2={height - DATES}
           />
         )}
         {lines.map((run, i) => (

@@ -1,34 +1,11 @@
 import { useState } from "react";
 import Sheet from "@/components/ui/Sheet";
-import Segmented from "@/components/ui/Segmented";
 import Reveal from "@/components/motion/Reveal";
 import { useT } from "@/i18n/useT";
 import { formatDecimal } from "@/i18n";
-import { local, storageKeys, writeStored } from "@/lib/storage";
-import {
-  BARS,
-  DEFAULT_BAR,
-  PLATES,
-  platesText,
-  warmupLadder,
-  type WarmupRow,
-} from "@/lib/warmup";
-
-/** The bar on this device (gt-bar-kg): 20, 15 or 10 kg. */
-const readBar = (): number => {
-  const value = Number(local.getItem(storageKeys.barKg));
-  return (BARS as readonly number[]).includes(value) ? value : DEFAULT_BAR;
-};
-/** The plates at hand on this device (gt-plates: "25,20,…"); all by default. */
-const readPlates = (): number[] => {
-  const stored = local.getItem(storageKeys.plates);
-  if (!stored) return [...PLATES];
-  const chosen = stored
-    .split(",")
-    .map(Number)
-    .filter((p) => (PLATES as readonly number[]).includes(p));
-  return chosen.length ? chosen : [...PLATES];
-};
+import { useBarbell } from "@/hooks/useBarbell";
+import { BarChoice, PlateChips } from "@/components/workout/BarbellSetup";
+import { platesText, warmupLadder, type WarmupRow } from "@/lib/warmup";
 
 /**
  * The warm-up ladder (v6 B6), from the Set sheet's "Lägg till uppvärmning":
@@ -58,28 +35,11 @@ export default function WarmupSheet({
   onAdd: (rows: WarmupRow[]) => void;
 }) {
   const { t } = useT();
-  const [bar, setBar] = useState(readBar);
-  const [plates, setPlates] = useState(readPlates);
+  const [barbellAtHand, changeBarbell] = useBarbell();
+  const { bar, plates } = barbellAtHand;
   const [editPlates, setEditPlates] = useState(false);
   const rows = warmupLadder(workKg, step, bar, barbell, plates);
   const kg = (value: number) => formatDecimal(value);
-  const chooseBar = (value: string) => {
-    const next = Number(value);
-    setBar(next);
-    writeStored(storageKeys.barKg, next === DEFAULT_BAR ? null : String(next));
-  };
-  const togglePlate = (plate: number) => {
-    const next = plates.includes(plate)
-      ? plates.filter((p) => p !== plate)
-      : [...plates, plate].sort((a, b) => b - a);
-    // At least one plate stays.
-    if (!next.length) return;
-    setPlates(next);
-    writeStored(
-      storageKeys.plates,
-      next.length === PLATES.length ? null : next.join(","),
-    );
-  };
   return (
     <Sheet
       open={open}
@@ -91,20 +51,7 @@ export default function WarmupSheet({
       })}
     >
       {barbell && (
-        <div className="sheet-field">
-          <span className="sheet-label" aria-hidden="true">
-            {t("warmup.bar")}
-          </span>
-          <Segmented<string>
-            label={t("warmup.bar")}
-            value={String(bar)}
-            options={BARS.map((b) => ({
-              value: String(b),
-              label: `${b} kg`,
-            }))}
-            onChange={chooseBar}
-          />
-        </div>
+        <BarChoice barbell={barbellAtHand} onChange={changeBarbell} />
       )}
       <ul className="list warmup-list">
         {rows.map((row, i) => (
@@ -146,23 +93,7 @@ export default function WarmupSheet({
           </p>
           <Reveal>
             {editPlates && (
-              <div
-                className="filters warmup-plates"
-                role="group"
-                aria-label={t("warmup.plates")}
-              >
-                {PLATES.map((plate) => (
-                  <button
-                    key={plate}
-                    type="button"
-                    className="filter-chip"
-                    aria-pressed={plates.includes(plate)}
-                    onClick={() => togglePlate(plate)}
-                  >
-                    {kg(plate)}
-                  </button>
-                ))}
-              </div>
+              <PlateChips barbell={barbellAtHand} onChange={changeBarbell} />
             )}
           </Reveal>
         </>

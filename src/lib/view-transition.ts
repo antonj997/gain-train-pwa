@@ -40,7 +40,7 @@ const quiet = (promise: Promise<unknown> | undefined) => {
  * once (and the location change then runs the fallback).
  */
 export function navigateWithTransition(
-  direction: NavDirection | "morph",
+  direction: NavDirection | "morph" | "expand" | "shrink",
   navigate: () => void,
 ) {
   if (!canViewTransition()) {
@@ -245,4 +245,69 @@ let shownPath = "";
 export const settledPath = () => shownPath;
 export function noteSettledPath(pathname: string) {
   shownPath = pathname;
+}
+
+/**
+ * An exercise's row grows into its page and the page shrinks back into the
+ * row. The row last opened is remembered with where its list was scrolled, so
+ * Back finds both; the names the browser morphs by are in styles/pages.css.
+ */
+let opened: {
+  /** The list's route and the exercise's. */
+  from: string;
+  to: string;
+  scrollY: number;
+} | null = null;
+
+const EXPANDING = "is-expand-source";
+
+function growing(row: HTMLElement, direction: "expand" | "shrink") {
+  row.classList.add(EXPANDING);
+  const clear = () => row.classList.remove(EXPANDING);
+  // Without a transition of ours nothing reads the class.
+  if (current && document.documentElement.dataset.navDir === direction)
+    current.finished.then(clear, clear);
+  else clear();
+}
+
+/** Remembers the list a row on it is opened from. */
+export function rememberRow(from: string, to: string) {
+  opened = { from, to, scrollY: window.scrollY };
+}
+
+/** Opens a page from its row: the row grows into it. */
+export function expandFromRow(row: HTMLElement, navigate: () => void) {
+  row.classList.add(EXPANDING);
+  navigateWithTransition("expand", navigate);
+  growing(row, "expand");
+}
+
+/** How Back leaves a page: into the row it grew from, or as a slide. */
+export const backDirection = (pathname: string): "shrink" | "pop" =>
+  opened?.to === pathname && window.history.state?.idx > 0 ? "shrink" : "pop";
+
+/**
+ * Back on the list a row was opened from: scrolls to where it was and gives
+ * the row its part in the shrink. False when this is not that way back. The
+ * list may have changed meanwhile: a row out of view is brought into it, and
+ * with no row the page slides away as usual.
+ */
+export function returnToRow(from: string, to: string, main: HTMLElement) {
+  if (!opened || opened.to !== from || opened.from !== to) return false;
+  const { scrollY } = opened;
+  opened = null;
+  window.scrollTo(0, scrollY);
+  const row = [...main.querySelectorAll<HTMLAnchorElement>("a.ex-row-main")]
+    .find((link) => new URL(link.href).pathname.endsWith(from))
+    ?.closest<HTMLElement>(".ex-row");
+  const root = document.documentElement;
+  if (!row) {
+    if (root.dataset.navDir === "shrink") root.dataset.navDir = "pop";
+    return true;
+  }
+  const { top, bottom } = row.getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight)
+    row.scrollIntoView({ block: "center" });
+  growing(row, "shrink");
+  return true;
 }

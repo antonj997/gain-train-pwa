@@ -61,7 +61,7 @@ test("Upptäck lists five programmes, each with a +", () =>
     assert.match(text(html), /Över\/under 4 dagar Van · 4 dagar · 4 rutiner/);
     assert.match(
       html,
-      /aria-pressed="false" aria-label="Lägg till Över\/under 4 dagar i Mina rutiner"/,
+      /aria-pressed="false" aria-label="Lägg till Över\/under 4 dagar bland dina rutiner"/,
     );
     assert.match(text(html), /Färdiga program från Gain Train/);
     // The chips, Alla first.
@@ -72,7 +72,7 @@ test("Upptäck lists five programmes, each with a +", () =>
     // Added reads ✓ and is pressed.
     assert.match(
       list("all", ["ou"]),
-      /aria-pressed="true" aria-label="Lägg till Över\/under 4 dagar i Mina rutiner"/,
+      /aria-pressed="true" aria-label="Lägg till Över\/under 4 dagar bland dina rutiner"/,
     );
   }));
 

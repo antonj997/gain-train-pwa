@@ -737,8 +737,8 @@ test("finishing with checked sets: the record, three numbers and what is left ou
   assert.equal((html.match(/class="finish-stat"/g) ?? []).length, 3);
   assert.match(html, /kg Volume/);
   assert.match(html, /6 sets are not checked and are not saved\./);
-  assert.match(html, /Note \(optional\)/);
-  assert.match(html, /placeholder="How did it feel\?"/);
+  // The note is on the receipt, after saving.
+  assert.doesNotMatch(html, /<textarea/);
   // No muscle lines, routine switch or "Fortsätt logga" any more.
   assert.doesNotMatch(html, /role="switch"|Keep logging|muscle/);
   assert.deepEqual(buttonTexts(html), ["Save workout", "Discard workout"]);

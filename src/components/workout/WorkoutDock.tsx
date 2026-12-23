@@ -4,6 +4,7 @@ import {
   useState,
   type ComponentProps,
   type Dispatch,
+  type ReactNode,
   type SetStateAction,
 } from "react";
 import type { Workout, WorkoutSet } from "@/data/model";
@@ -29,9 +30,12 @@ const reduced = () =>
  */
 export default function WorkoutDock({
   rest,
+  action,
   pad,
 }: {
   rest: ComponentProps<typeof RestDock>;
+  /** The focus view's check, under the rest, so it never moves. */
+  action?: ReactNode;
   pad: {
     target: PadTarget | null;
     setTarget: Dispatch<SetStateAction<PadTarget | null>>;
@@ -44,6 +48,7 @@ export default function WorkoutDock({
     stepFor?: (exerciseId: string) => number;
     /** "Fråga efter RIR": the pad has an RIR field (v6 B12). */
     askRir?: boolean;
+    equipmentFor?: (exerciseId: string) => string | undefined;
   };
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -122,6 +127,7 @@ export default function WorkoutDock({
   return (
     <div ref={root} className={"workout-dock" + (shown ? " has-pad" : "")}>
       <RestDock {...rest} />
+      {action}
       {shown && (
         <div ref={padEl} className="workout-dock-pad">
           <NumberPad

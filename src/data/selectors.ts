@@ -6,7 +6,7 @@ import {
   type Workout,
   type WorkoutRecord,
 } from "./model";
-import { isDrop } from "./drops";
+import { isDrop, setBadge } from "./drops";
 import { perLog } from "./shared-records";
 import { catalogueById } from "./catalogue";
 import { t } from "../i18n";
@@ -126,18 +126,22 @@ export const setCount = ({ exercises }: HasSets) =>
   exercises.reduce((n, ex) => n + ex.sets.filter((s) => !isDrop(s)).length, 0);
 
 /** The first unchecked set of a workout, such as "Bench Press set 3". */
-export function nextSetLabel({ exercises }: HasSets) {
+export function nextSetLabel(workout: HasSets) {
+  const next = nextOpenSet(workout);
+  if (!next) return null;
+  const { exercise, name } = next;
+  return `${exerciseDisplayName(exercise.exerciseId, exercise.name)} ${name}`;
+}
+/** The first unchecked set, its exercise and its name there ("set 2"); drops go with the set above them. */
+export function nextOpenSet({ exercises }: HasSets) {
   for (const exercise of exercises) {
-    let number = 0;
-    for (const set of exercise.sets) {
-      if (isDrop(set)) continue;
-      number++;
-      if (!set.done)
-        return t("badge.nextSet", {
-          exercise: exerciseDisplayName(exercise.exerciseId, exercise.name),
-          n: number,
-        });
-    }
+    const index = exercise.sets.findIndex((s) => !s.done && !isDrop(s));
+    if (index >= 0)
+      return {
+        exercise,
+        set: exercise.sets[index],
+        name: setBadge(exercise.sets, index).name,
+      };
   }
   return null;
 }

@@ -26,10 +26,13 @@ export default function ProgramList({
   busy,
   onToggle,
   onOpen,
+  title,
 }: {
   programs: readonly Program[];
   chip: ProgramChip;
-  onChip: (chip: ProgramChip) => void;
+  /** Without it the kind chips are left out. */
+  onChip?: (chip: ProgramChip) => void;
+  title?: string;
   isAdded: (program: Program) => boolean;
   /** A programme being added or removed: every + waits. */
   busy: boolean;
@@ -40,25 +43,27 @@ export default function ProgramList({
   const shown = programsFor(programs, chip);
   return (
     <section className="program-list" aria-labelledby="discover-programs">
-      <div
-        className="facet-chips"
-        role="group"
-        aria-label={t("discover.programKinds")}
-      >
-        {PROGRAM_CHIPS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            className="filter-chip"
-            aria-pressed={chip === value}
-            onClick={() => onChip(value)}
-          >
-            {t(`discover.chip.${value}`)}
-          </button>
-        ))}
-      </div>
+      {onChip && (
+        <div
+          className="facet-chips"
+          role="group"
+          aria-label={t("discover.programKinds")}
+        >
+          {PROGRAM_CHIPS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className="filter-chip"
+              aria-pressed={chip === value}
+              onClick={() => onChip(value)}
+            >
+              {t(`discover.chip.${value}`)}
+            </button>
+          ))}
+        </div>
+      )}
       <h2 className="group-title" id="discover-programs">
-        {t("discover.programs")}
+        {title ?? t("discover.programs")}
       </h2>
       <div className="list">
         {shown.map((p) => {
