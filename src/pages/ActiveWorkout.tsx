@@ -127,25 +127,36 @@ export default function ActiveWorkout() {
         <p>{t("workout.newerText")}</p>
       </WorkoutUnavailable>
     );
-  // v6 §S: a logged sport edits in its own form, not as sets.
-  const sport = editableSport(doc.payload, sportIdsLookup(state.records));
-  if (sport)
-    return (
-      <SportWorkoutEditor
-        key={`${account}:${id}`}
-        id={id!}
-        workout={doc.payload}
-        sport={sport}
-      />
-    );
   return (
-    <Editor
+    <OpenWorkout
       key={`${account}:${id}`}
       id={id!}
       account={account}
-      initial={doc.payload}
+      workout={doc.payload}
     />
   );
+}
+
+/**
+ * v6 §S: a logged sport edits in its own form, not as sets. A workout opened
+ * as sets stays so until it is left: finishing one that holds a single sport
+ * makes it a logged sport, and swapping forms then would lose the reward.
+ */
+function OpenWorkout({
+  id,
+  account,
+  workout,
+}: {
+  id: string;
+  account: string;
+  workout: Workout;
+}) {
+  const { state } = useData();
+  const sport = editableSport(workout, sportIdsLookup(state.records));
+  const [asSets] = useState(() => !sport);
+  if (sport && !asSets)
+    return <SportWorkoutEditor id={id} workout={workout} sport={sport} />;
+  return <Editor id={id} account={account} initial={workout} />;
 }
 
 /** A workout that cannot open here: the shared page header and a way back. */

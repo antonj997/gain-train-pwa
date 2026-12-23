@@ -240,6 +240,54 @@ test("a change the server rejects is parked and the rest of the queue still sync
   assert.deepEqual(state.outbox, []);
 });
 
+test("a change made while the server rejects the older version is still sent", async () => {
+  const { account, id } = await setup(),
+    cloud = server();
+  let first = true;
+  await syncAccount(
+    account,
+    {
+      ...cloud.transport,
+      push: async (op) => {
+        if (!first) return cloud.transport.push(op);
+        first = false;
+        // The corrected version is saved while the request is on its way.
+        await transact(account, (s) => {
+          const record = s.records[id];
+          (record.payload as Workout).name = "Corrected";
+          record.localVersion++;
+        });
+        throw rejection("Invalid set");
+      },
+    },
+    () => {},
+  );
+  const state = await readAccount(account);
+  assert.equal(state.records[id].syncError, undefined);
+  assert.equal(state.records[id].dirty, false);
+  assert.equal((cloud.records.get(id)!.payload as Workout).name, "Corrected");
+});
+
+test("a sync with nothing to send or fetch writes nothing", async () => {
+  const { account } = await setup(),
+    cloud = server();
+  await syncAccount(account, cloud.transport, () => {});
+  const put = IDBObjectStore.prototype.put;
+  let writes = 0,
+    told = 0;
+  IDBObjectStore.prototype.put = function (...args) {
+    writes++;
+    return put.apply(this, args);
+  };
+  try {
+    await syncAccount(account, cloud.transport, () => told++);
+  } finally {
+    IDBObjectStore.prototype.put = put;
+  }
+  assert.equal(writes, 0);
+  assert.equal(told, 0);
+});
+
 test("network failures keep the operation queued for the next sync", async () => {
   const { account, id } = await setup(),
     cloud = server();

@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { fetchWithTimeout, SYNC_REQUEST_MS } from "@/lib/fetch-timeout";
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 let cachedSyncClient: { token: string; client: SupabaseClient } | undefined;
@@ -9,7 +10,10 @@ export function syncClient(token: string) {
     cachedSyncClient = {
       token,
       client: createClient(url, key, {
-        global: { headers: { Authorization: "Bearer " + token } },
+        global: {
+          headers: { Authorization: "Bearer " + token },
+          fetch: fetchWithTimeout(SYNC_REQUEST_MS),
+        },
         auth: {
           persistSession: false,
           autoRefreshToken: false,
