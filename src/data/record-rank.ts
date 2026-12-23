@@ -87,10 +87,11 @@ function repsKey(set: WorkoutSet): string | null {
   )
     return null;
   // Weights are kg to the gram; pounds are stored that way too.
-  const kg = (set.weight ?? 0).toFixed(3);
-  if (set.load === "weight") return "w" + kg;
-  if (set.load === "assisted") return "a" + kg;
-  if (set.load === "bodyweight") return hasExtraWeight(set) ? "x" + kg : "bw";
+  const grams = Math.round((set.weight ?? 0) * 1000);
+  if (set.load === "weight") return "w" + grams;
+  if (set.load === "assisted") return "a" + grams;
+  if (set.load === "bodyweight")
+    return hasExtraWeight(set) ? "x" + grams : "bw";
   return null;
 }
 

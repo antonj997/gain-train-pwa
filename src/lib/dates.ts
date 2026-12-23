@@ -77,8 +77,15 @@ export function weekdayIndex(date: string) {
   return (atUtc(date).getUTCDay() + 6) % 7;
 }
 
+// Asked for every workout by most screens, and a log has few distinct dates.
+const mondays = new Map<string, string>();
 /** The Monday of the week that holds `date`. */
-export const weekStart = (date: string) => shiftDate(date, -weekdayIndex(date));
+export function weekStart(date: string) {
+  let monday = mondays.get(date);
+  if (monday === undefined)
+    mondays.set(date, (monday = shiftDate(date, -weekdayIndex(date))));
+  return monday;
+}
 
 /** The ISO 8601 week number (weeks start on Monday; week 1 holds the year's first Thursday), as Swedish calendars show it. */
 export function isoWeek(date: string) {
