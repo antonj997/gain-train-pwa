@@ -40,7 +40,7 @@ test("a muscle stands under, inside or over 10–20, a minor one is not judged",
     assert.equal(muscleStanding("lats", 3), "7 set kvar till riktmärket 10–20");
     assert.equal(muscleStanding("lats", 10), "Inom riktmärket 10–20");
     assert.equal(muscleStanding("lats", 20.5), "Över riktmärket 10–20");
-    assert.match(muscleStanding("traps", 3), /bedöms inte/);
+    assert.match(muscleStanding("traps", 3), /Bedöms inte/);
   } finally {
     setCurrentLanguage("en");
   }
