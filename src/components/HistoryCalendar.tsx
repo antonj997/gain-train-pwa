@@ -3,6 +3,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -22,6 +23,7 @@ import HistoryFooter from "@/components/HistoryFooter";
 import MonthPicker from "@/components/MonthPicker";
 import {
   changeHistoryCalendar,
+  filterBySelection,
   historyCalendarBounds,
   moveCalendarMonth,
   sixWeekCells,
@@ -48,6 +50,13 @@ import {
   zoomPlan,
   type Rect,
 } from "@/lib/calendar-zoom";
+import TypeMenu from "@/components/history/TypeMenu";
+import {
+  dayTypeClass,
+  typeCounts,
+  typesByDay,
+  type WorkoutType,
+} from "@/lib/workout-type";
 import "@/styles/history-calendar.css";
 import { t } from "@/i18n";
 
@@ -91,6 +100,7 @@ function HistoryCalendar({
   onPicking,
   periodShown = false,
   planLine,
+  typeOf,
 }: {
   value: HistoryCalendarState;
   now: string;
@@ -112,11 +122,44 @@ function HistoryCalendar({
   periodShown?: boolean;
   /** Under the compact grid: "Styrkeblock: 13 pass sedan 19 okt". */
   planLine?: string | null;
+  /** What each workout trained, by its id: the days' colours. */
+  typeOf: ReadonlyMap<string, WorkoutType>;
 }) {
   const { month, mode, display, selectedDate, from, to, activeBound } = value;
   const cells = sixWeekCells(month);
   const counts = workoutDates(records);
   const bounds = historyCalendarBounds(value, now);
+  // The days take the colour of what was trained; the menu under them can
+  // hold out one type.
+  const [only, setOnly] = useState<WorkoutType | null>(null);
+  const dayTypes = useMemo(
+    () =>
+      typesByDay(
+        records.flatMap((record) =>
+          record.kind === "workout"
+            ? [{ id: record.id, date: record.payload.date }]
+            : [],
+        ),
+        typeOf,
+      ),
+    [records, typeOf],
+  );
+  const kinds = typeCounts(
+    filterBySelection(
+      records.filter((record) => record.kind === "workout"),
+      value,
+      now,
+    ).map((record) => record.id),
+    typeOf,
+  );
+  // Another period may hold no workout of the type held out.
+  const shownOnly = kinds.some(({ type }) => type === only) ? only : null;
+  const typeClass = (date: string) =>
+    dayTypeClass(dayTypes.get(date), shownOnly);
+  const typeNames = (date: string) =>
+    (dayTypes.get(date) ?? [])
+      .map((type) => ", " + t(`workoutType.${type}`))
+      .join("");
   const currentMonth = now.slice(0, 7);
   const lastMonth = maxMonth > currentMonth ? maxMonth : currentMonth;
   const heat = display === "simple";
@@ -433,6 +476,11 @@ function HistoryCalendar({
       compact={heat}
       hint={heat && !canReset && !periodShown}
       planLine={planLine}
+      types={
+        kinds.length > 0 && (
+          <TypeMenu kinds={kinds} only={shownOnly} onOnly={setOnly} />
+        )
+      }
     />
   );
 
@@ -533,6 +581,7 @@ function HistoryCalendar({
             instructionsId={heatInstructionsId}
             headingId={headingId}
             planned={planned}
+            typeClass={typeClass}
             change={change}
           />
         </div>
@@ -623,7 +672,7 @@ function HistoryCalendar({
                       planned: ahead && !!planned?.(cell.date),
                     },
                     "month",
-                  )}${selected ? " is-selected" : ""}${isEnd ? " is-edge" : ""}${!cell.inMonth ? " outside-month" : ""}${movable ? " is-movable" : ""}${movable && edit?.openDate === cell.date ? " is-selected-day" : ""}`}
+                  )}${cell.inMonth ? typeClass(cell.date) : ""}${selected ? " is-selected" : ""}${isEnd ? " is-edge" : ""}${!cell.inMonth ? " outside-month" : ""}${movable ? " is-movable" : ""}${movable && edit?.openDate === cell.date ? " is-selected-day" : ""}`}
                   data-date={
                     cell.inMonth && cell.date <= now ? cell.date : undefined
                   }
@@ -641,7 +690,7 @@ function HistoryCalendar({
                           date: dateText,
                           title: edit!.title(cell.date),
                         })
-                      : `${dateText}, ${countLabel(count, "workout")}`
+                      : `${dateText}, ${countLabel(count, "workout")}${typeNames(cell.date)}`
                   }
                   onFocus={() => setFocused(cell.date)}
                   onKeyDown={(event) => onDateKey(event, cell.date)}

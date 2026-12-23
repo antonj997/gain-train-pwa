@@ -64,7 +64,7 @@ export function CompactMonths({
 /**
  * Calendar's compact grid of the last half year (v6 C1): columns are
  * Monday-first weeks, rows are weekdays, and a square is filled on a day with
- * a workout (two or more also print the count). Today is a dot in the middle.
+ * a workout, in the colour of what was trained (two or more also print the count). Today is a dot in the middle.
  * A tap on a single square does nothing (they are too small to aim at): hold
  * one and drag to choose a week (one column), a weekday across weeks (one
  * row) or a period. With a keyboard the grid is one tab stop: arrows move a
@@ -78,6 +78,7 @@ export default function ActivityHeatmap({
   instructionsId,
   headingId,
   planned,
+  typeClass,
   change,
 }: {
   value: HistoryCalendarState;
@@ -87,6 +88,8 @@ export default function ActivityHeatmap({
   headingId: string;
   /** Whether a plan holds a workout on a date to come. */
   planned?: (date: string) => boolean;
+  /** The class that colours a trained day by what was trained. */
+  typeClass?: (date: string) => string;
   change: (action: HistoryCalendarAction) => void;
 }) {
   const { selectedDate, mode, from, to, dates } = value;
@@ -265,7 +268,7 @@ export default function ActivityHeatmap({
                           todayDot: true,
                         },
                         "grid",
-                      )} tone-${monthTone(date)}${selected ? " is-selected" : ""}${inPreview ? " is-preview" : ""}${(selected || inPreview) && edges.includes(date) ? " is-edge" : ""}${focused && date === at ? " is-cursor" : ""}`}
+                      )}${typeClass?.(date) ?? ""} tone-${monthTone(date)}${selected ? " is-selected" : ""}${inPreview ? " is-preview" : ""}${(selected || inPreview) && edges.includes(date) ? " is-edge" : ""}${focused && date === at ? " is-cursor" : ""}`}
                       data-date={date}
                       style={{ gridColumn: column + 1, gridRow: row + 1 }}
                       aria-hidden="true"
