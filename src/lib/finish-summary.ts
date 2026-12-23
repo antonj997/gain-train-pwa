@@ -15,6 +15,8 @@ export type FinishRecordLine = {
   text: string;
   /** Last best before today, "97,5 kg × 6", or null for a first. */
   previous: string | null;
+  /** How much heavier than it, "+2,5 kg"; none for more reps or a first. */
+  gain?: string | null;
 };
 
 export type FinishSummary = {
@@ -83,4 +85,25 @@ export function weekWorkoutNumber(
 ): number {
   const start = weekStart(date);
   return finishedDates.filter((d) => d >= start && d <= date).length + 1;
+}
+
+/**
+ * This workout's volume against the last time it was done, in kg: the newest
+ * earlier workout from the same routine, or by the same name without one.
+ * Null when there is none, or either lifted nothing.
+ */
+export function volumeAgainstLast(
+  workout: Workout,
+  /** Finished workouts, newest first. */
+  earlier: readonly Workout[],
+): number | null {
+  const last = earlier.find((w) =>
+    workout.routineId
+      ? w.routineId === workout.routineId
+      : !w.routineId && w.name === workout.name,
+  );
+  if (!last) return null;
+  const now = summarize([workout], 1, workout.date).volume;
+  const then = summarize([last], 1, last.date).volume;
+  return now > 0 && then > 0 ? Math.round(now - then) : null;
 }

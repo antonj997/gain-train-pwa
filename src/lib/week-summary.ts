@@ -7,13 +7,17 @@ import {
 } from "@/lib/dates";
 import {
   isBuiltinSport,
+  doneWorkoutsOf,
   isSportWorkout,
   nonSportSetCount,
+  sportIdsLookup,
   type IsSportId,
 } from "@/data/sport";
-import type { Workout } from "@/data/model";
-import type { DayMatch } from "@/data/week-match";
-import { t } from "@/i18n";
+import type { RecordDoc, Workout } from "@/data/model";
+import { activePlans } from "@/data/plans";
+import { matchWeek, type DayMatch } from "@/data/week-match";
+import { weekOrdinal, weekWorkoutNumber } from "@/lib/finish-summary";
+import { getLanguage, t } from "@/i18n";
 
 /**
  * The week card's head (v6 A2), one week reference: "Den här veckan · 1 av 3
@@ -234,4 +238,50 @@ export function weeklyGoalStats(
     best: Math.max(best, streak),
     series,
   };
+}
+
+/**
+ * Where a finished workout puts its week: "2 av 2 pass den här veckan"
+ * against the plan covering the week, else the weekly goal, else its place,
+ * "2:a passet den här veckan".
+ */
+export function workoutWeekText(
+  records: Record<string, RecordDoc>,
+  workout: { id: string; payload: Workout },
+  /** The other finished workouts. */
+  others: readonly { id: string; payload: Workout }[],
+  goal: number | null,
+): string {
+  const { date } = workout.payload;
+  const first = weekStart(date);
+  const last = shiftDate(first, 6);
+  const plan = activePlans(records).find(
+    (p) => !p.paused && p.startDate <= last && first <= p.endDate,
+  );
+  const match = plan
+    ? matchWeek(
+        plan,
+        doneWorkoutsOf([...others, workout], sportIdsLookup(records)),
+        first,
+        date,
+      )
+    : null;
+  const inWeek = others.filter(
+    ({ payload }) => payload.date >= first && payload.date <= last,
+  ).length;
+  const planned = match?.planned || goal;
+  if (planned)
+    return t("receipt.weekOf", {
+      done: match?.planned ? match.matched : inWeek + 1,
+      planned,
+    });
+  return t("receipt.weekNth", {
+    ordinal: weekOrdinal(
+      weekWorkoutNumber(
+        others.map((r) => r.payload.date),
+        date,
+      ),
+      getLanguage(),
+    ),
+  });
 }

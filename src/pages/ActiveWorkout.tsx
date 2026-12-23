@@ -18,14 +18,23 @@ import {
   validSet,
   isFromNewerApp,
 } from "@/data/model";
-import { completedWorkouts, doneSetCount, setCount } from "@/data/selectors";
+import {
+  completedWorkouts,
+  customCategories,
+  doneSetCount,
+  setCount,
+} from "@/data/selectors";
 import { hasLoggedExercise, priorWorkouts } from "@/data/workouts";
 import {
   RECORD_KINDS,
   liveRankedRecords,
   recordSetKinds,
 } from "@/data/record-rank";
-import { finishSummary, weekWorkoutNumber } from "@/lib/finish-summary";
+import { finishSummary, volumeAgainstLast } from "@/lib/finish-summary";
+import { workoutWeekText } from "@/lib/week-summary";
+import { withWorkoutNote } from "@/lib/workout-note";
+import { hardSetsPerMuscle, sportMuscles } from "@/data/muscle-map";
+import { formatWeight } from "@/lib/units";
 import { capToToday, workoutTargets } from "@/data/targets";
 import {
   fatigueNote,
@@ -78,7 +87,7 @@ import { reorderByIds } from "@/lib/exercise-order";
 import { notify } from "@/lib/message-store";
 import EditSaveDialog from "@/components/workout/EditSaveDialog";
 import FinishSheet from "@/components/workout/FinishSheet";
-import RewardSheet from "@/components/workout/RewardSheet";
+import ReceiptSheet, { type Receipt } from "@/components/workout/ReceiptSheet";
 import NextSetChip from "@/components/workout/NextSetChip";
 import WorkoutDock from "@/components/workout/WorkoutDock";
 import { NumberPadContext } from "@/components/workout/number-pad-context";
@@ -105,7 +114,7 @@ import WorkoutDetailsSheet from "@/components/workout/WorkoutDetailsSheet";
 import WorkoutTopBar from "@/components/workout/WorkoutTopBar";
 import "@/styles/workout.css";
 import { useT } from "@/i18n/useT";
-import { workoutTitle } from "@/lib/workout-name";
+import { autoWorkoutName, workoutTitle } from "@/lib/workout-name";
 import { planNote } from "@/lib/plan-note";
 import { exerciseDisplayName } from "@/lib/exercise-name";
 
@@ -196,7 +205,7 @@ function Editor({
   account: string;
   initial: Workout;
 }) {
-  const { state } = useData();
+  const { state, save: saveRecord } = useData();
   const { bodyWeightKg } = useProfile();
   const navigate = useNavigate();
   const { t } = useT();
@@ -232,7 +241,7 @@ function Editor({
   const [removeExercise, setRemoveExercise] = useState<Exercise | null>(null);
   const [changing, setChanging] = useState<Exercise | null>(null);
   const rest = useRestTimer(account, id);
-  const { busy, complete, abandon, saveRoutineAndEnd } = useWorkoutActions(
+  const { busy, complete, reopen, abandon, saveRoutineAndEnd } = useWorkoutActions(
     id,
     autosave,
     rest,
@@ -709,14 +718,11 @@ function Editor({
     }
     return null;
   }, [w.exercises, unitFor, targets]);
-  // The Finish sheet's numbers, as it opens (v6 B9): the strongest record
-  // with last time's best, the sets and the volume.
-  const finishData = useMemo(
-    () => {
-      const ranked = [...liveRecords].sort(
-        (a, b) => RECORD_KINDS.indexOf(a.top) - RECORD_KINDS.indexOf(b.top),
-      );
-      const lines = ranked.map((record) => {
+  // The workout's records in words, strongest first, with last time's best.
+  const recordLines = () =>
+    [...liveRecords]
+      .sort((a, b) => RECORD_KINDS.indexOf(a.top) - RECORD_KINDS.indexOf(b.top))
+      .map((record) => {
         const unit = unitFor(record.exerciseId);
         // The heaviest working set of the exercise before today.
         let best: WorkoutSet | null = null;
@@ -737,23 +743,31 @@ function Editor({
               )
                 best = s;
           }
+        const more = (record.set.weight ?? 0) - (best?.weight ?? 0);
         return {
           text: `${exerciseDisplayName(record.exerciseId, record.name)} ${labelSet(record.set, false, unit)}`,
           previous: best ? labelSet(best, false, unit) : null,
+          gain:
+            best && more > 0 && record.set.load === best.load
+              ? `+${formatWeight(more, unit)}`
+              : null,
         };
       });
-      return finishSummary(w, lines);
-    },
-    // Read as the sheet opens; typing the note must not recount.
+  // The Finish sheet's numbers, as it opens (v6 B9): the strongest record
+  // with last time's best, the sets and the volume.
+  const finishData = useMemo(
+    () => finishSummary(w, finish ? recordLines() : []),
+    // Read as the sheet opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [finish],
   );
+  const minutesSoFar = () =>
+    w.duration ??
+    (w.startedAt
+      ? Math.max(0, Math.floor((Date.now() - w.startedAt) / 60000))
+      : null);
   const finishMinutes = useMemo(
-    () =>
-      w.duration ??
-      (w.startedAt
-        ? Math.max(0, Math.floor((Date.now() - w.startedAt) / 60000))
-        : null),
+    minutesSoFar,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [finish],
   );
@@ -761,30 +775,38 @@ function Editor({
     if (editing && dirty) setDiscardChanges(true);
     else navigate(editing ? historyPath(id) : (cameFrom ?? "/"));
   };
-  // v6 B9, B10: a finished workout shows the reward before Train.
-  const [reward, setReward] = useState<{
-    first: boolean;
-    records: number;
-    weekNumber: number;
-    done: number;
-    volumeKg: number;
-    minutes: number | null;
-    plan?: { id: string; name: string };
-  } | null>(null);
+  // A finished workout shows its receipt before Train.
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
   const save = () => {
     if (editing) return void complete(false);
     const others = completedWorkouts(state.records).filter((r) => r.id !== id);
     const planRecord = w.plan ? state.records[w.plan.planId] : undefined;
-    const snapshot = {
+    const lines = recordLines();
+    const summary = finishSummary(w, lines);
+    const named = {
+      ...w,
+      name: autoWorkoutName(w, {}, customCategories(state.records)),
+    };
+    const next: Receipt = {
+      name: workoutTitle(named.name),
       first: others.length === 0,
-      records: liveRecords.length,
-      weekNumber: weekWorkoutNumber(
-        others.map((r) => r.payload.date),
-        w.date,
+      week: workoutWeekText(
+        state.records,
+        { id, payload: w },
+        others,
+        trainingPrefs.weeklyGoal,
       ),
-      done: finishData.done,
-      volumeKg: finishData.volumeKg,
-      minutes: finishMinutes,
+      muscles: Object.fromEntries(hardSetsPerMuscle([w], musclesOf)),
+      trained: sportMuscles([w], musclesOf, sportIdsLookup(state.records)),
+      records: lines,
+      done: summary.done,
+      volumeKg: summary.volumeKg,
+      volumeDelta: volumeAgainstLast(
+        named,
+        earlier.map((r) => r.payload),
+      ),
+      minutes: minutesSoFar(),
+      note: w.note ?? "",
       plan:
         planRecord?.kind === "plan" && !planRecord.deleted
           ? { id: planRecord.id, name: planRecord.payload.name }
@@ -793,11 +815,25 @@ function Editor({
     void complete(false, { stay: true }).then((saved) => {
       if (!saved) return;
       setFinish(false);
-      setReward(snapshot);
+      setReceipt(next);
     });
   };
-  const rewardDone = () => {
-    setReward(null);
+  // With every set checked there is nothing to ask: Avsluta saves, and the
+  // receipt can undo it. Otherwise the sheet says what is left out.
+  const requestFinish = () => {
+    setPadTarget(null);
+    if (!editing && allChecked) save();
+    else setFinish(true);
+  };
+  const saveNote = (note: string) => {
+    const stored = state.records[id];
+    if (stored?.kind !== "workout" || stored.deleted) return;
+    saveRecord(id, "workout", withWorkoutNote(stored.payload, note)).catch(() =>
+      notify.error(t("receipt.noteFailed")),
+    );
+  };
+  const receiptDone = () => {
+    setReceipt(null);
     navigate("/");
     notify.success(t("finish.savedInCalendar"));
   };
@@ -830,8 +866,7 @@ function Editor({
         }
         onLeave={leave}
         onDetails={() => setDetails(true)}
-        // v6 B9: with nothing checked the sheet asks what to do.
-        onFinish={() => setFinish(true)}
+        onFinish={requestFinish}
       />
       <WorkoutBanners
         changedElsewhere={autosave.changedElsewhere}
@@ -966,7 +1001,7 @@ function Editor({
               ),
             ),
             finishDisabled: busy || !!error,
-            onFinish: () => setFinish(true),
+            onFinish: requestFinish,
           }}
           pad={{
             target: padTarget,
@@ -1047,34 +1082,27 @@ function Editor({
           exercises={w.exercises.length}
           summary={finishData}
           minutes={finishMinutes}
-          note={w.note ?? ""}
-          onNote={(note) => change({ ...w, note })}
           busy={busy}
           onSave={save}
           onSaveRoutine={() => void saveRoutineAndEnd()}
           onAbandon={() => void abandon()}
         />
       )}
-      {reward && (
-        <RewardSheet
-          open
-          first={reward.first}
-          records={reward.records}
-          weekNumber={reward.weekNumber}
-          done={reward.done}
-          volumeKg={reward.volumeKg}
-          minutes={reward.minutes}
-          plan={reward.plan?.name}
-          onPlan={
-            reward.plan
-              ? () => {
-                  const planId = reward.plan!.id;
-                  setReward(null);
-                  navigate(planStatusPath(planId));
-                }
-              : undefined
+      {receipt && (
+        <ReceiptSheet
+          receipt={receipt}
+          busy={busy}
+          onNote={saveNote}
+          onPlan={() => {
+            setReceipt(null);
+            navigate(planStatusPath(receipt.plan!.id));
+          }}
+          onUndo={(note) =>
+            void reopen((current) => ({ ...current, note })).then(
+              (done) => done && setReceipt(null),
+            )
           }
-          onDone={rewardDone}
+          onDone={receiptDone}
         />
       )}
     </div>

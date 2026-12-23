@@ -147,6 +147,24 @@ export function useWorkoutAutosave(
     }
     retain(null);
   };
+  /**
+   * "Ångra och fortsätt logga": puts this screen's entries back over the
+   * workout it has just finished, as a running one.
+   */
+  const reopen = async (update: (workout: Workout) => Workout) => {
+    const value = { ...update(latest.current), status };
+    const key = workoutContentKey(validate("workout", value));
+    inFlight.current = key;
+    try {
+      await save(id, "workout", value);
+      known.current = key;
+    } finally {
+      inFlight.current = null;
+    }
+    setWorkout(value);
+    setSaved(true);
+    setError(null);
+  };
   const flushRef = useRef(flush);
   flushRef.current = flush;
   // Save before the app is backgrounded or this screen closes.
@@ -228,6 +246,7 @@ export function useWorkoutAutosave(
     setError,
     flush,
     saveNow,
+    reopen,
     /** Forgets this screen's unsaved entries, e.g. after "Discard changes". */
     discard: () => {
       clearTimeout(timer.current);
