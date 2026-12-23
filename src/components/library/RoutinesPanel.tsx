@@ -1,3 +1,4 @@
+import { recordList } from "@/data/shared-records";
 import { newWorkout } from "@/data/start";
 import { completedWorkouts, customDefaults, routines } from "@/data/selectors";
 import { today, type RoutineRecord } from "@/data/model";
@@ -379,7 +380,7 @@ export default function RoutinesPanel({
 
   const start = (r: RoutineRecord) =>
     void workoutStart.start(
-      newWorkout(Object.values(state.records), { routine: r }),
+      newWorkout(recordList(state.records), { routine: r }),
     );
   const find = (id: string | null) =>
     id ? (records.find((r) => r.id === id) ?? null) : null;

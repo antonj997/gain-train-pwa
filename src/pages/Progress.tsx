@@ -1,3 +1,4 @@
+import { recordList } from "@/data/shared-records";
 import ExerciseRow from "@/components/items/ExerciseRow";
 import RecordPill from "@/components/items/RecordPill";
 import { useMemo, useState } from "react";
@@ -54,13 +55,12 @@ export default function Progress() {
   const { hidden } = useHiddenExercises();
   // Each exercise's best set reads in its own weight unit.
   const { unitFor } = useWeightUnits();
-  const library = useMemo(
-    () => libraryExercises(state.records, hidden, unitFor),
-    [state.records, hidden, unitFor],
-  );
   const holdRow = (row: { id: string; name: string }, anchor: HTMLElement) =>
     exerciseMenu.open(
-      library.find((e) => e.id === row.id) ?? {
+      // Looked up when a menu opens: the page itself does not show it.
+      libraryExercises(state.records, hidden, unitFor).find(
+        (e) => e.id === row.id,
+      ) ?? {
         id: row.id,
         name: row.name,
         category: "Other",
@@ -75,7 +75,7 @@ export default function Progress() {
   const now = today();
   const [preferences] = useTrainingPreferences();
   const goals = useGoals(preferences.weeklyGoal, now);
-  const records = useMemo(() => Object.values(state.records), [state.records]);
+  const records = recordList(state.records);
   // Recomputed only when the log changes, not while typing in the search box.
   const { bodyWeightKg } = useProfile();
   const items = useMemo(

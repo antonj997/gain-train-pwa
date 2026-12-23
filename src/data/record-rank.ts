@@ -24,11 +24,13 @@ import {
   validSet,
   type RecordDoc,
   type Workout,
+  type WorkoutRecord,
   type WorkoutSet,
 } from "./model";
 import { isDrop } from "./drops";
 import { estimate } from "./estimate";
-import { completedWorkouts } from "./selectors";
+import { completedWorkouts, sortWorkoutsNewest } from "./selectors";
+import { perLog } from "./shared-records";
 import { hasExtraWeight } from "../lib/set-load";
 import { t, type MessageKey } from "../i18n";
 
@@ -85,24 +87,35 @@ function repsKey(set: WorkoutSet): string | null {
   )
     return null;
   // Weights are kg to the gram; pounds are stored that way too.
-  const kg = (set.weight ?? 0).toFixed(3);
-  if (set.load === "weight") return "w" + kg;
-  if (set.load === "assisted") return "a" + kg;
-  if (set.load === "bodyweight") return hasExtraWeight(set) ? "x" + kg : "bw";
+  const grams = Math.round((set.weight ?? 0) * 1000);
+  if (set.load === "weight") return "w" + grams;
+  if (set.load === "assisted") return "a" + grams;
+  if (set.load === "bodyweight")
+    return hasExtraWeight(set) ? "x" + grams : "bw";
   return null;
 }
 
 const e1rmOf = (set: WorkoutSet) =>
   set.section === "working" && !isDrop(set) ? estimate(set) : null;
 
+/** An exercise's bests over the finished workouts read so far. */
 type Running = {
   heaviest: { weight?: number; extra?: number };
   reps: Map<string, number>;
   e1rm: number | null;
-  /** Every weighted working set so far, any reps: what an e1rm must not trail. */
+  /**
+   * The weighted working sets, any reps, that an e1rm must not trail: only
+   * those no other one matches on both weight and reps.
+   */
   lifts: Lift[];
-  name: string;
 };
+
+const newRunning = (): Running => ({
+  heaviest: {},
+  reps: new Map(),
+  e1rm: null,
+  lifts: [],
+});
 
 type Lift = { weight: number; reps: number };
 
@@ -122,6 +135,120 @@ const liftOf = (set: WorkoutSet): Lift | null =>
 const matches = (other: Lift, lift: Lift) =>
   other.weight > lift.weight - EPSILON && other.reps >= lift.reps;
 
+/** The checked, valid sets of each exercise, in the order they came. */
+function setsByExercise(workout: Workout) {
+  const found = new Map<string, { name: string; sets: WorkoutSet[] }>();
+  for (const exercise of workout.exercises) {
+    const sets = exercise.sets.filter((set) => set.done && validSet(set));
+    if (!sets.length) continue;
+    const group = found.get(exercise.exerciseId);
+    if (group) group.sets.push(...sets);
+    else found.set(exercise.exerciseId, { name: exercise.name, sets });
+  }
+  return found;
+}
+
+/** The heaviest set per kind of load, the first one on a tie. */
+function heaviestSets(sets: readonly WorkoutSet[]) {
+  const top: { weight?: WorkoutSet; extra?: WorkoutSet } = {};
+  for (const set of sets) {
+    const kind = set.section === "warmup" ? null : liftedKind(set);
+    if (kind && (!top[kind] || set.weight! > top[kind]!.weight! + EPSILON))
+      top[kind] = set;
+  }
+  return top;
+}
+
+/** The records a workout's sets hold against the bests before it. */
+function recordsAgainst(before: Running, sets: readonly WorkoutSet[]) {
+  const lifts = sets.map(liftOf);
+  // Matched or beaten on weight and reps by an earlier session's set, an
+  // earlier set today, or a strictly better one later today.
+  const trails = (index: number) => {
+    const lift = lifts[index]!;
+    return (
+      before.lifts.some((other) => matches(other, lift)) ||
+      lifts.some(
+        (other, at) =>
+          !!other &&
+          at !== index &&
+          matches(other, lift) &&
+          (at < index ||
+            other.weight > lift.weight + EPSILON ||
+            other.reps > lift.reps),
+      )
+    );
+  };
+  const hits = new Map<RecordKind, WorkoutSet>();
+  const hit = (kind: RecordKind, set: WorkoutSet) => {
+    if (!hits.has(kind)) hits.set(kind, set);
+  };
+  for (const [index, set] of sets.entries()) {
+    const key = repsKey(set);
+    const best = key ? before.reps.get(key) : undefined;
+    if (best !== undefined && set.reps! > best) hit("reps", set);
+    const e1rm = before.e1rm === null ? null : e1rmOf(set);
+    if (e1rm !== null && e1rm > before.e1rm! + EPSILON && !trails(index)) {
+      const current = hits.get("e1rm");
+      if (!current || e1rm > (estimate(current) ?? 0) + EPSILON)
+        hits.set("e1rm", set);
+    }
+  }
+  const top = heaviestSets(sets);
+  for (const kind of ["weight", "extra"] as const) {
+    const best = before.heaviest[kind];
+    const set = top[kind];
+    if (set && best !== undefined && set.weight! > best + EPSILON)
+      hit("heaviest", set);
+  }
+  return hits;
+}
+
+/** Adds a finished workout's sets to the exercise's bests. */
+function addToBests(state: Running, sets: readonly WorkoutSet[]) {
+  for (const set of sets) {
+    const key = repsKey(set);
+    if (key) state.reps.set(key, Math.max(state.reps.get(key) ?? 0, set.reps!));
+    const e1rm = e1rmOf(set);
+    if (e1rm !== null) state.e1rm = Math.max(state.e1rm ?? 0, e1rm);
+    const lift = liftOf(set);
+    // Whatever a set matches, one at least as good on both matches too.
+    const covers = (a: Lift, b: Lift) =>
+      a.weight >= b.weight && a.reps >= b.reps;
+    if (lift && !state.lifts.some((other) => covers(other, lift))) {
+      state.lifts = state.lifts.filter((other) => !covers(lift, other));
+      state.lifts.push(lift);
+    }
+  }
+  const top = heaviestSets(sets);
+  for (const kind of ["weight", "extra"] as const)
+    if (top[kind])
+      state.heaviest[kind] = Math.max(
+        state.heaviest[kind] ?? 0,
+        top[kind]!.weight!,
+      );
+}
+
+/** One exercise's record in one workout, or null when it set none. */
+function rankedRecord(
+  workout: { id: string; payload: Workout },
+  exerciseId: string,
+  name: string,
+  hits: ReadonlyMap<RecordKind, WorkoutSet>,
+): RankedRecord | null {
+  const kinds = RECORD_KINDS.filter((kind) => hits.has(kind));
+  if (!kinds.length) return null;
+  return {
+    exerciseId,
+    name,
+    workoutId: workout.id,
+    date: workout.payload.date,
+    kinds,
+    top: kinds[0],
+    set: hits.get(kinds[0])!,
+  };
+}
+
 /**
  * Every record in the finished workouts, oldest first: for each exercise in
  * each workout, the kinds it set against every earlier finished workout. A
@@ -129,107 +256,35 @@ const matches = (other: Lift, lift: Lift) =>
  */
 export function rankedRecords(
   records: Record<string, RecordDoc> | readonly RecordDoc[],
+): readonly RankedRecord[] {
+  return rankAllOf(records);
+}
+
+function rankAll(
+  records: Record<string, RecordDoc> | readonly RecordDoc[],
 ): RankedRecord[] {
   const running = new Map<string, Running>();
+  const names = new Map<string, string>();
   const events: RankedRecord[] = [];
-  for (const record of completedWorkouts(records).reverse()) {
-    const byExercise = new Map<string, { name: string; sets: WorkoutSet[] }>();
-    for (const exercise of record.payload.exercises) {
-      const sets = exercise.sets.filter((set) => set.done && validSet(set));
-      if (!sets.length) continue;
-      const group = byExercise.get(exercise.exerciseId);
-      if (group) group.sets.push(...sets);
-      else byExercise.set(exercise.exerciseId, { name: exercise.name, sets });
-    }
-    for (const [exerciseId, { name, sets }] of byExercise) {
-      const state: Running = running.get(exerciseId) ?? {
-        heaviest: {},
-        reps: new Map(),
-        e1rm: null,
-        lifts: [],
+  for (const record of completedWorkouts(records).reverse())
+    for (const [exerciseId, { name, sets }] of setsByExercise(record.payload)) {
+      let state = running.get(exerciseId);
+      if (!state) running.set(exerciseId, (state = newRunning()));
+      names.set(exerciseId, name);
+      const event = rankedRecord(
+        record,
+        exerciseId,
         name,
-      };
-      running.set(exerciseId, state);
-      state.name = name;
-      // Every comparison is with the state before this workout.
-      const before = {
-        heaviest: { ...state.heaviest },
-        reps: new Map(state.reps),
-        e1rm: state.e1rm,
-      };
-      const lifts = sets.map(liftOf);
-      // Matched or beaten on weight and reps by an earlier session's set, an
-      // earlier set today, or a strictly better one later today.
-      const trails = (index: number) => {
-        const lift = lifts[index]!;
-        return (
-          state.lifts.some((other) => matches(other, lift)) ||
-          lifts.some(
-            (other, at) =>
-              !!other &&
-              at !== index &&
-              matches(other, lift) &&
-              (at < index ||
-                other.weight > lift.weight + EPSILON ||
-                other.reps > lift.reps),
-          )
-        );
-      };
-      const hits = new Map<RecordKind, WorkoutSet>();
-      const hit = (kind: RecordKind, set: WorkoutSet) => {
-        if (!hits.has(kind)) hits.set(kind, set);
-      };
-      // The heaviest per load kind this workout, first set on a tie.
-      const top: { weight?: WorkoutSet; extra?: WorkoutSet } = {};
-      for (const [index, set] of sets.entries()) {
-        const kind = set.section === "warmup" ? null : liftedKind(set);
-        if (kind && (!top[kind] || set.weight! > top[kind]!.weight! + EPSILON))
-          top[kind] = set;
-        const key = repsKey(set);
-        if (key) {
-          const best = before.reps.get(key);
-          if (best !== undefined && set.reps! > best) hit("reps", set);
-          state.reps.set(key, Math.max(state.reps.get(key) ?? 0, set.reps!));
-        }
-        const e1rm = e1rmOf(set);
-        if (e1rm !== null) {
-          if (
-            before.e1rm !== null &&
-            e1rm > before.e1rm + EPSILON &&
-            !trails(index)
-          ) {
-            const current = hits.get("e1rm");
-            if (!current || e1rm > (estimate(current) ?? 0) + EPSILON)
-              hits.set("e1rm", set);
-          }
-          state.e1rm = Math.max(state.e1rm ?? 0, e1rm);
-        }
-      }
-      for (const lift of lifts) if (lift) state.lifts.push(lift);
-      for (const kind of ["weight", "extra"] as const) {
-        const set = top[kind];
-        if (!set) continue;
-        const best = before.heaviest[kind];
-        if (best !== undefined && set.weight! > best + EPSILON)
-          hit("heaviest", set);
-        state.heaviest[kind] = Math.max(best ?? 0, set.weight!);
-      }
-      const kinds = RECORD_KINDS.filter((kind) => hits.has(kind));
-      if (kinds.length)
-        events.push({
-          exerciseId,
-          name,
-          workoutId: record.id,
-          date: record.payload.date,
-          kinds,
-          top: kinds[0],
-          set: hits.get(kinds[0])!,
-        });
+        recordsAgainst(state, sets),
+      );
+      if (event) events.push(event);
+      addToBests(state, sets);
     }
-  }
-  for (const event of events) event.name = running.get(event.exerciseId)!.name;
+  for (const event of events) event.name = names.get(event.exerciseId)!;
   return events;
 }
+// History, Progress and each opened workout read the same log.
+const rankAllOf = perLog(rankAll);
 
 /** The records one finished workout set, in the order its exercises came. */
 export function workoutRecords(
@@ -246,16 +301,15 @@ export function workoutRecords(
  * workout screen while it runs (the record mark on a checked set, the Finish
  * sheet's pills) or while a finished one is edited. Only its checked, valid
  * sets count; earlier finished workouts are what it beats, as in History.
+ *
+ * It runs on every typed digit, so the earlier workouts' bests are read once
+ * per log and exercise (`bestsBefore`), and only this workout is compared.
  */
 export function liveRankedRecords(
   records: Record<string, RecordDoc> | readonly RecordDoc[],
   workout: { id: string; payload: Workout },
 ): RankedRecord[] {
-  const list = Array.isArray(records)
-    ? (records as readonly RecordDoc[])
-    : Object.values(records as Record<string, RecordDoc>);
-  const others = list.filter((record) => record.id !== workout.id);
-  const asFinished: RecordDoc = {
+  const asFinished: WorkoutRecord = {
     id: workout.id,
     kind: "workout",
     revision: 0,
@@ -264,8 +318,71 @@ export function liveRankedRecords(
     dirty: false,
     payload: { ...workout.payload, status: "completed" },
   };
-  return workoutRecords([...others, asFinished], workout.id);
+  const bests = bestsBefore(records)(asFinished);
+  const events: RankedRecord[] = [];
+  for (const [exerciseId, { name, sets }] of setsByExercise(workout.payload)) {
+    const { before, laterName } = bests(exerciseId);
+    const event = rankedRecord(
+      workout,
+      exerciseId,
+      laterName ?? name,
+      recordsAgainst(before, sets),
+    );
+    if (event) events.push(event);
+  }
+  return events;
 }
+
+type BestsBefore = (exerciseId: string) => {
+  before: Running;
+  /** What a later workout calls the exercise, or null without one. */
+  laterName: string | null;
+};
+
+/**
+ * Per log: each exercise's bests in the finished workouts before a workout,
+ * itself left out. Kept for the last workout asked about, by what places it
+ * among the others.
+ */
+const bestsBefore = perLog((records) => {
+  let last: { key: string; bests: BestsBefore } | undefined;
+  return (self: WorkoutRecord): BestsBefore => {
+    const { date, completedAt, startedAt, createdAt } = self.payload;
+    const key = JSON.stringify([
+      self.id,
+      date,
+      completedAt,
+      startedAt,
+      createdAt,
+    ]);
+    if (last?.key === key) return last.bests;
+    const others = completedWorkouts(records)
+      .filter((record) => record.id !== self.id)
+      .reverse();
+    const later = others.findIndex(
+      (record) => sortWorkoutsNewest(record, self) < 0,
+    );
+    const split = later < 0 ? others.length : later;
+    const found = new Map<string, ReturnType<BestsBefore>>();
+    const bests: BestsBefore = (exerciseId) => {
+      let entry = found.get(exerciseId);
+      if (entry) return entry;
+      entry = { before: newRunning(), laterName: null };
+      for (const [index, { payload }] of others.entries()) {
+        if (!payload.exercises.some((ex) => ex.exerciseId === exerciseId))
+          continue;
+        const group = setsByExercise(payload).get(exerciseId);
+        if (!group) continue;
+        if (index < split) addToBests(entry.before, group.sets);
+        else entry.laterName = group.name;
+      }
+      found.set(exerciseId, entry);
+      return entry;
+    };
+    last = { key, bests };
+    return bests;
+  };
+});
 
 /** True for a record shown quietly: a rep record or an estimated 1RM, not the heaviest weight. */
 export const quietRecord = (kinds: readonly RecordKind[]) =>

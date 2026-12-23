@@ -63,7 +63,9 @@ export function useListMotion<T extends HTMLElement = HTMLDivElement>({
       last.current = null;
       return;
     }
-    list.dataset.listMotion = "";
+    // Only a list that lacks it: a write before each list's measuring would
+    // lay the page out once per list.
+    if (list.dataset.listMotion === undefined) list.dataset.listMotion = "";
     const before = last.current;
     const now = snapshot(list, resetKey);
     last.current = now;

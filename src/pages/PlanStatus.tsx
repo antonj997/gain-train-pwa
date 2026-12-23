@@ -1,3 +1,4 @@
+import { recordList } from "@/data/shared-records";
 import { useMemo, useRef, useState } from "react";
 import { doneWorkoutsOf, sportIdsLookup } from "@/data/sport";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
@@ -85,7 +86,7 @@ function PlanStatusView({ plan }: { plan: PlanItem }) {
     navigateWithTransition("pop", () => navigate(plansTabPath()));
   const today = todayDate();
   const tomorrow = shiftDate(today, 1);
-  const records = useMemo(() => Object.values(state.records), [state.records]);
+  const records = recordList(state.records);
   const routines = useMemo(
     () => routineRecords(state.records),
     [state.records],

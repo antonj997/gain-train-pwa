@@ -15,7 +15,10 @@ import { t } from "@/i18n";
 export function useRepHold() {
   const { state, saveLibrary } = useData();
   const { account } = useAuth();
-  const library = libraryOf(state.records, account);
+  const library = useMemo(
+    () => libraryOf(state.records, account),
+    [state.records, account],
+  );
   // The records change with every autosave; the choice rarely does.
   const key = JSON.stringify([...repHoldIds(library)].sort());
   const holdFor = useMemo(() => {

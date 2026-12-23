@@ -164,10 +164,10 @@ export function usePlanDaySheet({
     callbacks.current.onSkipped?.(date);
   };
 
-  const open = (date: string) => {
+  const open = useCallback((date: string) => {
     setSheet({ date, dir: 0 });
     setSheetOpen(true);
-  };
+  }, []);
   const close = () => setSheetOpen(false);
 
   // ---- The day sheet.
@@ -179,8 +179,11 @@ export function usePlanDaySheet({
     if (sheetOpen && !isWorkoutCell(plannedFor(livePlans(), sheetDate)?.cell))
       setSheetOpen(false);
   }, [sheetOpen, sheetDate, livePlans]);
-  const metaOf = (entry: PlannedDay | null) =>
-    plannedDayMeta(entry, routines, state.records, t);
+  const metaOf = useCallback(
+    (entry: PlannedDay | null) =>
+      plannedDayMeta(entry, routines, state.records, t),
+    [routines, state.records, t],
+  );
   const sheetRoutine = routineOf(sheetEntry, routines);
   // v6 §D13: a day filled by a sport reads "Annan träning: Alpin skidåkning".
   const sheetOther = useMemo(() => {
