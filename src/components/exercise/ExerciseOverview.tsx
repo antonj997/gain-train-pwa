@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import type { RecordDoc } from "@/data/model";
 import type { ExerciseSession } from "@/data/exercise-records";
 import {
+  axisLabel,
   chartSeries,
   currentStrength,
   defaultMetric,
@@ -199,8 +200,20 @@ export default function ExerciseOverview({
                 })}
               </span>
             </div>
-            {finalValue && (
-              <strong className="curve-value">{finalValue}</strong>
+            {(found >= 0 || finalValue) && point && (
+              // The chosen session's own value, else "Nuvarande 1RM".
+              <div className="curve-now">
+                <strong className="curve-value">
+                  {found >= 0
+                    ? metric === "e1rm"
+                      ? `≈ ${formatWeight(fromUnit(point.value, unit), unit, 0)}`
+                      : axisLabel(point.value, kind, metric, { unit })
+                    : finalValue}
+                </strong>
+                <span>
+                  {found >= 0 ? shortDate(point.date) : t("overview.curveNow")}
+                </span>
+              </div>
             )}
           </div>
           <TrendChart

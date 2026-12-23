@@ -416,6 +416,16 @@
   stroke: var(--gt-line);
   stroke-width: 1;
 }
+/* The session under the finger while it is drawn along the chart. */
+.trend-guide {
+  opacity: 0;
+  stroke: var(--gt-ink-2);
+  stroke-width: 1;
+  transition: opacity var(--gt-dur-quick);
+}
+.trend-guide.is-on {
+  opacity: 1;
+}
 .trend-axis,
 .trend-bar-label {
   fill: var(--gt-ink-2);
@@ -702,9 +712,15 @@
 .curve-head span {
   font-size: var(--gt-fs-2);
 }
+.curve-head .curve-now {
+  justify-items: end;
+  flex: none;
+  text-align: right;
+}
 .curve-value {
   color: var(--gt-ink);
-  font-size: var(--gt-fs-4);
+  font-size: var(--gt-fs-6);
+  line-height: 1.1;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

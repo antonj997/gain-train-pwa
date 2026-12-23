@@ -212,8 +212,11 @@ function Editor({
         details?: boolean;
         /** Added from a long-press menu elsewhere (Library, Progress). */
         add?: ExerciseTarget[];
+        /** The page whose running-workout bar opened it: Back goes there. */
+        from?: string;
       } | null,
   );
+  const cameFrom = startState?.from;
   const suggested = startState?.suggest;
   const [picker, setPicker] = useState(() => !!suggested?.length);
   useEffect(() => {
@@ -756,7 +759,7 @@ function Editor({
   );
   const leave = () => {
     if (editing && dirty) setDiscardChanges(true);
-    else navigate(editing ? historyPath(id) : "/");
+    else navigate(editing ? historyPath(id) : (cameFrom ?? "/"));
   };
   // v6 B9, B10: a finished workout shows the reward before Train.
   const [reward, setReward] = useState<{
@@ -974,6 +977,7 @@ function Editor({
             changeSet,
             targets: workoutGoals.targets,
             stepFor: exerciseSettings.stepFor,
+            equipmentFor: exerciseSettings.equipmentFor,
             askRir: padAskRir,
           }}
         />

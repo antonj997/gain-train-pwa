@@ -44,6 +44,7 @@ export default function WorkoutDock({
     stepFor?: (exerciseId: string) => number;
     /** "Fråga efter RIR": the pad has an RIR field (v6 B12). */
     askRir?: boolean;
+    equipmentFor?: (exerciseId: string) => string | undefined;
   };
 }) {
   const root = useRef<HTMLDivElement>(null);

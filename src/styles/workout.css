@@ -1466,7 +1466,9 @@
 }
 
 /* The number pad: in thumb reach, big keys, no shade over the page so the row
-   being typed stays readable above it. */
+   being typed stays readable above it. With the plates it is about 300px, the
+   height of the phone's own keyboard: 44px keys, a one-line title, and the
+   phone's safe area as the room under the last row instead of on top of it. */
 .number-pad {
   /* No double-tap zoom, text selection or callout anywhere on the pad. */
   touch-action: manipulation;
@@ -1474,7 +1476,7 @@
   user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  padding: 0 var(--gt-space-3) calc(var(--gt-space-3) + var(--dock-safe, 0px));
+  padding: 0 var(--gt-space-3) max(var(--gt-space-2), var(--dock-safe, 0px));
   border-top: 1px solid var(--gt-line);
   border-radius: var(--gt-radius-xl) var(--gt-radius-xl) 0 0;
   background-color: var(--gt-ground);
@@ -1489,8 +1491,8 @@
   display: flex;
   justify-content: center;
   width: 100%;
-  height: 24px;
-  padding: 10px 0 0;
+  height: 14px;
+  padding: 6px 0 0;
   border: 0;
   background: none;
   touch-action: none;
@@ -1506,24 +1508,25 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--gt-space-3);
-  padding: var(--gt-space-2) var(--gt-space-1) var(--gt-space-3);
+  height: 48px;
+  margin-bottom: 6px;
+  padding: 0 0 0 var(--gt-space-1);
 }
 .number-pad-titles {
+  flex: 1;
   min-width: 0;
 }
-/* A long exercise name wraps to a second line rather than being cut. */
-.number-pad-title {
-  display: -webkit-box;
-  margin: 0;
+.number-pad-title,
+.number-pad-meta {
   overflow: hidden;
-  /* v6 B1: the exercise name at 20/600. */
-  font-size: var(--gt-fs-5);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.number-pad-title {
+  margin: 0;
+  font-size: var(--gt-fs-4);
   font-weight: 600;
   line-height: 1.25;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
 }
 .number-pad-meta {
   margin: 0;
@@ -1538,6 +1541,68 @@
 .number-pad-head .segmented {
   flex: none;
   width: 132px;
+  padding-block: 2px;
+}
+.number-pad-head .segmented-thumb {
+  top: 2px;
+  bottom: 2px;
+}
+/* The plates and the Target key, one line over the keys. */
+.number-pad-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gt-space-2);
+  height: 30px;
+  margin-bottom: 6px;
+}
+.number-pad-strip > :last-child:not(:first-child) {
+  flex: none;
+}
+.number-pad-strip .number-pad-target:only-child {
+  margin-inline: auto;
+}
+.bar-load {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--gt-space-2);
+  min-width: 0;
+  height: 30px;
+  padding: 0 var(--gt-space-1);
+  border: 0;
+  background: none;
+  color: var(--gt-ink);
+  font-size: var(--gt-fs-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: left;
+}
+/* A 44px target round the 30px line. */
+.bar-load::before {
+  content: "";
+  position: absolute;
+  inset: -9px 0 -5px;
+}
+.bar-load-text {
+  min-width: 0;
+  line-height: 1.15;
+}
+.bar-load-text small {
+  display: block;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-1);
+  font-weight: 400;
+}
+.barbell-drawing {
+  flex: none;
+}
+.barbell-bar {
+  fill: var(--gt-ink-3);
+}
+.barbell-plate {
+  stroke: color-mix(in srgb, var(--gt-ink) 45%, transparent);
+  stroke-width: 0.75;
 }
 /* kg | Reps | RIR (v6 B12). */
 .number-pad-head[data-fields="3"] .segmented {
@@ -1550,8 +1615,8 @@
  * changes.
  */
 .number-pad {
-  --pad-key-h: 54px;
-  --pad-gap: 6px;
+  --pad-key-h: 44px;
+  --pad-gap: 5px;
   --pad-body-h: calc(4 * var(--pad-key-h) + 3 * var(--pad-gap));
 }
 .number-pad-grid {
@@ -1937,20 +2002,19 @@
   position: absolute;
   inset: 0 -20px 0 -4px;
 }
-/* The pad's handle: a 44px target around the 24px strip. */
+/* The pad's handle: a 44px target around the 14px strip. */
 .number-pad-grab {
   position: relative;
 }
 .number-pad-grab::before {
   content: "";
   position: absolute;
-  inset: -6px 0 -14px;
+  inset: -24px 0 -6px;
 }
 
-/* The number pad's Target key, under Previous in its head. */
+/* The number pad's Target key, in the line over the keys. */
 .number-pad-target {
   position: relative;
-  margin-top: 4px;
   padding: 4px 10px;
   border: 0;
   border-radius: 999px;
@@ -1965,7 +2029,7 @@
 .number-pad-target::before {
   content: "";
   position: absolute;
-  inset: -8px -4px;
+  inset: -11px -4px -7px;
 }
 
 /* The Finish sheet: tiles that count up, record pills, the note. */

@@ -372,10 +372,12 @@ label.row {
    reduced motion no names are set and the pages cross-fade in 120ms. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-nav-dir="morph"] .resume-card.is-morph-source,
+  html[data-nav-dir="morph"] .live-bar.is-morph-source,
   html[data-nav-dir="morph"] .top-bar {
     view-transition-name: workout-head;
   }
   html[data-nav-dir="morph"] .resume-card.is-morph-source .resume-title,
+  html[data-nav-dir="morph"] .live-bar.is-morph-source .live-bar-title,
   html[data-nav-dir="morph"] .top-bar-title {
     view-transition-name: workout-title;
   }
@@ -1098,6 +1100,91 @@ html[data-nav-dir="morph"]::view-transition-new(root) {
 .row-play {
   flex: none;
   color: var(--gt-accent);
+}
+
+/* The running workout above the tab bar (LiveWorkoutBar), on every tab but
+   Train: an accent bar, 58px, with 8px of room round it. The page leaves room
+   for it, so it never covers the last row. It keeps still in a page slide
+   like the tab bar, and grows into the workout's top bar when tapped. */
+.live-bar {
+  position: fixed;
+  bottom: calc(73px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: var(--gt-space-3);
+  width: min(100% - 16px, 784px);
+  height: 58px;
+  overflow: hidden;
+  transform: translateX(-50%);
+  padding: 0 14px 4px;
+  border-radius: var(--gt-radius-lg);
+  background-color: var(--gt-accent);
+  color: var(--gt-on-accent);
+  text-decoration: none;
+  view-transition-name: live-bar;
+}
+.live-bar-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.live-bar-head {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--gt-fs-3);
+  line-height: 1.25;
+}
+.live-bar-title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-bar-time {
+  flex: none;
+}
+.live-bar-time::before {
+  content: "· ";
+}
+.live-bar-next {
+  overflow: hidden;
+  font-size: var(--gt-fs-2);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-bar-play {
+  flex: none;
+}
+.live-bar-progress {
+  position: absolute;
+  inset: auto 14px 4px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--gt-on-accent) 30%, transparent);
+}
+.live-bar-progress i {
+  display: block;
+  height: 100%;
+  background-color: var(--gt-on-accent);
+  transform-origin: left;
+}
+.app-shell.has-live-bar main {
+  padding-bottom: 182px;
+}
+html:has(.live-bar) {
+  scroll-padding-bottom: 182px;
+}
+[data-keyboard-open] .live-bar {
+  display: none;
+}
+::view-transition-group(live-bar) {
+  animation-duration: var(--gt-page-duration);
 }
 
 /* Bottom navigation (v6 H4): four equal tabs, each an icon over its name

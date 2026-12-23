@@ -4,6 +4,7 @@ import Reveal from "@/components/motion/Reveal";
 import { useTheme } from "@/contexts/useTheme";
 import { LANGUAGES, LANGUAGE_NAMES } from "@/i18n";
 import { useT } from "@/i18n/useT";
+import { useBarbell } from "@/hooks/useBarbell";
 import Sheet from "@/components/ui/Sheet";
 import Segmented from "@/components/ui/Segmented";
 import Switch from "@/components/ui/Switch";
@@ -125,6 +126,22 @@ export function AskRirSetting({
         hint={t("settings.askRirNote")}
         checked={preferences.askRir}
         onChange={(askRir) => onChange({ askRir })}
+      />
+    </div>
+  );
+}
+
+/** "Visa skivorna": the loaded bar on the pad and in the focus view. */
+export function PlatesSetting() {
+  const { t } = useT();
+  const [{ show }, change] = useBarbell();
+  return (
+    <div className="rest-setting">
+      <Switch
+        label={t("plates.show")}
+        hint={t("plates.showNote")}
+        checked={show}
+        onChange={(next) => change({ show: next })}
       />
     </div>
   );
