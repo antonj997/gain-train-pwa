@@ -44,6 +44,8 @@ export const MOTION = {
   morph: 300,
   morphOut: 180,
   morphIn: 220,
+  /** An exercise's row grows into its page, and back. */
+  expand: 420,
   /** The day sheet's date steps 12px. */
   step: 200,
   /** Train's week strip slides to another week (and back to today's). */

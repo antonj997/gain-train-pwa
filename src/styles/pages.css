@@ -432,6 +432,86 @@ html[data-nav-dir="morph"]::view-transition-new(root) {
     opacity: 0;
   }
 }
+/* Row → page: while <html data-nav-dir="expand"> the tapped row and the
+   exercise's page share a name, and "shrink" is the same way back. The page
+   is clipped to a box that grows from the row, its name and avatar travel to
+   their places, and the list fades behind it. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-nav-dir="expand"] .ex-row.is-expand-source,
+  html[data-nav-dir="expand"] .exercise-page,
+  html[data-nav-dir="shrink"] .ex-row.is-expand-source,
+  html[data-nav-dir="shrink"] .exercise-page {
+    view-transition-name: exercise-open;
+  }
+  html[data-nav-dir="expand"] .is-expand-source .ex-row-title,
+  html[data-nav-dir="expand"] .exercise-page h1,
+  html[data-nav-dir="shrink"] .is-expand-source .ex-row-title,
+  html[data-nav-dir="shrink"] .exercise-page h1 {
+    width: fit-content;
+    view-transition-name: exercise-name;
+  }
+  html[data-nav-dir="expand"] .is-expand-source .ex-avatar,
+  html[data-nav-dir="expand"] .exercise-identity .ex-avatar,
+  html[data-nav-dir="shrink"] .is-expand-source .ex-avatar,
+  html[data-nav-dir="shrink"] .exercise-identity .ex-avatar {
+    view-transition-name: exercise-avatar;
+  }
+}
+html[data-nav-dir="expand"]::view-transition-group(exercise-open),
+html[data-nav-dir="expand"]::view-transition-group(exercise-name),
+html[data-nav-dir="expand"]::view-transition-group(exercise-avatar),
+html[data-nav-dir="shrink"]::view-transition-group(exercise-open),
+html[data-nav-dir="shrink"]::view-transition-group(exercise-name),
+html[data-nav-dir="shrink"]::view-transition-group(exercise-avatar) {
+  animation-duration: var(--gt-dur-expand);
+  animation-timing-function: var(--gt-ease-sheet);
+}
+html[data-nav-dir="expand"]::view-transition-group(exercise-open),
+html[data-nav-dir="shrink"]::view-transition-group(exercise-open) {
+  overflow: clip;
+  border-radius: var(--gt-radius-lg);
+  background-color: var(--gt-ground);
+}
+html[data-nav-dir="expand"]::view-transition-old(exercise-open),
+html[data-nav-dir="expand"]::view-transition-new(exercise-open),
+html[data-nav-dir="shrink"]::view-transition-old(exercise-open),
+html[data-nav-dir="shrink"]::view-transition-new(exercise-open) {
+  height: auto;
+  animation-duration: calc(var(--gt-dur-expand) * 0.6);
+}
+html[data-nav-dir="expand"]::view-transition-old(exercise-name),
+html[data-nav-dir="expand"]::view-transition-new(exercise-name),
+html[data-nav-dir="shrink"]::view-transition-old(exercise-name),
+html[data-nav-dir="shrink"]::view-transition-new(exercise-name) {
+  width: auto;
+  height: 100%;
+  animation-duration: calc(var(--gt-dur-expand) * 0.6);
+}
+/* The handle that drags the page closed, over its header. */
+.page-grab {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  width: 160px;
+  height: 44px;
+  margin: -32px 0 -32px;
+  touch-action: none;
+  cursor: grab;
+}
+.page-grab::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: 2px;
+  background-color: var(--gt-line-strong);
+}
+.exercise-page {
+  transform-origin: 50% 0;
+}
 .resume-play {
   flex: none;
   width: 44px;

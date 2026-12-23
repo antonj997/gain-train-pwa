@@ -29,6 +29,7 @@ import CardioProgressDetail from "@/components/CardioProgressDetail";
 import ExerciseHistory from "@/components/exercise/ExerciseHistory";
 import ExerciseMuscles from "@/components/exercise/ExerciseMuscles";
 import ExerciseOverview from "@/components/exercise/ExerciseOverview";
+import PageGrab from "@/components/exercise/PageGrab";
 import ExerciseRecords from "@/components/exercise/ExerciseRecords";
 import LibraryExerciseMenu from "@/components/library/LibraryExerciseMenu";
 import PageHeader from "@/components/PageHeader";
@@ -246,6 +247,8 @@ export default function ExercisePage() {
   return (
     <div className="page exercise-page">
       {workoutStart.confirmation}
+      {/* Opened from somewhere in the app: a drag down goes back there. */}
+      {window.history.state?.idx > 0 && <PageGrab onClose={back} />}
       {header}
       {exercise && (
         <div className="exercise-identity">
