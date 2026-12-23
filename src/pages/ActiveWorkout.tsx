@@ -241,11 +241,8 @@ function Editor({
   const [removeExercise, setRemoveExercise] = useState<Exercise | null>(null);
   const [changing, setChanging] = useState<Exercise | null>(null);
   const rest = useRestTimer(account, id);
-  const { busy, complete, reopen, abandon, saveRoutineAndEnd } = useWorkoutActions(
-    id,
-    autosave,
-    rest,
-  );
+  const { busy, complete, reopen, abandon, saveRoutineAndEnd } =
+    useWorkoutActions(id, autosave, rest);
   // Only an edit of a finished workout has unsaved changes to compare.
   const dirty = useMemo(
     () => editing && JSON.stringify(w) !== JSON.stringify(initial),

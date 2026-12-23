@@ -33,7 +33,10 @@ import { useCardioFields } from "@/hooks/useCardioFields";
 import { isSport, newSportPayload, sportCardioFields } from "@/lib/sport";
 
 /** A tap on Library's header Search or +, numbered so each tap acts once. */
-export type PanelRequest = { kind: "new" | "search"; n: number } | null;
+export type PanelRequest = {
+  kind: "new" | "search" | "folder";
+  n: number;
+} | null;
 
 /**
  * Library → Övningar (v6 §E1): the search, the category chip row, "Mina

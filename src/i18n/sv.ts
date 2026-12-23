@@ -1973,6 +1973,10 @@ export const sv = {
   "logChoice.workout": "Träningspass",
   "logChoice.sport": "Annan aktivitet",
   // Bibliotekskonceptet (steg 13): rutor, mappar, förhandsvisning, Upptäck och Dela.
+  "library.add": "Lägg till",
+  "library.programs": "Upptäck färdiga program",
+  "library.toDiscover": "Upptäck mer",
+  "library.toDiscoverSub": "Rutiner och övningar som andra har delat",
   "library.discover": "Upptäck",
   "library.searchDiscover": "Sök i Upptäck",
   "routineTile.lastDone": "Kört {when}",
@@ -2000,7 +2004,6 @@ export const sv = {
   "routineTile.new": "Ny rutin",
   "folders.label": "Mappar",
   "folders.all": "Alla",
-  "folders.add": "Mapp",
   "folders.newTitle": "Ny mapp",
   "folders.name": "Mappens namn",
   "folders.pick": "Rutiner i mappen",
@@ -2545,8 +2548,6 @@ export const sv = {
 
   // ---- v6 P4 Bibliotek ----
   "library.plans": "Scheman",
-  "library.mine": "Mina",
-  "library.routinesView": "Rutiner att visa",
   "exercises.groupMine": "Mina övningar",
   "exercises.showHidden": "Visa dolda ({count})",
   "exercises.hideHidden": "Dölj dolda övningar",
@@ -2585,11 +2586,11 @@ export const sv = {
   "discover.chip.strength": "Styrka",
   "discover.chip.home": "Hemma",
   "discover.programMeta": "{level} · {days} · {routines}",
-  "discover.programAdd": "Lägg till {title} i Mina rutiner",
+  "discover.programAdd": "Lägg till {title} bland dina rutiner",
   "discover.programOpen": "Visa {title}",
   "discover.programAdded": {
-    one: "{count} rutin från {title} tillagd i Mina",
-    other: "{count} rutiner från {title} tillagda i Mina",
+    one: "{count} rutin från {title} tillagd bland dina",
+    other: "{count} rutiner från {title} tillagda bland dina",
   },
   "discover.programRemoved": "{title} borttaget från Mina",
   "discover.programKept": {

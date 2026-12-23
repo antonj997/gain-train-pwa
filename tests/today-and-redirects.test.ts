@@ -9,7 +9,6 @@ import type { PlannedDay } from "../src/data/plans.ts";
 import { legacyRedirect } from "../src/lib/legacy-routes.ts";
 import {
   LIBRARY_TABS,
-  ROUTINE_VIEWS,
   libraryTabOf,
   routinesViewOf,
 } from "../src/lib/library-tabs.ts";
@@ -356,7 +355,7 @@ test("the running-workout dialog names the workout and offers three choices in o
   assert.equal(discardTap(1000, 4500), "arm");
 });
 
-test("v6: Upptäck lives inside Rutiner, and Plan is the Scheman tab", () => {
+test("v6: Upptäck is a page behind Rutiner, and Plan is the Scheman tab", () => {
   assert.equal(
     legacyRedirect("/library", "?tab=discover"),
     "/library?view=discover",
@@ -377,10 +376,6 @@ test("v6: the Library tabs are Rutiner, Övningar and Scheman", () => {
     assert.deepEqual(
       LIBRARY_TABS.map((tab) => t(tab.label)),
       ["Rutiner", "Övningar", "Scheman"],
-    );
-    assert.deepEqual(
-      ROUTINE_VIEWS.map((view) => t(view.label)),
-      ["Mina", "Upptäck"],
     );
   } finally {
     setCurrentLanguage("en");

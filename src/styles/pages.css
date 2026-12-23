@@ -1918,6 +1918,13 @@ span.sparkline {
   flex-direction: column;
   gap: var(--gt-space-2);
 }
+/* The ready programmes under your own routines. */
+.routine-discover {
+  display: grid;
+  gap: var(--gt-space-3);
+  margin-top: var(--gt-space-5);
+  scroll-margin-top: var(--gt-space-4);
+}
 .discover-others {
   display: flex;
   flex-direction: column;

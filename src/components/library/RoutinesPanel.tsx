@@ -59,6 +59,10 @@ import {
 } from "@/components/ui/dialog";
 import { currentLocale, t } from "@/i18n";
 import MotionList from "@/components/motion/MotionList";
+import ListRow from "@/components/ui/ListRow";
+import Programs from "@/components/library/Programs";
+import { discoverPath } from "@/lib/routes";
+import { PROGRAMS_ID } from "@/lib/library-tabs";
 import Reveal from "@/components/motion/Reveal";
 
 const SCOPE = "routines:library";
@@ -77,8 +81,8 @@ const readSort = (): RoutineSort =>
   local.getItem(storageKeys.routineSort) === "name" ? "name" : "recent";
 
 /**
- * Library → Routines: folder chips and the order over a grid of equal tiles,
- * two to a row, with "Ny rutin" last. A tile opens its preview (Starta,
+ * Library → Routines: folder chips (once there is a folder) and the order over a grid of equal tiles,
+ * two to a row, with "Ny rutin" last, and the ready programmes under them. A tile opens its preview (Starta,
  * Redigera, ⋯); its play button starts it; ⋯ or a long press has Duplicera,
  * Dela, Flytta till mapp, Redigera and Ta bort. The routine editor lives
  * here too.
@@ -370,6 +374,7 @@ export default function RoutinesPanel({
     if (!request || request.n === handled.current) return;
     handled.current = request.n;
     if (request.kind === "new") create();
+    else if (request.kind === "folder") setNewFolder([]);
     else {
       setQuery((q) => q ?? "");
       requestAnimationFrame(() => searchInput.current?.focus());
@@ -417,42 +422,36 @@ export default function RoutinesPanel({
       )}
       {records.length > 0 && (
         <>
-          <div
-            className="facet-chips folder-chips"
-            role="group"
-            aria-label={t("folders.label")}
-          >
-            <button
-              type="button"
-              className="filter-chip"
-              aria-pressed={!activeFolder}
-              onClick={() => setFolder(null)}
+          {/* The folders, once there is one; a new one is under +. */}
+          {folders.length > 0 && (
+            <div
+              className="facet-chips folder-chips"
+              role="group"
+              aria-label={t("folders.label")}
             >
-              {t("folders.all")}
-              <span className="chip-count">{records.length}</span>
-            </button>
-            {folders.map((f) => (
               <button
-                key={f.name}
                 type="button"
                 className="filter-chip"
-                aria-pressed={activeFolder === f.name}
-                onClick={() => setFolder(f.name)}
+                aria-pressed={!activeFolder}
+                onClick={() => setFolder(null)}
               >
-                {f.name}
-                <span className="chip-count">{f.count}</span>
+                {t("folders.all")}
+                <span className="chip-count">{records.length}</span>
               </button>
-            ))}
-            <button
-              type="button"
-              className="filter-chip is-add"
-              aria-label={t("folders.newTitle")}
-              onClick={() => setNewFolder([])}
-            >
-              <Plus size={16} aria-hidden="true" />
-              {t("folders.add")}
-            </button>
-          </div>
+              {folders.map((f) => (
+                <button
+                  key={f.name}
+                  type="button"
+                  className="filter-chip"
+                  aria-pressed={activeFolder === f.name}
+                  onClick={() => setFolder(f.name)}
+                >
+                  {f.name}
+                  <span className="chip-count">{f.count}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <div className="routine-list-head">
             <span>{countLabel(ordered.length, "routine")}</span>
             <button
@@ -545,6 +544,19 @@ export default function RoutinesPanel({
           </p>
         )}
       </Reveal>
+      {/* Upptäck in the same scroll: the ready programmes, then the way to
+          what other people shared. */}
+      <div id={PROGRAMS_ID} className="routine-discover">
+        <Programs chips={false} title={t("library.programs")} />
+        <div className="list">
+          <ListRow
+            title={t("library.toDiscover")}
+            sub={t("library.toDiscoverSub")}
+            chevron
+            to={discoverPath()}
+          />
+        </div>
+      </div>
       {routineMenu.sheet}
       <LibraryRoutineSheet
         routine={previewRoutine}

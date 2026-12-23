@@ -1955,6 +1955,10 @@ export const en = {
   "logChoice.workout": "Workout",
   "logChoice.sport": "Other activity",
   // Library concept (step 13): tiles, folders, preview, Discover and Share.
+  "library.add": "Add",
+  "library.programs": "Discover ready programmes",
+  "library.toDiscover": "Discover more",
+  "library.toDiscoverSub": "Routines and exercises other people shared",
   "library.discover": "Discover",
   "library.searchDiscover": "Search Discover",
   "routineTile.lastDone": "Done {when}",
@@ -1985,7 +1989,6 @@ export const en = {
   "routineTile.new": "New routine",
   "folders.label": "Folders",
   "folders.all": "All",
-  "folders.add": "Folder",
   "folders.newTitle": "New folder",
   "folders.name": "Folder name",
   "folders.pick": "Routines in the folder",
@@ -2553,8 +2556,6 @@ export const en = {
 
   // ---- v6 P4 Bibliotek ----
   "library.plans": "Plans",
-  "library.mine": "Mine",
-  "library.routinesView": "Routines to show",
   "exercises.groupMine": "My exercises",
   "exercises.showHidden": "Show hidden ({count})",
   "exercises.hideHidden": "Hide hidden exercises",
@@ -2596,8 +2597,8 @@ export const en = {
   "discover.programAdd": "Add {title} to My routines",
   "discover.programOpen": "Show {title}",
   "discover.programAdded": {
-    one: "{count} routine from {title} added to Mine",
-    other: "{count} routines from {title} added to Mine",
+    one: "{count} routine from {title} added to yours",
+    other: "{count} routines from {title} added to yours",
   },
   "discover.programRemoved": "{title} removed from Mine",
   "discover.programKept": {
