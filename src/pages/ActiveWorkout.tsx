@@ -45,7 +45,14 @@ import {
   type FatigueNote,
 } from "@/data/fatigue";
 import type { SetTarget } from "@/data/targets";
-import type { FatigueRowState } from "@/components/workout/FatigueRow";
+import FatigueRow, {
+  type FatigueRowState,
+} from "@/components/workout/FatigueRow";
+import FocusStrip from "@/components/workout/FocusStrip";
+import FocusView, {
+  FocusAction,
+  type FocusFacts,
+} from "@/components/workout/FocusView";
 import {
   draftKey,
   parseFatigueDismissed,
@@ -54,11 +61,31 @@ import {
 } from "@/lib/drafts";
 import { local } from "@/lib/storage";
 import { summarize } from "@/data/summary";
-import { loadKeyOf } from "@/lib/load-keys";
+import { exerciseMeasure, loadKeyOf } from "@/lib/load-keys";
 import { targetRowText, targetSource, targetValueText } from "@/lib/set-target";
 import { nextLine } from "@/lib/rest-dock";
 import { useWorkoutGoals } from "@/hooks/useWorkoutGoals";
-import { addExercises, type ExerciseTarget } from "@/lib/workout-editor";
+import {
+  addExercises,
+  appendSet,
+  checkHintFor,
+  groupComplete,
+  toggleGroupCompletion,
+  type ExerciseTarget,
+} from "@/lib/workout-editor";
+import {
+  focusSpot,
+  headOf,
+  openingSet,
+  readWorkoutView,
+  saveWorkoutView,
+  spotAfterCheck,
+  stepsInFocus,
+  type FocusSpot,
+  type WorkoutView,
+} from "@/lib/focus-mode";
+import { headingMeta, isPerLeg } from "@/lib/exercise-heading";
+import { withoutHiddenHolds } from "@/lib/rep-hold";
 import { effectiveRest, trainingHaptic } from "@/lib/preferences";
 import { opensKeyboard } from "@/lib/visual-viewport";
 import { restTier } from "@/data/rest-tiers";
@@ -69,6 +96,7 @@ import { usePreviousResults } from "@/hooks/usePreviousResults";
 import { useRestTimer } from "@/hooks/useRestTimer";
 import { useCardioFields } from "@/hooks/useCardioFields";
 import { useRepHold } from "@/hooks/useRepHold";
+import { reducedMotion } from "@/hooks/useMessages";
 import { useStableCallback } from "@/hooks/useStableCallback";
 import { useWorkoutActions } from "@/hooks/useWorkoutActions";
 import { useWorkoutAutosave } from "@/hooks/useWorkoutAutosave";
@@ -835,6 +863,114 @@ function Editor({
     notify.success(t("finish.savedInCalendar"));
   };
 
+  // The focus view: one exercise at a time, remembered on this device.
+  const [view, setView] = useState<WorkoutView>(readWorkoutView);
+  const [focusAt, setFocusAt] = useState<FocusSpot | null>(null);
+  const focused = !editing && view === "focus" && w.exercises.length > 0;
+  const spot = focused ? focusSpot(w.exercises, focusAt) : null;
+  const spotExercise = w.exercises.find((ex) => ex.id === spot?.exerciseId);
+  const holdOf = (ex: Exercise) =>
+    repHold.holdFor(ex.exerciseId) && exerciseMeasure(ex.sets) === "reps";
+  const changeView = (next: WorkoutView) => {
+    setPadTarget(null);
+    saveWorkoutView(next);
+    setView(next);
+    setFocusAt(null);
+    window.scrollTo(0, 0);
+  };
+  const goToExercise = (exerciseId: string) => {
+    const ex = w.exercises.find((e) => e.id === exerciseId);
+    if (!ex) return;
+    setPadTarget(null);
+    if (focused) return setFocusAt({ exerciseId, setId: openingSet(ex) });
+    const cards = document.querySelectorAll(".workout-editor > .ex-card");
+    cards[w.exercises.indexOf(ex)]?.scrollIntoView({
+      block: "start",
+      behavior: reducedMotion() ? "auto" : "smooth",
+    });
+  };
+  // The pad walks the sets by itself (a drop, the next set): the view follows.
+  const padSetId = padTarget?.setId;
+  useEffect(() => {
+    const ex = padSetId
+      ? latestWorkout.current.exercises.find((e) =>
+          e.sets.some((s) => s.id === padSetId),
+        )
+      : undefined;
+    if (ex) setFocusAt({ exerciseId: ex.id, setId: padSetId! });
+  }, [padSetId, latestWorkout]);
+  // The pad scrolled the numbers clear of itself: back to the top after it.
+  const padWasOpen = useRef(false);
+  useEffect(() => {
+    if (padWasOpen.current && !padSetId && focused)
+      window.scrollTo({
+        top: 0,
+        behavior: reducedMotion() ? "auto" : "smooth",
+      });
+    padWasOpen.current = !!padSetId;
+  }, [padSetId, focused]);
+  const focusFacts = (ex: Exercise): FocusFacts => {
+    const equipment = exerciseSettings.equipmentFor(ex.exerciseId);
+    const unit = unitFor(ex.exerciseId);
+    return {
+      lastSession: previous.get(ex.exerciseId),
+      unit,
+      step: stepFor(ex.exerciseId),
+      // The plates are in kilograms.
+      barbell: equipment === "barbell" && unit === "kg",
+      equipment: headingMeta({
+        equipment,
+        step: stepFor(ex.exerciseId),
+        perHand: equipment === "dumbbell",
+        perLeg: isPerLeg(ex.exerciseId),
+        unit,
+      }),
+      askRir: exerciseSettings.askRirFor(ex.exerciseId, askRir),
+      note: exerciseSettings.noteFor(ex.exerciseId),
+      planNote: planNote(w.plan, ex.exerciseId, unit),
+      fatigue: (
+        <FatigueRow
+          state={fatigueFor(ex)}
+          unit={unit}
+          onLower={() => onFatigue(ex, "lower")}
+          onKeep={() => onFatigue(ex, "keep")}
+          onUndo={() => onFatigue(ex, "undo")}
+        />
+      ),
+    };
+  };
+  // "Klar med set 2": the set and its drops, as the list's ✓ checks them.
+  const head =
+    spot && spotExercise && stepsInFocus(spotExercise, holdOf(spotExercise))
+      ? headOf(spotExercise.sets, spot.setId)
+      : null;
+  const headSet = head && spotExercise!.sets[head.index];
+  const toggleFocused = () => {
+    if (!spotExercise || !head || !headSet) return;
+    const hint = checkHintFor(spotExercise.sets, head.index);
+    if (hint) return showToast({ text: hint });
+    const sets = toggleGroupCompletion(
+      spotExercise.sets,
+      headSet.id,
+      bodyWeightKg,
+    );
+    // The set as the row would save it: without a hold it does not show.
+    const next = {
+      ...spotExercise,
+      sets: withoutHiddenHolds(spotExercise.sets, sets),
+    };
+    update(next);
+    const at = { exerciseId: next.id, setId: headSet.id };
+    if (headSet.done) return setFocusAt(at);
+    setDone(next.id);
+    setFocusAt(
+      spotAfterCheck(
+        w.exercises.map((ex) => (ex.id === next.id ? next : ex)),
+        at,
+      ),
+    );
+  };
+
   // Checked values are editable while editing, so say why Save is off.
   const saveStatus = editing
     ? invalidChecked
@@ -848,8 +984,64 @@ function Editor({
         ? t("workout.saved")
         : t("workout.saving");
 
+  const card = (ex: Exercise) => (
+    <ExerciseCard
+      key={ex.id}
+      exercise={ex}
+      lastSession={previous.get(ex.exerciseId)}
+      bodyWeightKg={bodyWeightKg}
+      // Only the card holding the next set needs to know which it is.
+      nextSetId={
+        ex.sets.some((s) => s.id === nextSet?.id) ? nextSet?.id : undefined
+      }
+      unlockChecked={editing}
+      defaults={defaults.get(ex.exerciseId)}
+      // The Deload tag says it; a plain "Deload week" line would repeat it.
+      planNote={
+        deloadWeek && w.plan?.loads?.[ex.exerciseId] === undefined
+          ? undefined
+          : planNote(w.plan, ex.exerciseId, unitFor(ex.exerciseId))
+      }
+      deload={deloadWeek}
+      targets={editing ? undefined : workoutGoals.targets}
+      goalMark={editing ? undefined : workoutGoals.marks.get(ex.exerciseId)}
+      askRir={!editing && exerciseSettings.askRirFor(ex.exerciseId, askRir)}
+      rirChoice={exerciseSettings.askRirFor(ex.exerciseId, askRir)}
+      onAskRir={editing ? undefined : setAskRir}
+      onShowExercise={setShownExercise}
+      onChange={update}
+      onReorderExercises={w.exercises.length > 1 ? openReorder : undefined}
+      onRemove={requestRemove}
+      onChangeExercise={setChanging}
+      onSetDone={setDone}
+      records={recordKinds}
+      restChip={!editing}
+      cardioFields={cardioFields.fieldsFor(ex.exerciseId)}
+      onCardioFields={cardioFields.setFields}
+      repHold={repHold.holdFor(ex.exerciseId)}
+      onRepHold={repHold.setHold}
+      weightUnit={unitFor(ex.exerciseId)}
+      defaultWeightUnit={weightUnits.defaultUnit}
+      onWeightUnit={weightUnits.setUnit}
+      equipment={exerciseSettings.equipmentFor(ex.exerciseId)}
+      weightStep={exerciseSettings.stepFor(ex.exerciseId)}
+      note={exerciseSettings.noteFor(ex.exerciseId)}
+      onNote={exerciseSettings.setNote}
+      onWeightStep={exerciseSettings.setStep}
+      restSeconds={restFor(ex.exerciseId).seconds}
+      restOwn={restFor(ex.exerciseId).own}
+      restTier={restFor(ex.exerciseId).tier}
+      onRestOwn={exerciseSettings.setRest}
+      fatigue={editing ? null : fatigueFor(ex)}
+      onFatigue={onFatigue}
+    />
+  );
+
   return (
-    <div className="workout-editor" aria-busy={busy}>
+    <div
+      className={"workout-editor" + (focused ? " is-focused" : "")}
+      aria-busy={busy}
+    >
       <WorkoutTopBar
         workout={w}
         editing={editing}
@@ -874,68 +1066,51 @@ function Editor({
         onKeepMine={autosave.keepMine}
         onRetry={() => change(w)}
       />
+      {!editing && w.exercises.length > 0 && (
+        <FocusStrip
+          exercises={w.exercises}
+          currentId={spot?.exerciseId ?? null}
+          view={view}
+          onView={changeView}
+          onGo={goToExercise}
+        />
+      )}
       <WorkoutToastContext.Provider value={editing ? null : showToast}>
         <NumberPadContext.Provider value={editing ? null : padApi}>
-          {w.exercises.map((ex) => (
-            <ExerciseCard
-              key={ex.id}
-              exercise={ex}
-              lastSession={previous.get(ex.exerciseId)}
-              bodyWeightKg={bodyWeightKg}
-              // Only the card holding the next set needs to know which it is.
-              nextSetId={
-                ex.sets.some((s) => s.id === nextSet?.id)
-                  ? nextSet?.id
-                  : undefined
-              }
-              unlockChecked={editing}
-              defaults={defaults.get(ex.exerciseId)}
-              // The Deload tag says it; a plain "Deload week" line would repeat it.
-              planNote={
-                deloadWeek && w.plan?.loads?.[ex.exerciseId] === undefined
-                  ? undefined
-                  : planNote(w.plan, ex.exerciseId, unitFor(ex.exerciseId))
-              }
-              deload={deloadWeek}
-              targets={editing ? undefined : workoutGoals.targets}
-              goalMark={
-                editing ? undefined : workoutGoals.marks.get(ex.exerciseId)
-              }
-              askRir={
-                !editing && exerciseSettings.askRirFor(ex.exerciseId, askRir)
-              }
-              rirChoice={exerciseSettings.askRirFor(ex.exerciseId, askRir)}
-              onAskRir={editing ? undefined : setAskRir}
+          {focused && spot ? (
+            <FocusView
+              exercises={w.exercises}
+              spot={spot}
+              onSpot={setFocusAt}
+              factsOf={focusFacts}
+              cardFor={(ex) => (stepsInFocus(ex, holdOf(ex)) ? null : card(ex))}
+              targets={workoutGoals.targets}
+              changeSet={changeSet}
+              onAddSet={(ex) => {
+                const next = appendSet(ex, defaults.get(ex.exerciseId));
+                update(next);
+                setFocusAt({
+                  exerciseId: ex.id,
+                  setId: next.sets[next.sets.length - 1].id,
+                });
+              }}
               onShowExercise={setShownExercise}
-              onChange={update}
-              onReorderExercises={
-                w.exercises.length > 1 ? openReorder : undefined
-              }
-              onRemove={requestRemove}
-              onChangeExercise={setChanging}
-              onSetDone={setDone}
-              records={recordKinds}
-              restChip={!editing}
-              cardioFields={cardioFields.fieldsFor(ex.exerciseId)}
-              onCardioFields={cardioFields.setFields}
-              repHold={repHold.holdFor(ex.exerciseId)}
-              onRepHold={repHold.setHold}
-              weightUnit={unitFor(ex.exerciseId)}
-              defaultWeightUnit={weightUnits.defaultUnit}
-              onWeightUnit={weightUnits.setUnit}
-              equipment={exerciseSettings.equipmentFor(ex.exerciseId)}
-              weightStep={exerciseSettings.stepFor(ex.exerciseId)}
-              note={exerciseSettings.noteFor(ex.exerciseId)}
-              onNote={exerciseSettings.setNote}
-              onWeightStep={exerciseSettings.setStep}
-              restSeconds={restFor(ex.exerciseId).seconds}
-              restOwn={restFor(ex.exerciseId).own}
-              restTier={restFor(ex.exerciseId).tier}
-              onRestOwn={exerciseSettings.setRest}
-              fatigue={editing ? null : fatigueFor(ex)}
-              onFatigue={onFatigue}
             />
-          ))}
+          ) : (
+            w.exercises.map(card)
+          )}
+          {/* Finish has the check's place: a last set is undone here. */}
+          {focused && allChecked && headSet && (
+            <button
+              type="button"
+              className="text-button focus-undo"
+              onClick={toggleFocused}
+            >
+              {t("focus.undo", {
+                set: setBadge(spotExercise!.sets, head!.index).name,
+              })}
+            </button>
+          )}
         </NumberPadContext.Provider>
       </WorkoutToastContext.Provider>
       <ReorderExercisesSheet
@@ -956,7 +1131,7 @@ function Editor({
         onClose={() => setChanging(null)}
         onChange={update}
       />
-      {w.exercises.length ? (
+      {focused ? null : w.exercises.length ? (
         <button
           type="button"
           className="add-exercise"
@@ -980,7 +1155,7 @@ function Editor({
       <div className="float-stack">
         {/* v6 B2, B13: the toast at the workout's foot. */}
         <WorkoutToast message={toast} onDone={() => setToast(null)} />
-        {!padTarget && !toast && (
+        {!padTarget && !toast && !focused && (
           <NextSetChip setId={nextSet?.id} pad={editing ? null : padApi} />
         )}
       </div>
@@ -1000,6 +1175,20 @@ function Editor({
             finishDisabled: busy || !!error,
             onFinish: requestFinish,
           }}
+          action={
+            // With every set checked the dock's Finish has this place.
+            headSet && !allChecked ? (
+              <FocusAction
+                setId={headSet.id}
+                name={setBadge(spotExercise!.sets, head!.index).name}
+                done={headSet.done}
+                ready={
+                  headSet.done || groupComplete(spotExercise!.sets, head!.index)
+                }
+                onToggle={toggleFocused}
+              />
+            ) : undefined
+          }
           pad={{
             target: padTarget,
             setTarget: setPadTarget,

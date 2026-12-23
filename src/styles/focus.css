@@ -1,0 +1,261 @@
+/* The workout's focus view (FocusView.tsx): one exercise at a time, numbers
+   large enough to read from the floor and the check always in one place. */
+.focus-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--gt-space-3);
+}
+.focus-bars {
+  display: flex;
+  flex: 1;
+  gap: var(--gt-space-2);
+  min-width: 0;
+  padding-inline: 4px;
+}
+.focus-bars > button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.focus-bar {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--gt-line-strong);
+}
+.focus-bar > span {
+  display: block;
+  height: 100%;
+  background-color: var(--gt-done);
+  transform-origin: left;
+  transition: transform var(--gt-motion);
+}
+.focus-bars > [aria-current] .focus-bar {
+  outline: 2px solid var(--gt-accent);
+  outline-offset: 2px;
+}
+.focus-switch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.focus-view {
+  /* Up and down scrolls the page; sideways is the view's own. */
+  touch-action: pan-y;
+  overflow-x: clip;
+  margin-inline: calc(-1 * var(--gt-space-3));
+}
+.focus-track {
+  position: relative;
+}
+.focus-slide {
+  padding-inline: var(--gt-space-3);
+}
+.focus-slide[data-side] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.focus-slide[data-side="before"] {
+  transform: translateX(-100%);
+}
+.focus-slide[data-side="after"] {
+  transform: translateX(100%);
+}
+.focus-panel {
+  display: grid;
+  gap: var(--gt-space-3);
+}
+.focus-head h2 {
+  margin: 0;
+  font-size: var(--gt-fs-6);
+  line-height: 1.2;
+}
+.focus-head h2 button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gt-space-2);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gt-ink);
+  font: inherit;
+  text-align: left;
+}
+.focus-head h2 svg {
+  flex: none;
+  color: var(--gt-ink-3);
+}
+.focus-head p {
+  margin: 0;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-3);
+  line-height: 1.4;
+}
+.focus-set {
+  display: grid;
+  gap: var(--gt-space-2);
+}
+.focus-stepper {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  align-items: center;
+  padding: var(--gt-space-1);
+  border: 1px solid var(--gt-line);
+  border-radius: var(--gt-radius-lg);
+  background-color: var(--gt-surface);
+}
+.focus-step {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--gt-radius-md);
+  background-color: var(--gt-surface-2);
+  color: var(--gt-ink);
+  touch-action: manipulation;
+}
+.focus-step:active {
+  background-color: var(--gt-accent-soft);
+  color: var(--gt-accent);
+}
+.focus-number {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--gt-radius-md);
+  background: transparent;
+  color: var(--gt-ink);
+}
+.focus-number[data-pad-target] {
+  box-shadow: inset 0 0 0 2px var(--gt-accent);
+}
+/* The one number bigger than the type scale: read at arm's length. */
+.focus-digits {
+  font-size: 44px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 64px;
+}
+.focus-number small {
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-4);
+}
+.focus-set[data-done="true"] .focus-digits {
+  color: var(--gt-done);
+}
+.focus-set[data-done="true"] .focus-step {
+  opacity: 0.35;
+}
+.focus-rir {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 var(--gt-space-4);
+  border: 1px solid var(--gt-line);
+  border-radius: var(--gt-radius-lg);
+  background-color: var(--gt-surface);
+  color: var(--gt-ink);
+  font-size: var(--gt-fs-3);
+}
+.focus-rir[data-pad-target] {
+  border-color: var(--gt-accent);
+}
+.focus-fill {
+  justify-self: center;
+  min-height: 44px;
+}
+.focus-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gt-space-2);
+}
+.focus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--gt-space-3);
+  border: 1px solid var(--gt-line-strong);
+  border-radius: var(--gt-radius-md);
+  background-color: var(--gt-surface);
+  color: var(--gt-ink);
+  font-size: var(--gt-fs-3);
+  font-variant-numeric: tabular-nums;
+}
+.focus-chip-badge {
+  color: var(--gt-ink-2);
+  font-weight: 600;
+}
+.focus-chip.is-done {
+  border-color: transparent;
+  background-color: var(--gt-done-soft);
+  color: var(--gt-done);
+  font-weight: 600;
+}
+.focus-chip[aria-pressed="true"] {
+  border-color: var(--gt-accent);
+  box-shadow: inset 0 0 0 1px var(--gt-accent);
+}
+.focus-chip.is-add {
+  border-style: dashed;
+  color: var(--gt-ink-2);
+}
+
+/* In the dock, under the rest: the thumb never has to look for it. */
+.focus-action {
+  padding: var(--gt-space-2) var(--gt-space-3)
+    calc(var(--gt-space-3) + var(--dock-safe, 0px));
+  background-color: var(--gt-ground);
+}
+.focus-action .focus-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gt-space-2);
+  width: 100%;
+  min-height: 72px;
+  font-size: var(--gt-fs-5);
+}
+.focus-check[aria-disabled] {
+  opacity: 0.45;
+}
+/* The pad has a check of its own. */
+.workout-dock.has-pad .focus-action {
+  display: none;
+}
+
+.focus-undo {
+  align-self: center;
+  min-height: 44px;
+}
+/* A jump from the strip stops under the top bar. */
+.workout-editor > .ex-card {
+  scroll-margin-top: 84px;
+}
+/* It fits a screen: room for the dock, and no more to scroll. */
+.workout-editor.is-focused {
+  gap: var(--gt-space-2);
+  padding-bottom: calc(
+    max(var(--sheet-space, 0px), var(--dock-space, 0px)) + var(--gt-space-3)
+  );
+}

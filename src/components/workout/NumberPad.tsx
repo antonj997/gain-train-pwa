@@ -214,7 +214,7 @@ export default function NumberPad({
     try {
       document
         .querySelector<HTMLButtonElement>(
-          `[data-set-id="${CSS.escape(setId)}"] .set-check`,
+          `[data-set-id="${CSS.escape(setId)}"] :is(.set-check, .focus-check)`,
         )
         ?.click();
     } finally {
@@ -326,7 +326,7 @@ export default function NumberPad({
       // A row's own ✓ keeps the pad: checking the set it types moves it on.
       const check =
         node instanceof Element
-          ? node.closest<HTMLElement>(".set-check")
+          ? node.closest<HTMLElement>(".set-check, .focus-check")
           : null;
       if (check) {
         // The pad checks that set itself, after finishing what was typed.
