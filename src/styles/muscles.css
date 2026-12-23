@@ -706,3 +706,49 @@
 .muscle-map + .vol-sport-note {
   margin-top: var(--gt-space-3);
 }
+
+/* Framsteg's week: the line, the map to tap in, and the chosen muscle. */
+.muscle-week {
+  display: grid;
+  gap: var(--gt-space-3);
+}
+.muscle-week h2 {
+  margin: 0;
+  font-size: var(--gt-fs-5);
+  line-height: 1.25;
+}
+.muscle-week .muscle-map-muscles path {
+  cursor: pointer;
+}
+.muscle-week .muscle-map {
+  padding-inline: var(--gt-space-2);
+}
+.muscle-week .map-legend {
+  column-gap: var(--gt-space-2);
+}
+.muscle-week p {
+  margin: 0;
+}
+.muscle-week-pick {
+  display: grid;
+  gap: var(--gt-space-2);
+}
+.muscle-week-pick .vol-track {
+  display: block;
+}
+.muscle-week-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gt-space-2);
+  font-size: var(--gt-fs-4);
+}
+.muscle-week-name > span {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.muscle-week-standing {
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-2);
+}

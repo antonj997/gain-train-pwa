@@ -18,6 +18,7 @@ import { historyPeriod } from "@/data/summary";
 import GoalStrip from "@/components/goals/GoalStrip";
 import PageHeader from "@/components/PageHeader";
 import KeyStats from "@/components/progress/KeyStats";
+import MuscleWeek from "@/components/muscles/MuscleWeek";
 import MuscleVolumeCard from "@/components/muscles/MuscleVolumeCard";
 import { weekdaysText } from "@/lib/volume-text";
 import { keyStats, type KeyStatsWeeks } from "@/data/key-stats";
@@ -44,7 +45,8 @@ import { exerciseDisplayName } from "@/lib/exercise-name";
 
 /**
  * Progress: am I getting stronger. One scroll: goal rings (the full goals
- * are the /progress/goals subscreen), sets per muscle this week (v6 D1),
+ * are the /progress/goals subscreen), the week on the muscle map and its sets
+ * per muscle (v6 D1),
  * Nyckeltal with the period inside the card, recent records and the
  * exercises trained in the period.
  */
@@ -165,12 +167,15 @@ export default function Progress() {
       </section>
       {hasData && (
         <>
+          <MuscleWeek
+            done={volumeDone}
+            plan={volumePlan}
+            trained={sportTrained}
+          />
           <MuscleVolumeCard
             done={volumeDone}
             plan={volumePlan}
             weekdaysText={weekdaysText(now)}
-            weekMap={sportTrained.size > 0}
-            trained={sportTrained}
           />
           <KeyStats stats={stats} weeks={weeks} onWeeks={setWeeks} />
           {bests.length > 0 && (

@@ -239,7 +239,7 @@ module.exports = async ({ page, check, shot, visit, common }) => {
     ),
   );
 
-  // ---- Framsteg: the same numbers, and the note under Veckans karta.
+  // ---- Framsteg: the same numbers, and the note under the map.
   await visit("/progress");
   const after = await volumeNumbers(page);
   check(
@@ -247,13 +247,9 @@ module.exports = async ({ page, check, shot, visit, common }) => {
     before.length > 0 && JSON.stringify(before) === JSON.stringify(after),
     JSON.stringify({ before, after }),
   );
-  const note = await page.evaluate(() => {
-    const row = document.querySelector(".vol-card .vol-map-row");
-    const next = row?.nextElementSibling;
-    return next?.classList.contains("vol-sport-note") ? next.textContent : "";
-  });
+  const note = await text(page, ".muscle-week .vol-sport-note");
   check(
-    "Framsteg: under Veckans karta, Sport syns på kartan men räknas inte som set.",
+    "Framsteg: under the map, Sport syns på kartan men räknas inte som set.",
     note === "Sport syns på kartan men räknas inte som set.",
     note,
   );
