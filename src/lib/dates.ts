@@ -28,6 +28,15 @@ export function localizedDate(
     ? value
     : dateFormat(locale, options).format(date);
 }
+/** A day by its full name, as a heading: "Tisdag 22 december". */
+export function fullDayLabel(date: string) {
+  const text = localizedDate(date, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+}
 /** A moment (Date or epoch ms) in the app's language. */
 export function localizedMoment(
   value: Date | number,

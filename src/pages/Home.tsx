@@ -30,6 +30,7 @@ import { usePlanned } from "@/hooks/usePlanned";
 import { useTodayStatus } from "@/hooks/useTodayStatus";
 import { phaseWeek } from "@/data/phase";
 import { lastDoneByRoutine, todayPick } from "@/data/today";
+import { localizedDate } from "@/lib/dates";
 import { workoutPath } from "@/lib/routes";
 import { readTrainingPreferences } from "@/lib/preferences";
 import { autoWorkoutName } from "@/lib/workout-name";
@@ -42,7 +43,8 @@ const capitalize = (text: string) =>
 /**
  * Train: start training now. The date and the profile avatar, this week (a
  * link to History), the running workout or the Today card, your routines and
- * an empty workout.
+ * an empty workout. A tap on a day in the week makes the card, and what is
+ * started below it, about that day.
  */
 export default function Home() {
   const { state } = useData();
@@ -72,8 +74,21 @@ export default function Home() {
   // v6 §S: "Logga pass" (a workout or a sport) under "Tomt pass", in Today's
   // ⋯ and on the done card.
   const logSport = useLogSport();
+  const day = today();
+  // The day chosen in the week strip; null follows today, also past midnight.
+  const [picked, setPicked] = useState<string | null>(null);
+  const date = picked ?? day;
+  const selectDay = (next: string) => setPicked(next === day ? null : next);
+  const openDay = useRef<((date: string) => void) | null>(null);
   const start = (past = false, routine?: RoutineRecord) =>
     requestStart(newWorkout(recordList(state.records), { routine, past }));
+  /** Starts on the chosen day (a day ahead starts today, see newWorkout). */
+  const startOnDay = (routine?: RoutineRecord) =>
+    requestStart(
+      newWorkout(recordList(state.records), { routine, date }),
+      undefined,
+      true,
+    );
   // The home-screen shortcut resumes a running workout instead of replacing it.
   useEffect(() => {
     if (params.get("start") !== "workout" || handledShortcut.current) return;
@@ -83,14 +98,13 @@ export default function Home() {
     else void start();
   });
 
-  const day = today();
   const planned = usePlanned();
-  const todayPlan = planned(day);
-  // "Week 3 of 12", and whether it is a deload week, for the Today card.
+  const todayPlan = planned(date);
+  // "Week 3 of 12", and whether it is a deload week, for the day's card.
   const todayPhase = useMemo(() => {
-    const plan = plannedFor(activePlans(state.records), day)?.plan;
-    return plan ? phaseWeek(plan, day) : null;
-  }, [state.records, day]);
+    const plan = plannedFor(activePlans(state.records), date)?.plan;
+    return plan ? phaseWeek(plan, date) : null;
+  }, [state.records, date]);
   const routines = useMemo(
     () => routineRecords(state.records),
     [state.records],
@@ -101,9 +115,9 @@ export default function Home() {
     routines.map((r) => r.id),
     lastDone,
   );
-  // Once a workout is finished today the card says so instead of offering
-  // today's workout again.
-  const todayState = useTodayStatus(completed, day);
+  // Once a workout is finished on the day the card says so instead of
+  // offering its workout again.
+  const todayState = useTodayStatus(completed, date);
   const todayDone =
     todayState.status.kind !== "open" ? todayState.status : null;
   // A day type or group with categories starts an empty workout and opens the
@@ -111,11 +125,26 @@ export default function Home() {
   const startWithSuggestions = (categories: string[], title: string) =>
     void requestStart(
       {
-        ...newWorkout(recordList(state.records)),
+        ...newWorkout(recordList(state.records), { date }),
         name: autoWorkoutName({ name: "", exercises: [] }, { plan: title }),
       },
       categories,
+      true,
     );
+  // The running workout's card stands in for today's, not for another day's.
+  const showDay = !running || date !== day;
+  // On an earlier day the routines and "Tomt pass" say which day they log.
+  const onDate =
+    date < day
+      ? localizedDate(date, {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+        })
+      : null;
+
+  // A log cannot be dated ahead.
+  const logDate = date < day ? date : day;
 
   return (
     <div className="page home-page">
@@ -143,16 +172,24 @@ export default function Home() {
           goal={goal}
           day={day}
           planned={planned}
+          selected={date}
+          onSelect={selectDay}
+          openDay={openDay}
         />
       )}
-      {!running && todayDone && (
+      {showDay && todayDone && (
         <TodayDoneCard
+          key={date}
           status={todayDone}
           plan={todayState.plan}
           upcoming={todayState.upcoming}
           day={day}
+          date={date}
           starting={starting}
-          onLog={() => logSport.show(day, "workout")}
+          onLog={() => {
+            if (date === day) logSport.show(day, "workout");
+            else void startOnDay();
+          }}
         />
       )}
       {firstStart && (
@@ -164,19 +201,28 @@ export default function Home() {
           <GetStarted />
         </>
       )}
-      {!firstStart && !running && !todayDone && (
+      {!firstStart && showDay && !todayDone && (
         <TodayCard
+          key={date}
           pick={pick}
           phase={todayPhase}
           routines={routines}
           lastDone={lastDone}
           day={day}
+          date={date}
           starting={starting}
-          onStartRoutine={(routine) => void start(false, routine)}
+          onStartRoutine={(routine) => void startOnDay(routine)}
           onStartSuggestions={startWithSuggestions}
-          onStartEmpty={() => void start()}
-          onLog={() => logSport.show(day, "workout")}
-          onLogSport={() => logSport.show(day, "sport")}
+          onStartEmpty={() => void startOnDay()}
+          onLog={() => logSport.show(logDate, "workout")}
+          onLogSport={
+            date <= day ? () => logSport.show(date, "sport") : undefined
+          }
+          onMove={
+            date >= day && todayPlan && todayPlan.kind !== "rest"
+              ? () => openDay.current?.(date)
+              : undefined
+          }
         />
       )}
       {/* On first start the card above is the one way to an empty workout. */}
@@ -186,28 +232,31 @@ export default function Home() {
             completed={completed}
             day={day}
             exclude={
-              !running && !todayDone && pick.kind === "planned"
+              showDay && !todayDone && pick.kind === "planned"
                 ? pick.routineId
                 : null
             }
+            on={onDate}
             starting={starting}
-            onStart={(routine) => void start(false, routine)}
+            onStart={(routine) => void startOnDay(routine)}
           />
           <button
             type="button"
             className="btn-dashed"
             disabled={starting}
-            onClick={() => void start()}
+            onClick={() => void startOnDay()}
           >
             <Plus size={20} aria-hidden="true" />
-            {starting ? t("home.starting") : t("home.emptyWorkout")}
+            {starting
+              ? t("home.starting")
+              : [t("home.emptyWorkout"), onDate].filter(Boolean).join(" · ")}
           </button>
           {/* The done card has its own "Logga pass". */}
           {!todayDone && (
             <button
               type="button"
               className="btn-quiet home-log-sport"
-              onClick={() => logSport.show(day, "workout")}
+              onClick={() => logSport.show(logDate, "workout")}
             >
               <History size={20} aria-hidden="true" />
               {t("logChoice.title")}
@@ -218,7 +267,7 @@ export default function Home() {
       <LogSportSheet
         controller={logSport}
         workout={{
-          another: !!todayDone,
+          another: date === day && !!todayDone,
           onToday: () => {
             logSport.close();
             void start();

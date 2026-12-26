@@ -18,7 +18,7 @@ const list = (name, parse = String) => option(name)?.split(",").map(parse);
 const phase =
   option("phase") ?? args.find((arg, i) => !arg.startsWith("--") && !args[i - 1]?.startsWith("--"));
 if (!phase || !/^p\d$/.test(phase)) {
-  console.error("usage: node scripts/verify/run.cjs --phase <p0|p1|…|p6> [--engines chromium,webkit] [--widths 360,390,1100] [--themes light,dark] [--build]");
+  console.error("usage: node scripts/verify/run.cjs --phase <p0|p1|…|p7> [--engines chromium,webkit] [--widths 360,390,1100] [--themes light,dark] [--build]");
   process.exit(2);
 }
 

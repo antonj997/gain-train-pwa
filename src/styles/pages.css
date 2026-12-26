@@ -560,8 +560,8 @@ html[data-nav-dir="shrink"]::view-transition-new(exercise-name) {
   margin-top: calc((2px + var(--gt-fs-6) * 1.15 - 44px) / 2);
 }
 /* This week: the head is a link to History and its tap area stretches over
-   the card; planned days are buttons above it (tap: the day sheet; hold until
-   the ring lifts, then drag to another day). */
+   the card; the days are buttons above it (tap: the card below shows the day;
+   hold a planned one until the ring lifts, then drag to another day). */
 .week-card {
   position: relative;
   /* The days sliding to another week stay inside the card (no page scroll). */
@@ -597,12 +597,12 @@ html[data-nav-dir="shrink"]::view-transition-new(exercise-name) {
   flex-direction: column;
   gap: 6px;
 }
-/* v6 A2: 44 px days, 3 px apart (the mockup's strip); a movable day's hit
+/* v6 A2: 44 px days, 3 px apart (the mockup's strip); a day's hit
    area reaches 2 px into the gaps, so it is at least 44 px wide at 360 px. */
 .week-card .week {
   gap: 3px;
 }
-.day-cell.week-move::before {
+.day-cell.week-day::before {
   position: absolute;
   top: 0;
   right: -2px;
@@ -644,21 +644,23 @@ html[data-nav-dir="shrink"]::view-transition-new(exercise-name) {
 .week-days .day {
   position: relative;
 }
-.week-days .day:has(> .week-move) {
+.week-days .day:has(> .week-day) {
   z-index: 1;
+}
+.day-cell.week-day {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 /* A movable planned day: the finger holds it without scrolling the page,
    selecting text or opening the callout. */
 .day-cell.week-move {
   z-index: 1;
-  cursor: pointer;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
 }
-.day-cell.week-move:focus-visible {
+.day-cell.week-day:focus-visible {
   outline: 3px solid var(--gt-accent);
   outline-offset: 2px;
 }
@@ -685,6 +687,22 @@ html[data-nav-dir="shrink"]::view-transition-new(exercise-name) {
     inset 0 0 0 2px var(--gt-line-control),
     0 0 0 2px var(--gt-surface),
     0 0 0 4px var(--gt-accent);
+}
+/* The day the card below shows, when it is not today: an ink halo around the
+   day as it is (trained, planned, missed or empty); accent is today's ring. */
+.week-card .week-days .day-cell.is-picked-day {
+  box-shadow:
+    0 0 0 1px var(--gt-surface),
+    0 0 0 3px var(--gt-ink);
+}
+.week-card .week-days .day-cell.is-picked-day.is-planned {
+  box-shadow:
+    inset 0 0 0 2px var(--gt-line-control),
+    0 0 0 1px var(--gt-surface),
+    0 0 0 3px var(--gt-ink);
+}
+.week-card .week-days .day-cell.is-picked-day:not(.is-trained) {
+  color: var(--gt-ink);
 }
 /* A skipped day carries a small moon at its corner. */
 .week-moon {
@@ -1042,6 +1060,11 @@ html[data-nav-dir="shrink"]::view-transition-new(exercise-name) {
 }
 .today-card .btn-quiet {
   align-self: center;
+}
+/* Under Start on a day ahead: the workout is logged today. */
+.today-ahead {
+  margin: 0;
+  text-align: center;
 }
 /* First start (v6 A1): the card's label is plain text, and the Kom igång
    rows lead with a Lucide glyph on surface-2. */

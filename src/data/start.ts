@@ -18,10 +18,17 @@ import { startValues } from "../lib/routine-targets";
 /**
  * A routine's exercises as a new workout fills them: each set with a target's
  * typed values, else last time's result, else the routine's older values
- * (startValues in routine-targets.ts).
+ * (startValues in routine-targets.ts). With `until`, only workouts up to that
+ * date count as last time.
  */
-export function suggestedExercises(items: Exercise[], records: RecordDoc[]) {
-  const history = completedWorkouts(records);
+export function suggestedExercises(
+  items: Exercise[],
+  records: RecordDoc[],
+  until?: string,
+) {
+  const history = completedWorkouts(records).filter(
+    (r) => !until || r.payload.date <= until,
+  );
   return repeatExercises(items).map((ex, exerciseIndex) => {
     // The routine's own sets: a new set does not carry the target flag.
     const planned = items[exerciseIndex].sets;
@@ -75,15 +82,30 @@ export function withPlan(
  * A new draft: blank, or from a routine with the last results suggested and,
  * inside a plan's phase, the plan's weights. `past` logs an earlier session,
  * so no timer starts and no plan applies (its date is chosen afterwards).
+ *
+ * `date` is the day chosen in Train's week strip. An earlier day gives a
+ * workout on that date, without a timer, with that day's plan and what was
+ * lifted up to then. A day ahead starts today: a workout cannot be saved on a
+ * date to come (`assertNotFuture`).
  */
 export function newWorkout(
   records: RecordDoc[],
-  { routine, past = false }: { routine?: RoutineRecord; past?: boolean } = {},
+  {
+    routine,
+    past = false,
+    date: chosen,
+  }: { routine?: RoutineRecord; past?: boolean; date?: string } = {},
   now = Date.now(),
 ): Workout {
-  const date = today();
+  const current = today();
+  const earlier = chosen !== undefined && chosen < current;
+  const date = earlier ? chosen : current;
   const suggested = routine
-    ? suggestedExercises(routine.payload.exercises, records)
+    ? suggestedExercises(
+        routine.payload.exercises,
+        records,
+        earlier ? date : undefined,
+      )
     : [];
   const planned =
     routine && !past
@@ -97,7 +119,7 @@ export function newWorkout(
     ),
     date,
     duration: null,
-    startedAt: past ? null : now,
+    startedAt: past || earlier ? null : now,
     createdAt: now,
     status: "draft",
     exercises: planned.exercises,

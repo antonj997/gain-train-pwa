@@ -1,5 +1,15 @@
 # Changelog
 
+## 26 December 2026 — Choose a day in the week and start its workout
+
+No server or Supabase change.
+
+- **Every day in Train's week strip is a button.** A tap makes the card under it about that day: what the plan holds, or the workout already done. The chosen day has an ink ring; today keeps its accent ring. Hold and drag still moves a planned day.
+- **A workout started on an earlier day is dated that day** (`newWorkout({ date })`): no clock, that day's plan, and last time's results as they were then. "Dina rutiner" and "Tomt pass" follow the chosen day and name it.
+- **A day ahead** shows what is planned with "Starta i dag": a workout cannot be saved on a date to come.
+- **The day sheet** (move a day, do it today, skip) opens from the card's ⋯, "Flytta eller hoppa över", instead of from the tap.
+- Verification: `scripts/verify/p7.cjs`.
+
 ## 23 December 2026 — Nine design proposals built
 
 The proposals the owner approved in the design review. No server or Supabase change.
