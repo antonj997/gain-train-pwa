@@ -11,7 +11,7 @@ import { type TodayStatus, type UpcomingDay } from "@/data/today-status";
 import { usePlanDaySheet } from "@/hooks/usePlanDaySheet";
 import { WEEK_SCOPE } from "@/components/home/WeekCard";
 import { countLabel, durationLabel } from "@/lib/labels";
-import { localizedDate, shiftDate } from "@/lib/dates";
+import { fullDayLabel, localizedDate, shiftDate } from "@/lib/dates";
 import { notify } from "@/lib/message-store";
 import { EASE, MOTION, SPRING, play, playSpring } from "@/lib/motion";
 import { historyPath, planStatusPath } from "@/lib/routes";
@@ -26,9 +26,15 @@ type Props = {
   plan: PlanItem | null;
   /** The coming planned workout days, the first being the next one. */
   upcoming: readonly UpcomingDay[];
+  /** Today. */
   day: string;
+  /** The day the card is about: today, or an earlier one from the week strip. */
+  date: string;
   starting: boolean;
-  /** "Log workout": a new one, asking today's or an earlier one first. */
+  /**
+   * "Log workout": a new one, asking today's or an earlier one first; on an
+   * earlier day another one on that date.
+   */
   onLog: () => void;
 };
 
@@ -47,13 +53,16 @@ const planOf = ({ id: _id, ...plan }: PlanItem): Plan => plan;
  * workout, a rest day, nothing planned) it says so and offers to move the
  * planned workout with the day sheet, or to count today's workout as a
  * matching day ahead (src/data/today-status.ts). "Log workout" starts a new
- * one, which asks first whether it is another today or an earlier one.
+ * one, which asks first whether it is another today or an earlier one. An
+ * earlier day chosen in the week strip shows its workout the same way, without
+ * what comes next: there is nothing left to move.
  */
 export default function TodayDoneCard({
   status,
   plan,
   upcoming,
   day,
+  date,
   starting,
   onLog,
 }: Props) {
@@ -87,8 +96,9 @@ export default function TodayDoneCard({
         .join(" · ");
   const count = status.workouts.length;
 
+  const isToday = date === day;
   const planDone = status.kind === "planDone" && plan ? status : null;
-  const next = planDone ? upcoming[0] : undefined;
+  const next = planDone && isToday ? upcoming[0] : undefined;
   const when = (date: string) =>
     date === shiftDate(day, 1)
       ? t("planStatus.tomorrow")
@@ -98,13 +108,14 @@ export default function TodayDoneCard({
           month: "short",
         });
 
-  const label = t("todayDone.title");
-  const to =
-    planDone && plan ? planStatusPath(plan.id) : historyPath(latest.id);
-  const linkLabel =
-    planDone && plan
-      ? t("todayDone.openPlan", { label, title, name: plan.name })
-      : t("todayDone.openWorkout", { label, title });
+  const label = isToday
+    ? t("todayDone.title")
+    : t("todayDone.dayTitle", { day: fullDayLabel(date) });
+  const toPlan = isToday && planDone ? plan : null;
+  const to = toPlan ? planStatusPath(toPlan.id) : historyPath(latest.id);
+  const linkLabel = toPlan
+    ? t("todayDone.openPlan", { label, title, name: toPlan.name })
+    : t("todayDone.openWorkout", { label, title });
 
   // Off plan: what was planned, and what can be done about it.
   const off = planDone && planDone.fit !== "match" ? planDone : null;
@@ -114,13 +125,16 @@ export default function TodayDoneCard({
       ? t("todayDone.plannedWas", { name: off.planned.title })
       : off.fit === "rest"
         ? t("todayDone.restDay")
-        : t("todayDone.unplanned");
-  const moveName = off?.moveDate
-    ? off.moveDate === day
-      ? off.planned?.title
-      : upcoming.find((u) => u.date === off.moveDate)?.day.title
-    : undefined;
-  const countAs = off?.countAs ?? null;
+        : isToday
+          ? t("todayDone.unplanned")
+          : null;
+  const moveName =
+    isToday && off?.moveDate
+      ? off.moveDate === day
+        ? off.planned?.title
+        : upcoming.find((u) => u.date === off.moveDate)?.day.title
+      : undefined;
+  const countAs = (isToday && off?.countAs) || null;
 
   // Count today's workout as a planned day ahead: that day's workout moves to
   // today, and today's planned workout, if any, to its date. Undo puts both
@@ -192,7 +206,9 @@ export default function TodayDoneCard({
             </h2>
             {count >= 2 && (
               <span className="stat-chip done">
-                {t("todayDone.count", { count })}
+                {isToday
+                  ? t("todayDone.count", { count })
+                  : countLabel(count, "workout")}
               </span>
             )}
           </span>

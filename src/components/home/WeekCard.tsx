@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
+  type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { doneWorkoutsOf, sportIdsLookup } from "@/data/sport";
@@ -65,6 +66,11 @@ type Props = {
   goal: number | null;
   day: string;
   planned: (date: string) => PlannedDay | null;
+  /** The day the card under the week is about. */
+  selected: string;
+  onSelect: (date: string) => void;
+  /** Filled with what opens a planned day's sheet (move, skip), for that card. */
+  openDay: MutableRefObject<((date: string) => void) | null>;
 };
 
 /** The week card's Undo slot, under the strip, for a skipped day. */
@@ -112,14 +118,23 @@ const ringAt = (box: Box, x = box.x, scale = 1) =>
 /**
  * This week on Train: "Week 45 · 2 of 3 workouts", a day cell per day (done,
  * today, planned) and the totals. The head is a link to Calendar (the card
- * around the strip too). A planned day is a button: tap opens the day sheet
- * (step it a day, do it today, skip it); press and hold until its ring lifts,
- * then drag it to another day. A busy day swaps with it. Every change is a
+ * around the strip too). Every day is a button: a tap chooses it, and the card
+ * under the week shows it and starts a workout on it. A planned day's sheet
+ * (step it a day, do it today, skip it) opens from that card's menu; press and
+ * hold the day until its ring lifts, then drag it to another day. A busy day swaps with it. Every change is a
  * dated override on the plan. The strip follows a workout into another week
  * (a step in the sheet, or a drag held past its edge) and comes back to
  * today's week afterwards (src/lib/week-nav.ts).
  */
-export default function WeekCard({ completed, goal, day, planned }: Props) {
+export default function WeekCard({
+  completed,
+  goal,
+  day,
+  planned,
+  selected,
+  onSelect,
+  openDay,
+}: Props) {
   const { t, language } = useT();
   const { state } = useData();
   const isSportId = useMemo(
@@ -143,6 +158,8 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
     onMoved: ({ from, to, swapped, text, start }) => {
       tipUsed("weekStrip");
       say(text);
+      // The card follows the workout it shows; today's card stays on today.
+      if (from === selected && from !== day) onSelect(to);
       // A step into another week: the strip goes there, the day keeps its ring.
       const there = weekOffsetOf(to, day);
       if (there !== shownRef.current) showWeek(there);
@@ -153,6 +170,12 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
       void animateSkip(date);
     },
   });
+  useEffect(() => {
+    openDay.current = openSheet;
+    return () => {
+      openDay.current = null;
+    };
+  }, [openDay, openSheet]);
   // The one-time tip teaches the hold-and-drag, so only with a plan to move;
   // moving a workout counts as using it.
   const tipRef = useTipTarget<HTMLDivElement>(plans.length > 0 && "weekStrip");
@@ -749,10 +772,12 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
     ring.style.transform = ringAt(p.box);
   };
 
+  // A day chosen in another week keeps the strip there, as the card shows it.
+  const holdsSelected = weekOffsetOf(selected, day) === shown;
   // Shown another week, the strip stays a moment once the sheet has closed or
   // the day is dropped, so the move can be seen, then goes back to today's.
   useEffect(() => {
-    if (shown === 0 || sheetOpen || drop || browsing) return;
+    if (shown === 0 || sheetOpen || drop || browsing || holdsSelected) return;
     let timer = 0;
     const wait = () => {
       timer = window.setTimeout(
@@ -762,7 +787,7 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
     };
     wait();
     return () => window.clearTimeout(timer);
-  }, [shown, sheetOpen, drop, browsing, showWeek]);
+  }, [shown, sheetOpen, drop, browsing, holdsSelected, showWeek]);
 
   // Back on today's week by any path, the strip follows moves again.
   useEffect(() => {
@@ -774,6 +799,8 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
     const next = Math.max(0, Math.min(lastWeek, shownRef.current + step));
     setBrowsing(next > 0);
     showWeek(next);
+    // The chosen day leaves the strip, so the card is about today again.
+    if (weekOffsetOf(selected, day) !== next) onSelect(day);
   };
 
   const onDayClick = (date: string) => (event: ReactMouseEvent) => {
@@ -782,7 +809,7 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
       event.preventDefault();
       return;
     }
-    openSheet(date);
+    onSelect(date);
   };
 
   // While a day is lifted, the days it cannot go to are dimmed.
@@ -882,6 +909,7 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
                 !allowed.includes(d.date) &&
                 "is-drop-bad",
               openDate === d.date && "is-selected-day",
+              selected === d.date && !d.today && "is-picked-day",
             ]
               .filter(Boolean)
               .join(" ");
@@ -893,86 +921,51 @@ export default function WeekCard({ completed, goal, day, planned }: Props) {
                 )}
               </>
             );
-            // v6 §S: a missed planned day opens its sheet too, which offers
-            // "Gjorde annan aktivitet" (it can no longer be moved), and a
-            // day filled by a sport says "Annan träning: …" there.
-            if (!movable && (m?.state === "missed" || m?.other) && entry)
-              return (
-                <span key={d.date} className="day" data-date={d.date}>
+            const dayProps = {
+              as: "button" as const,
+              size: "week" as const,
+              today: d.today,
+              moved,
+              count: d.count,
+              "aria-label":
+                localizedDate(d.date, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                }) +
+                (d.done ? t("home.dayDone") : "") +
+                (d.today ? t("home.dayToday") : "") +
+                (entry ? t("home.dayPlanned", { title: entry.title }) : "") +
+                (m?.state === "missed" ? t("home.dayMissed") : ""),
+              "aria-pressed": selected === d.date,
+              onClick: onDayClick(d.date),
+            };
+            return (
+              <span key={d.date} className="day" data-date={d.date}>
+                {movable ? (
                   <DayCell
-                    as="button"
-                    size="week"
-                    trained={d.done}
-                    today={d.today}
-                    missed={m.state === "missed"}
-                    moved={moved}
-                    count={d.count}
-                    className={"week-past" + (classes ? " " + classes : "")}
-                    aria-label={t("week.dayLabel", {
-                      day: localizedDate(d.date, {
-                        weekday: "long",
-                        day: "numeric",
-                        month: "long",
-                      }),
-                      title: entry.title,
-                    })}
-                    aria-haspopup="dialog"
-                    onClick={() => openSheet(d.date)}
+                    {...dayProps}
+                    planned
+                    plannedToday={d.today}
+                    className={"week-day week-move " + classes}
+                    aria-describedby={hintId}
+                    onPointerDown={onDown(d.date)}
+                    onContextMenu={(e) => e.preventDefault()}
                   >
                     {content}
                   </DayCell>
-                </span>
-              );
-            if (!movable)
-              return (
-                <span
-                  key={d.date}
-                  className="day"
-                  data-date={d.date}
-                  aria-hidden="true"
-                >
+                ) : (
                   <DayCell
-                    size="week"
+                    {...dayProps}
                     trained={d.done}
-                    today={d.today}
                     planned={isPlanned}
                     missed={m?.state === "missed"}
                     plannedToday={m?.state === "plannedToday"}
-                    moved={moved}
-                    count={d.count}
-                    className={classes || undefined}
+                    className={"week-day " + classes}
                   >
                     {content}
                   </DayCell>
-                </span>
-              );
-            return (
-              <span key={d.date} className="day" data-date={d.date}>
-                <DayCell
-                  as="button"
-                  size="week"
-                  today={d.today}
-                  planned
-                  plannedToday={d.today}
-                  moved={moved}
-                  count={d.count}
-                  className={"week-move" + (classes ? " " + classes : "")}
-                  aria-label={t("week.dayLabel", {
-                    day: localizedDate(d.date, {
-                      weekday: "long",
-                      day: "numeric",
-                      month: "long",
-                    }),
-                    title: entry!.title,
-                  })}
-                  aria-describedby={hintId}
-                  aria-haspopup="dialog"
-                  onPointerDown={onDown(d.date)}
-                  onContextMenu={(e) => e.preventDefault()}
-                  onClick={onDayClick(d.date)}
-                >
-                  {content}
-                </DayCell>
+                )}
               </span>
             );
           })}

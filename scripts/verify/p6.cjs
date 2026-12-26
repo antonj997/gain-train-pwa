@@ -9,9 +9,9 @@
 //   skidåkning" with "1 h 30 min", Framsteg's volume numbers are unchanged
 //   and the week map's note "Sport syns på kartan men räknas inte som set."
 //   shows.
-// - Logging from a planned day: Monday's day sheet → "Gjorde annan
-//   aktivitet" → Vandring → save. Monday is done, its sheet says "Annan
-//   träning: Vandring" and plan status counts the week "2 av 2".
+// - Logging from a planned day: Monday in the week strip → its card's ⋯ →
+//   "Gjorde annan aktivitet" → Vandring → save. Monday is done, its card says
+//   so and plan status counts the week "2 av 2".
 // - Your own sport: "Ny sport" opens the editor in sport mode ("Fält",
 //   "Ikon", the muscle note); saving it opens its log form.
 // - Library: the Sport chip lists the sports only; `/library?new=routine`
@@ -255,9 +255,10 @@ module.exports = async ({ page, check, shot, visit, common }) => {
   );
   await shot("p6-framsteg");
 
-  // ---- A planned day: Monday's day sheet → Gjorde annan aktivitet.
+  // ---- A planned day: Monday's card → ⋯ → Gjorde annan aktivitet.
   await visit("/");
   await page.locator('.week-days [data-date="2026-11-16"] .day-cell').click();
+  await page.getByRole("button", { name: /Fler val för Måndag/ }).click();
   await dialog(page).waitFor();
   await page.waitForTimeout(400);
   await dialog(page)
@@ -277,17 +278,13 @@ module.exports = async ({ page, check, shot, visit, common }) => {
         ?.className ?? "",
   );
   check("Träna: Monday is done", /is-trained/.test(monday), monday);
-  await page.locator('.week-days [data-date="2026-11-16"] .day-cell').click();
-  await dialog(page).waitFor();
   await page.waitForTimeout(400);
-  const other = await text(page, '[role="dialog"]');
+  const other = await text(page, ".today-done");
   check(
-    "the day sheet says Annan träning: Vandring",
-    /Annan träning: Vandring/.test(other),
+    "Monday's card says it is done, with Vandring",
+    /Klart · Måndag 16 november/.test(other) && /Vandring/.test(other),
     other.slice(0, 200),
   );
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(300);
 
   // ---- Plan status: this week is fulfilled (Monday by the sport).
   await visit(PLAN);

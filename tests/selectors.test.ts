@@ -142,6 +142,52 @@ test("new workouts start blank, from a routine, or as a past session", () => {
   assert.equal(fromRoutine.routineId, "routine");
 });
 
+test("a workout started on an earlier day is dated there, without a clock", () => {
+  const past = newWorkout([], { date: daysAgo(3) }, 1000);
+  assert.equal(past.date, daysAgo(3));
+  assert.equal(past.startedAt, null);
+});
+
+test("a workout started today or from a day ahead is today's, with its clock", () => {
+  for (const date of [daysAgo(0), daysAgo(-2)]) {
+    const started = newWorkout([], { date }, 1000);
+    assert.equal(started.date, daysAgo(0));
+    assert.equal(started.startedAt, 1000);
+  }
+});
+
+test("a workout on an earlier day suggests what was done up to that day", () => {
+  const exercise = (weight: number) => ({
+    id: crypto.randomUUID(),
+    exerciseId: "bench",
+    name: "Bench Press",
+    sets: [{ ...set(true), weight }],
+  });
+  const log = (id: string, date: string, weight: number) => {
+    const record = workout(id, date, "completed");
+    return {
+      ...record,
+      payload: { ...record.payload, exercises: [exercise(weight)] },
+    } as RecordDoc;
+  };
+  const history = [log("before", daysAgo(6), 60), log("after", daysAgo(1), 80)];
+  const routine = {
+    ...base,
+    id: "r",
+    kind: "routine",
+    payload: {
+      name: "Bench",
+      exercises: [
+        { ...exercise(0), sets: [{ ...set(false, null), weight: null }] },
+      ],
+    },
+  } as unknown as Extract<RecordDoc, { kind: "routine" }>;
+  const weightOn = (date: string) =>
+    newWorkout(history, { routine, date }).exercises[0].sets[0].weight;
+  assert.equal(weightOn(daysAgo(3)), 60);
+  assert.equal(weightOn(daysAgo(0)), 80);
+});
+
 test("shared labels, dates and routes", () => {
   assert.equal(durationLabel(0), "<1 min");
   assert.equal(durationLabel(45), "45 min");

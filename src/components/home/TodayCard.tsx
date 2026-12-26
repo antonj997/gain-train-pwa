@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Activity,
+  ArrowLeftRight,
   CalendarDays,
   History,
   Layers,
@@ -19,6 +20,7 @@ import Sheet from "@/components/ui/Sheet";
 import ListRow from "@/components/ui/ListRow";
 import RoutineBadge from "@/components/items/RoutineBadge";
 import { categoryLabel } from "@/lib/catalogue-labels";
+import { fullDayLabel } from "@/lib/dates";
 import { lastUsedLabel } from "@/lib/library";
 import { PLANS_PATH, planStatusPath } from "@/lib/routes";
 import { routineAverageMinutes, routineMeta } from "@/lib/routine-preview";
@@ -26,12 +28,15 @@ import { useT } from "@/i18n/useT";
 
 type Props = {
   pick: TodayPick;
-  /** Where today sits in the active plan's phase, if it does. */
+  /** Where the day sits in the active plan's phase, if it does. */
   phase: { week: number; weeks: number; deload: boolean } | null;
   /** The user's routines in saved order. */
   routines: RoutineRecord[];
   lastDone: ReadonlyMap<string, string>;
+  /** Today. */
   day: string;
+  /** The day the card is about: today, or one chosen in the week strip. */
+  date: string;
   starting: boolean;
   onStartRoutine: (routine: RoutineRecord) => void;
   /** An empty workout with the picker on these categories. */
@@ -41,14 +46,18 @@ type Props = {
   onLog: () => void;
   /** v6 §S: on a planned day, "Gjorde annan aktivitet". */
   onLogSport?: () => void;
+  /** On a planned day that can still change: the day sheet (move, skip). */
+  onMove?: () => void;
 };
 
 /**
- * Train's "Today" card: the plan's routine, day type or group for today. On a
+ * Train's "Today" card: the plan's routine, day type or group for the day
+ * chosen in the week strip, today at first. On a
  * day with nothing planned (no plan, an empty day or a rest day) it offers an
  * empty workout, with the routine you did longest ago one quiet tap below (see
  * `todayPick`). One big Start, and ⋯ with Change workout, View plan and Log a
- * past workout.
+ * past workout. An earlier day starts a workout on that date; a day ahead says
+ * that its workout is logged today.
  */
 export default function TodayCard({
   pick,
@@ -56,19 +65,21 @@ export default function TodayCard({
   routines,
   lastDone,
   day,
+  date,
   starting,
   onStartRoutine,
   onStartSuggestions,
   onStartEmpty,
   onLog,
   onLogSport,
+  onMove,
 }: Props) {
   const { state } = useData();
   const { t } = useT();
   const [sheet, setSheet] = useState<"menu" | "switch" | null>(null);
   const close = () => setSheet(null);
   // View plan opens the current plan's status page, or the plans list without one.
-  const plan = currentPlan(activePlans(state.records), day);
+  const plan = currentPlan(activePlans(state.records), date);
   const routineById = (id: string | null) =>
     id ? (routines.find((r) => r.id === id) ?? null) : null;
   const meta = (routine: RoutineRecord) => {
@@ -91,20 +102,22 @@ export default function TodayCard({
   const routine = pick.kind === "planned" ? routineById(pick.routineId) : null;
   const categories = planned?.categories ?? [];
   const rest = pick.kind !== "planned" && pick.rest;
+  const dayName = date === day ? t("home.today") : fullDayLabel(date);
   // "I dag · Styrkeblock, vecka 3 av 12" inside a plan (v6 A2).
   const label = [
     plan && phase
-      ? t("home.todayPlan", {
+      ? t("home.dayPlan", {
+          day: dayName,
           plan: plan.name,
           week: phase.week,
           weeks: phase.weeks,
         })
       : phase
         ? [
-            t("home.today"),
+            dayName,
             t("plan.weekOf", { week: phase.week, weeks: phase.weeks }),
           ].join(" · ")
-        : t("home.today"),
+        : dayName,
     phase?.deload && t("plan.deload"),
     rest ? t("home.todayRest") : !planned ? t("home.todayNothing") : null,
   ]
@@ -161,7 +174,11 @@ export default function TodayCard({
         <button
           type="button"
           className="icon-btn"
-          aria-label={t("home.todayMenu")}
+          aria-label={
+            date === day
+              ? t("home.todayMenu")
+              : t("home.dayMenu", { day: dayName })
+          }
           aria-haspopup="dialog"
           onClick={() => setSheet("menu")}
         >
@@ -199,8 +216,13 @@ export default function TodayCard({
         onClick={start}
       >
         <Play size={18} fill="currentColor" stroke="none" aria-hidden="true" />
-        {starting ? t("home.starting") : t("home.start")}
+        {starting
+          ? t("home.starting")
+          : t(date > day ? "home.startToday" : "home.start")}
       </button>
+      {date > day && (
+        <p className="row-sub today-ahead">{t("home.aheadNote")}</p>
+      )}
       {suggested && pick.kind === "suggested" && (
         <button
           type="button"
@@ -236,6 +258,19 @@ export default function TodayCard({
             >
               <Shuffle size={20} aria-hidden="true" />
               {t("home.switchWorkout")}
+            </button>
+          )}
+          {onMove && (
+            <button
+              type="button"
+              className="sheet-menu-item"
+              onClick={() => {
+                close();
+                onMove();
+              }}
+            >
+              <ArrowLeftRight size={20} aria-hidden="true" />
+              {t("home.moveOrSkip")}
             </button>
           )}
           <Link

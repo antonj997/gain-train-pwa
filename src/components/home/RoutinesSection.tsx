@@ -27,6 +27,8 @@ type Props = {
   day: string;
   /** The routine the Today card offers, left out here. */
   exclude?: string | null;
+  /** The earlier day a start is logged on ("ons 23 dec."), if not today. */
+  on?: string | null;
   starting: boolean;
   onStart: (routine: RoutineRecord) => void;
 };
@@ -36,6 +38,7 @@ export default function RoutinesSection({
   completed,
   day,
   exclude,
+  on,
   starting,
   onStart,
 }: Props) {
@@ -96,7 +99,9 @@ export default function RoutinesSection({
   return (
     <section aria-labelledby="routines-heading">
       <div className="section-head">
-        <h2 id="routines-heading">{t("home.yourRoutines")}</h2>
+        <h2 id="routines-heading">
+          {[t("home.yourRoutines"), on].filter(Boolean).join(" · ")}
+        </h2>
         <Link
           className="text-link"
           to="/library"

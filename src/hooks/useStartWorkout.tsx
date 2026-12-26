@@ -28,6 +28,8 @@ type PendingStart = {
   replacing?: StartedWorkout[];
   /** Catalogue categories the new workout's exercise picker opens filtered to. */
   suggest?: string[];
+  /** The date is already chosen, so a past workout skips its details sheet. */
+  dated?: boolean;
 };
 
 export function useStartWorkout() {
@@ -61,8 +63,9 @@ export function useStartWorkout() {
       );
       setPending(null);
       setArmedAt(null);
-      // A past workout opens on its details sheet, to pick the date first.
-      const past = request.workout.startedAt === null;
+      // A past workout opens on its details sheet, to pick the date first,
+      // unless the date was chosen before (a day in Train's week strip).
+      const past = request.workout.startedAt === null && !request.dated;
       navigate(
         workoutPath(request.id),
         request.suggest?.length || past
@@ -102,8 +105,8 @@ export function useStartWorkout() {
       setBusy(false);
     }
   };
-  const start = (workout: Workout, suggest?: string[]) =>
-    attempt({ id: crypto.randomUUID(), workout, suggest });
+  const start = (workout: Workout, suggest?: string[], dated = false) =>
+    attempt({ id: crypto.randomUUID(), workout, suggest, dated });
   /** A new running workout with the same exercises as a finished one, today. */
   const repeat = (workout: Workout) => {
     const now = Date.now();

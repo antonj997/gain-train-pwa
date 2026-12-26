@@ -149,6 +149,11 @@ export const en = {
   "home.typeText": "Exercises suggested from {categories}",
   "home.groupNext": "Next: {name}",
   "home.todayMenu": "More for today",
+  "home.dayMenu": "More options for {day}",
+  "home.moveOrSkip": "Move or skip",
+  "home.startToday": "Start today",
+  "home.aheadNote":
+    "This day is still to come, so the workout is logged today.",
   "home.switchWorkout": "Change workout",
   "home.showPlan": "View plan",
   "home.yourRoutines": "Your routines",
@@ -157,8 +162,7 @@ export const en = {
   "home.todayNothing": "nothing planned",
   "home.suggestOldestRoutine": "Or {name}, done longest ago",
   "home.suggestFirstRoutine": "Or {name}, your first routine",
-  "week.dayLabel": "{day}: {title}",
-  "week.dayHint": "Tap for options. Hold and drag to move.",
+  "week.dayHint": "Tap to show the day. Hold and drag to move.",
   "week.dragTo": "{name} → {day}",
   "week.swapWith": "Swaps with {name}",
   "week.passed": "Already passed",
@@ -1931,6 +1935,7 @@ export const en = {
 
   // Train's Today card once the day is trained (TodayDoneCard).
   "todayDone.title": "Done for today",
+  "todayDone.dayTitle": "Done · {day}",
   "todayDone.count": {
     one: "{count} workout today",
     other: "{count} workouts today",
@@ -2260,7 +2265,7 @@ export const en = {
   "home.dayMovedFrom": ", moved from {day}",
   "home.dayMovedTo": ", moved to {day}",
   /** The Today card's label inside a plan: "Today · Strength block, week 3 of 12". */
-  "home.todayPlan": "Today · {plan}, week {week} of {weeks}",
+  "home.dayPlan": "{day} · {plan}, week {week} of {weeks}",
   /** First start (A1): nothing logged yet. */
   "home.firstLabel": "Today · nothing planned",
   "home.firstTitle": "Run your first workout",

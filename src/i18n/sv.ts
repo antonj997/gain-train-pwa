@@ -147,6 +147,10 @@ export const sv = {
   "home.typeText": "Övningsförslag från {categories}",
   "home.groupNext": "Nästa: {name}",
   "home.todayMenu": "Fler val för i dag",
+  "home.dayMenu": "Fler val för {day}",
+  "home.moveOrSkip": "Flytta eller hoppa över",
+  "home.startToday": "Starta i dag",
+  "home.aheadNote": "Dagen har inte varit än, så passet loggas i dag.",
   "home.switchWorkout": "Byt pass",
   "home.showPlan": "Visa schema",
   "home.yourRoutines": "Dina rutiner",
@@ -155,8 +159,7 @@ export const sv = {
   "home.todayNothing": "inget planerat",
   "home.suggestOldestRoutine": "Eller {name}, längst sedan sist",
   "home.suggestFirstRoutine": "Eller {name}, din första rutin",
-  "week.dayLabel": "{day}: {title}",
-  "week.dayHint": "Tryck för val. Håll in och dra för att flytta.",
+  "week.dayHint": "Tryck för att visa dagen. Håll in och dra för att flytta.",
   "week.dragTo": "{name} → {day}",
   "week.swapWith": "Byter med {name}",
   "week.passed": "Redan passerad",
@@ -1949,6 +1952,7 @@ export const sv = {
 
   // Train's Today card once the day is trained (TodayDoneCard).
   "todayDone.title": "Klart för i dag",
+  "todayDone.dayTitle": "Klart · {day}",
   "todayDone.count": {
     one: "{count} pass i dag",
     other: "{count} pass i dag",
@@ -2272,7 +2276,7 @@ export const sv = {
   "home.dayMissed": ", missat",
   "home.dayMovedFrom": ", flyttat från {day}",
   "home.dayMovedTo": ", flyttat till {day}",
-  "home.todayPlan": "I dag · {plan}, vecka {week} av {weeks}",
+  "home.dayPlan": "{day} · {plan}, vecka {week} av {weeks}",
   "home.firstLabel": "I dag · inget planerat",
   "home.firstTitle": "Kör ditt första pass",
   "home.firstText":
