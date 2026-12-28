@@ -1,5 +1,11 @@
 # Changelog
 
+## 28 December 2026 — Weights show at most two decimals
+
+No server or Supabase change.
+
+- **A new record's gain** could read "+2,2399999999999984 kg" and push its row off the receipt. `formatWeight` and `formatWeightValue` now round kilograms to two decimals, so the same is true of the changes against last time and in Progress. Stored weights are untouched.
+
 ## 26 December 2026 — Choose a day in the week and start its workout
 
 No server or Supabase change.
