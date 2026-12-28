@@ -34,6 +34,15 @@ test("kilograms show as stored; pounds to one decimal", () => {
   assert.ok(Math.abs(weightTotal(1000, "lb") - 2204.6226) < 0.001);
 });
 
+test("a weight worked out from others shows at most two decimals", () => {
+  // 33.75 - 31.51 is 2.2399999999999984 in floating point.
+  assert.equal(formatWeight(33.75 - 31.51, "kg"), "2.24 kg");
+  assert.equal(formatWeightValue(61.235, "kg"), "61.24");
+  // Plates of 1.25 kg keep both decimals, and nothing is padded.
+  assert.equal(formatWeight(33.75, "kg"), "33.75 kg");
+  assert.equal(formatWeight(2.5, "kg"), "2.5 kg");
+});
+
 test("typed pounds store as kilograms and show the same pounds again", () => {
   assert.equal(fromUnit(60, "kg"), 60);
   assert.equal(fromUnit(135, "lb"), 61.235);

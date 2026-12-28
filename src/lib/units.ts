@@ -46,19 +46,15 @@ export function fromUnit(value: number, unit: WeightUnit = current): number {
 
 /**
  * A weight's number in the unit and the language: "60", "132.3", "132,3".
- * `kgDecimals` rounds a kilogram value too, for computed ones such as a goal's
- * pace; pounds always show one decimal.
+ * Kilograms show at most two decimals, enough for 1.25 kg plates, so a computed
+ * weight such as 33.75 − 31.51 never shows its floating-point tail;
+ * `kgDecimals` rounds them further. Pounds always show one decimal.
  */
 export const formatWeightValue = (
   kg: number,
   unit: WeightUnit = current,
-  kgDecimals?: number,
-) =>
-  formatDecimal(
-    unit === "kg" && kgDecimals !== undefined
-      ? round(kg, kgDecimals)
-      : toUnit(kg, unit),
-  );
+  kgDecimals = 2,
+) => formatDecimal(unit === "kg" ? round(kg, kgDecimals) : toUnit(kg, unit));
 
 /** A weight with its unit: "60 kg", "132.3 lb". */
 export const formatWeight = (
