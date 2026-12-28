@@ -74,7 +74,7 @@ export const storageKeys = {
   plates: "gt-plates",
   /** "false" when the pad leaves out the loaded bar; shown otherwise. */
   showPlates: "gt-show-plates",
-  /** "focus" when a workout opens one exercise at a time; the list otherwise. */
+  /** The id of the workout left in the focus view; every other opens in the list. */
   workoutView: "gt-workout-view",
   /** The rest time to go back to when the rest timer is switched on again. */
   restLastSeconds: "gt-rest-last-seconds",

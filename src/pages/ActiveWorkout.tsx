@@ -863,8 +863,8 @@ function Editor({
     notify.success(t("finish.savedInCalendar"));
   };
 
-  // The focus view: one exercise at a time, remembered on this device.
-  const [view, setView] = useState<WorkoutView>(readWorkoutView);
+  // The focus view: one exercise at a time, kept for this workout only.
+  const [view, setView] = useState<WorkoutView>(() => readWorkoutView(id));
   const [focusAt, setFocusAt] = useState<FocusSpot | null>(null);
   const focused = !editing && view === "focus" && w.exercises.length > 0;
   const spot = focused ? focusSpot(w.exercises, focusAt) : null;
@@ -873,7 +873,7 @@ function Editor({
     repHold.holdFor(ex.exerciseId) && exerciseMeasure(ex.sets) === "reps";
   const changeView = (next: WorkoutView) => {
     setPadTarget(null);
-    saveWorkoutView(next);
+    saveWorkoutView(id, next);
     setView(next);
     setFocusAt(null);
     window.scrollTo(0, 0);

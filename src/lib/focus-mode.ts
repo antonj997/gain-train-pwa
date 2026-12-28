@@ -11,11 +11,14 @@ import { local, storageKeys, writeStored } from "./storage";
 
 export type WorkoutView = "list" | "focus";
 
-/** The view a workout opened in last on this device; the list until chosen. */
-export const readWorkoutView = (): WorkoutView =>
-  local.getItem(storageKeys.workoutView) === "focus" ? "focus" : "list";
-export const saveWorkoutView = (view: WorkoutView) =>
-  writeStored(storageKeys.workoutView, view === "focus" ? view : null);
+/**
+ * Every workout opens in the list. Focus is kept only for the workout it was
+ * chosen in, so leaving that one and coming back does not lose it.
+ */
+export const readWorkoutView = (workoutId: string): WorkoutView =>
+  local.getItem(storageKeys.workoutView) === workoutId ? "focus" : "list";
+export const saveWorkoutView = (workoutId: string, view: WorkoutView) =>
+  writeStored(storageKeys.workoutView, view === "focus" ? workoutId : null);
 
 /** The exercise (its id in the workout) and the set in it that the view shows. */
 export type FocusSpot = { exerciseId: string; setId: string | null };
