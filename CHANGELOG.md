@@ -1,5 +1,13 @@
 # Changelog
 
+## 28 December 2026 — Choose your gym's plates on the number pad
+
+No server or Supabase change.
+
+- **A plates view in the keys' place** (`PadPlates`): a tap on the drawn bar swaps the digits for the plates your gym has, the bar and a way back. The pad and its keys keep their size. The bar's line has a chevron, and follows each choice. Another field or set, Escape or typing brings the digits back. The focus view still opens the sheet.
+- **Fewer dead ends without some plates** (`platesPerSide`): when the heaviest plates first leave a rest, the fewest plates that fit are found instead (30 kg a side from 20s and 15s is 15 + 15).
+- Verification: `scripts/verify/p8.cjs`.
+
 ## 26 December 2026 — Choose a day in the week and start its workout
 
 No server or Supabase change.

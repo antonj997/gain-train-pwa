@@ -44,6 +44,15 @@ export function saveBarbell(change: Partial<Barbell>) {
   window.dispatchEvent(new Event(BARBELL_EVENT));
 }
 
+/** The plates with `plate` added or taken away, heaviest first; one always stays. */
+export function togglePlate(
+  plates: readonly number[],
+  plate: number,
+): number[] {
+  if (!plates.includes(plate)) return [...plates, plate].sort((a, b) => b - a);
+  return plates.length > 1 ? plates.filter((p) => p !== plate) : [...plates];
+}
+
 export type BarLoad =
   /** The plates per side, heaviest first; none is the empty bar. */
   | { kind: "plates"; plates: number[] }

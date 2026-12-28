@@ -1594,6 +1594,18 @@
   font-size: var(--gt-fs-1);
   font-weight: 400;
 }
+.bar-load-chevron {
+  flex: none;
+  color: var(--gt-ink-2);
+}
+.bar-load[aria-expanded="true"] .bar-load-chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar-load-chevron {
+    transition: transform var(--gt-dur-quick) var(--gt-ease-out);
+  }
+}
 .barbell-drawing {
   flex: none;
 }
@@ -1699,6 +1711,65 @@
   flex: none;
   grid-template-columns: 1fr 1fr;
   gap: var(--pad-gap);
+}
+/* The pad's plates view (PadPlates): the keys' height too, so nothing jumps. */
+.pad-plates {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--pad-body-h);
+  padding-top: 6px;
+}
+.pad-plates-label {
+  margin: 0;
+  color: var(--gt-ink-2);
+  font-size: var(--gt-fs-2);
+  line-height: 1.25;
+}
+.pad-plates-discs {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 44px));
+  justify-content: space-between;
+  margin-top: var(--gt-space-1);
+}
+/* A plate from the side, ringed in its colour; one you lack is a dashed ring. */
+.plate-disc {
+  height: 44px;
+  padding: 0;
+  border: 5px solid;
+  border-radius: 50%;
+  background-color: var(--gt-surface);
+  box-shadow: 0 0 0 1px var(--gt-line-strong);
+  color: var(--gt-ink);
+  font-size: var(--gt-fs-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+.plate-disc[aria-pressed="false"] {
+  border: 1.5px dashed var(--gt-ink-3);
+  background: none;
+  box-shadow: none;
+  color: var(--gt-ink-2);
+  font-weight: 400;
+  text-decoration: line-through;
+}
+.pad-plates-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--gt-space-3);
+}
+.pad-plates-bar .segmented {
+  flex: 1;
+  padding-block: 2px;
+}
+.pad-plates-bar .segmented-thumb {
+  top: 2px;
+  bottom: 2px;
+}
+.pad-plates-back {
+  flex: none;
+  width: 100%;
 }
 .rir-slider {
   display: flex;

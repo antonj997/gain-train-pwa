@@ -1,7 +1,7 @@
 import { formatDecimal } from "@/i18n";
 import { useT } from "@/i18n/useT";
 import { BARS, PLATES } from "@/lib/warmup";
-import type { Barbell } from "@/lib/barbell";
+import { togglePlate, type Barbell } from "@/lib/barbell";
 import Segmented from "@/components/ui/Segmented";
 
 type Props = {
@@ -30,12 +30,6 @@ export function BarChoice({ barbell, onChange }: Props) {
 /** The plates at hand, as chips; at least one stays. */
 export function PlateChips({ barbell: { plates }, onChange }: Props) {
   const { t } = useT();
-  const toggle = (plate: number) => {
-    const next = plates.includes(plate)
-      ? plates.filter((p) => p !== plate)
-      : [...plates, plate].sort((a, b) => b - a);
-    if (next.length) onChange({ plates: next });
-  };
   return (
     <div
       className="filters warmup-plates"
@@ -48,7 +42,7 @@ export function PlateChips({ barbell: { plates }, onChange }: Props) {
           type="button"
           className="filter-chip"
           aria-pressed={plates.includes(plate)}
-          onClick={() => toggle(plate)}
+          onClick={() => onChange({ plates: togglePlate(plates, plate) })}
         >
           {formatDecimal(plate)}
         </button>

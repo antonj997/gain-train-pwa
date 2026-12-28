@@ -24,16 +24,19 @@ export type WarmupRow = {
 const round3 = (value: number) => Math.round(value * 1000) / 1000;
 
 /**
- * The plates per side that make `kg` on a `barKg` bar, greedily from the
- * heaviest; null when they cannot make it exactly (or it is under the bar).
+ * The plates per side that make `kg` on a `barKg` bar, heaviest first: greedily
+ * from the heaviest, or, when that leaves a rest the plates at hand could have
+ * avoided (30 from 20s and 15s is 15 + 15), the fewest that fit. Null when they
+ * cannot make it exactly (or it is under the bar).
  */
 export function platesPerSide(
   kg: number,
   barKg: number,
   plates: readonly number[] = PLATES,
 ): number[] | null {
-  let side = round3((kg - barKg) / 2);
-  if (side < 0) return null;
+  const perSide = round3((kg - barKg) / 2);
+  if (perSide < 0) return null;
+  let side = perSide;
   const sorted = [...plates].sort((a, b) => b - a);
   const out: number[] = [];
   for (const plate of sorted)
@@ -41,7 +44,30 @@ export function platesPerSide(
       out.push(plate);
       side = round3(side - plate);
     }
-  return side > 1e-9 ? null : out;
+  return side > 1e-9 ? fewestPlates(perSide, sorted) : out;
+}
+
+/** The smallest plate; every plate is a multiple of it. */
+const PLATE_UNIT = 1.25;
+
+/** The fewest plates that add up to `side` kg exactly, or null. */
+function fewestPlates(
+  side: number,
+  heaviestFirst: readonly number[],
+): number[] | null {
+  const units = Math.round(side / PLATE_UNIT);
+  if (Math.abs(units * PLATE_UNIT - side) > 1e-9) return null;
+  // best[n]: the plates for n units, built up from the smaller sums.
+  const best: (number[] | null)[] = [[]];
+  for (let n = 1; n <= units; n++) {
+    best[n] = null;
+    for (const plate of heaviestFirst) {
+      const rest = best[n - plate / PLATE_UNIT];
+      if (rest && rest.length + 1 < (best[n]?.length ?? Infinity))
+        best[n] = [...rest, plate];
+    }
+  }
+  return best[units]?.sort((a, b) => b - a) ?? null;
 }
 
 const STEPS = [

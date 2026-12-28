@@ -40,6 +40,7 @@ import { fromUnit, toUnit, type WeightUnit } from "@/lib/units";
 import { fillFrom, type FillSource } from "@/lib/set-target";
 import { formatDecimal } from "@/i18n";
 import { useT } from "@/i18n/useT";
+import { useBarbell } from "@/hooks/useBarbell";
 import { SPRING, playSpring } from "@/lib/motion";
 import { primeRestSound } from "@/lib/rest-sound";
 import Segmented from "@/components/ui/Segmented";
@@ -47,6 +48,7 @@ import { playStep } from "@/components/workout/set-motion";
 import { exerciseDisplayName } from "@/lib/exercise-name";
 import { rirOf, withRir } from "@/lib/rir";
 import BarLoadRow from "@/components/workout/BarLoadRow";
+import PadPlates from "@/components/workout/PadPlates";
 import RirSlider from "@/components/workout/RirSlider";
 
 /** How long a key's hint replaces the subline (v6 B1). */
@@ -124,6 +126,7 @@ export default function NumberPad({
   dropFrom: { current: number };
 }) {
   const { t } = useT();
+  const barbellAtHand = useBarbell();
   const mark = formatDecimal(1.5).charAt(1);
   const pad = useRef<HTMLDivElement>(null);
   // The keys under a finger now, by pointer: each shows pressed until lifted.
@@ -168,6 +171,11 @@ export default function NumberPad({
   const [entry, setEntry] = useState({ key, text, fresh: true });
   if (entry.key !== key || entry.text !== text)
     setEntry({ key, text, fresh: true });
+  // The plates view in the keys' place; another set or field brings the keys
+  // back, and so does typing on an attached keyboard.
+  const [platesAt, setPlatesAt] = useState<string | null>(null);
+  const closePlates = () => setPlatesAt(null);
+  const platesOpen = useRef(false);
   // Keys press on pointerdown: two taps can land before React draws the
   // first, so each key reads and writes the latest entry here.
   const entryRef = useRef(entry);
@@ -341,7 +349,8 @@ export default function NumberPad({
     const onKey = (event: KeyboardEvent) => {
       // Its own sheet (the plates) takes the keys while it is open.
       if (document.querySelector(".barbell-sheet")) return;
-      if (event.key === "Escape") return closeRef.current();
+      if (event.key === "Escape")
+        return platesOpen.current ? setPlatesAt(null) : closeRef.current();
       // A keyboard attached to a touch screen: no field holds focus there, so
       // its keys type on the pad. A focused field takes its own typing.
       const active = document.activeElement;
@@ -464,6 +473,9 @@ export default function NumberPad({
     set.load === "weight" &&
     fields.includes("weight") &&
     equipmentFor?.(exercise.exerciseId) === "barbell";
+  const [{ show: showPlates }] = barbellAtHand;
+  const plates = barbell && showPlates && platesAt === key;
+  platesOpen.current = plates;
   const goal = targets?.get(set.id);
   const range = exercise.repRange;
   // "Mål 100 × 6 (5–7)": the target chip, with the rep range.
@@ -494,6 +506,7 @@ export default function NumberPad({
   };
 
   keysRef.current = (k) => {
+    closePlates();
     if (field === "rir") {
       // A keyboard's 0–5 picks the RIR, Enter is Klar.
       if (k === "next") return doneRir();
@@ -647,7 +660,13 @@ export default function NumberPad({
           which fills the set's target in one tap. */}
       {(barbell || goal) && (
         <div className="number-pad-strip">
-          {barbell && <BarLoadRow kg={set.weight} />}
+          {barbell && (
+            <BarLoadRow
+              kg={set.weight}
+              expanded={plates}
+              onToggle={() => setPlatesAt(plates ? null : key)}
+            />
+          )}
           {goal && goalText && (
             <button
               type="button"
@@ -660,7 +679,9 @@ export default function NumberPad({
           )}
         </div>
       )}
-      {field === "rir" ? (
+      {plates ? (
+        <PadPlates onBack={closePlates} />
+      ) : field === "rir" ? (
         // v6 B12: the slider in the keys' place, in the same fixed height.
         <div className="number-pad-rir">
           <RirSlider
