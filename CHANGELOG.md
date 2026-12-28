@@ -1,5 +1,11 @@
 # Changelog
 
+## 28 December 2026 — Every workout opens in the list
+
+No server or Supabase change.
+
+- **The list is always the default in a running workout** (`src/lib/focus-mode.ts`). Choosing "Fokus" once used to open every later workout in focus. Now it holds only for that workout, also after leaving it and coming back. A choice saved by the earlier version is ignored.
+
 ## 26 December 2026 — Choose a day in the week and start its workout
 
 No server or Supabase change.

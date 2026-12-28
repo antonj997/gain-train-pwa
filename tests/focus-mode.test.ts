@@ -6,10 +6,39 @@ import {
   focusSpot,
   headOf,
   openingSet,
+  readWorkoutView,
+  saveWorkoutView,
   spotAfterCheck,
   stepsInFocus,
   swipeStep,
 } from "../src/lib/focus-mode.ts";
+
+test("a workout opens in the list; focus is kept only for the workout it was chosen in", () => {
+  const items = new Map<string, string>();
+  const before = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => void items.set(key, value),
+      removeItem: (key: string) => void items.delete(key),
+    },
+  });
+  try {
+    assert.equal(readWorkoutView("w1"), "list");
+    // What the version before stored for every workout.
+    items.set("gt-workout-view", "focus");
+    assert.equal(readWorkoutView("w1"), "list");
+    saveWorkoutView("w1", "focus");
+    assert.equal(readWorkoutView("w1"), "focus");
+    assert.equal(readWorkoutView("w2"), "list");
+    saveWorkoutView("w1", "list");
+    assert.equal(readWorkoutView("w1"), "list");
+  } finally {
+    if (before) Object.defineProperty(globalThis, "localStorage", before);
+    else Reflect.deleteProperty(globalThis, "localStorage");
+  }
+});
 
 /** "a" with sets like "1 0 0d": checked, open, an open drop. */
 const exercise = (id: string, sets: string, measure = "reps") =>
