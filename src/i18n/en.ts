@@ -2128,6 +2128,8 @@ export const en = {
   "warmup.noteOther": "Warm-up sets do not count as hard sets.",
   "plates.title": "Plates on the bar",
   "plates.perSide": "Per side",
+  "plates.gym": "Plates at your gym",
+  "plates.back": "Back to the digits",
   "plates.none": "Type a weight to see the plates",
   "plates.light": "Lighter than the bar, {kg} kg",
   "plates.uneven": "Can’t load it exactly. Closest: {kg} kg",

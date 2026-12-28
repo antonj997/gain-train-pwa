@@ -2140,6 +2140,8 @@ export const sv = {
   "warmup.noteOther": "Uppvärmningsset räknas inte som hårda set.",
   "plates.title": "Skivor på stången",
   "plates.perSide": "Per sida",
+  "plates.gym": "Skivor på ditt gym",
+  "plates.back": "Tillbaka till siffrorna",
   "plates.none": "Skriv vikten så visas skivorna",
   "plates.light": "Lättare än stången, {kg} kg",
   "plates.uneven": "Går inte jämnt. Närmast: {kg} kg",

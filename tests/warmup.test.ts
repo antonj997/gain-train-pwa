@@ -34,6 +34,9 @@ test("plates per side are greedy from 25 down, or null when they cannot make it"
   // Only the plates you have.
   assert.deepEqual(platesPerSide(60, 20, [20, 10, 5]), [20]);
   assert.equal(platesPerSide(65, 20, [20, 10]), null);
+  // Greedy alone would stop at 20 + 10 left over.
+  assert.deepEqual(platesPerSide(80, 20, [20, 15]), [15, 15]);
+  assert.deepEqual(platesPerSide(120, 20, [20, 15]), [20, 15, 15]);
   assert.deepEqual([...PLATES], [25, 20, 15, 10, 5, 2.5, 1.25]);
 });
 
